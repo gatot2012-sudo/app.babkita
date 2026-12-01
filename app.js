@@ -220,8 +220,33 @@ function drawBooks() {
 }
 
 function showView(v) {
-  ["homeView", "detailView", "readerView"].forEach(function(id) { document.getElementById(id).classList.add("hidden"); });
-  document.getElementById(v + "View").classList.remove("hidden");
+  const views = [
+    "homeView",
+    "detailView",
+    "readerView",
+    "timelineView",
+    "bacaanView",
+    "ebookView",
+    "sayaView"
+  ];
+
+  views.forEach(function(id) {
+    const el = document.getElementById(id);
+    if (el) el.classList.add("hidden");
+  });
+
+  const target = document.getElementById(v + "View");
+  if (target) {
+    target.classList.remove("hidden");
+  }
+
+  // Detail dan Reader tetap menandai Beranda
+  const activeMenu = ["detail", "reader"].includes(v) ? "home" : v;
+
+  document.querySelectorAll("#bottomNav button").forEach(function(btn) {
+    btn.classList.toggle("active", btn.dataset.view === activeMenu);
+  });
+
   window.scrollTo(0, 0);
 }
 function renderChapterList() {
