@@ -34,6 +34,7 @@ var autoOpenedFromUrl = false;
 auth.onAuthStateChanged(function(user) {
   currentUser = user;
   updateAuthUI();
+  renderSayaProfile();
 });
 
 function updateAuthUI() {
