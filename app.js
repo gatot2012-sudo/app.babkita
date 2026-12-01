@@ -273,8 +273,10 @@ function renderChapterList() {
     '</div>';
   }).join("");
 }
-
-
+// NAVIGASI BAWAH BABKITA
+function bottomNavigate(v) {
+  showView(v);
+}
 function openDetail(docId) {
   curBook = books.find(function(b) { return b.docId === docId; });
   if (!curBook) return;
