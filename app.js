@@ -90,7 +90,51 @@ function updateAuthUI() {
     }
     renderChapterList();
   }
+renderSayaProfile();
 }
+
+// MENAMPILKAN PROFIL PENGGUNA DI MENU SAYA
+function renderSayaProfile() {
+  var nama = document.getElementById("sayaNama");
+  var email = document.getElementById("sayaEmail");
+  var status = document.getElementById("sayaStatus");
+  var avatar = document.getElementById("sayaAvatar");
+  var loginBtn = document.getElementById("sayaLoginBtn");
+
+  if (currentUser) {
+    var displayName = currentUser.displayName ||
+      currentUser.email.split("@")[0];
+
+    if (nama) nama.textContent = displayName;
+    if (email) email.textContent = currentUser.email || "";
+    if (status) status.textContent = "✓ Akun sudah terhubung";
+
+    if (loginBtn) loginBtn.classList.add("hidden");
+
+    if (avatar) {
+      avatar.innerHTML = "";
+
+      if (currentUser.photoURL) {
+        var foto = document.createElement("img");
+        foto.src = currentUser.photoURL;
+        foto.alt = "Foto profil";
+        foto.style.cssText =
+          "width:100%;height:100%;object-fit:cover;border-radius:50%;";
+        avatar.appendChild(foto);
+      } else {
+        avatar.textContent = displayName.charAt(0).toUpperCase();
+      }
+    }
+  } else {
+    if (nama) nama.textContent = "Pengunjung BabKita";
+    if (email) email.textContent =
+      "Silakan masuk untuk menggunakan akun Anda.";
+    if (status) status.textContent = "Belum login";
+    if (avatar) avatar.textContent = "👤";
+    if (loginBtn) loginBtn.classList.remove("hidden");
+  }
+}
+
 function loginWithGoogle() {
   var provider = new firebase.auth.GoogleAuthProvider();
   auth.signInWithPopup(provider)
