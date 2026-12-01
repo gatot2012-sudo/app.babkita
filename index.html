@@ -823,12 +823,40 @@
   <p>Temukan koleksi buku digital BabKita di sini.</p>
 </section>
 
+
 <!-- HALAMAN SAYA -->
-<section id="sayaView" class="hidden">
-  <h2>Saya</h2>
-  <p>Profil dan akun pembaca BabKita akan tampil di sini.</p>
-</section> 
-  </main>
+<section id="sayaView" class="hidden" style="padding:20px 15px 100px;">
+  <h2 style="font-size:22px;font-weight:800;margin-bottom:18px;">Profil Saya</h2>
+
+  <div style="background:#fff;border:1px solid #fde68a;border-radius:16px;padding:20px;text-align:center;box-shadow:0 3px 12px rgba(0,0,0,.05);">
+
+    <div id="sayaAvatar" style="width:76px;height:76px;border-radius:50%;background:#fef3c7;color:#b45309;display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:800;margin:0 auto 12px;">
+      👤
+    </div>
+
+    <h3 id="sayaNama" style="font-size:18px;font-weight:800;margin:0 0 5px;">Pengunjung BabKita</h3>
+
+    <p id="sayaEmail" style="font-size:13px;color:#64748b;margin:0 0 15px;">
+      Silakan masuk untuk menggunakan akun Anda.
+    </p>
+
+    <div id="sayaStatus" style="font-size:12px;color:#d97706;font-weight:700;margin-bottom:15px;">
+      Belum login
+    </div>
+
+    <button id="sayaLoginBtn" class="btn btn-amber" onclick="openModal('authModal')">
+      Masuk dengan Google
+    </button>
+  </div>
+
+  <div style="margin-top:20px;background:#fff;border:1px solid #e2e8f0;border-radius:14px;overflow:hidden;">
+    <div style="padding:15px;border-bottom:1px solid #e2e8f0;font-weight:700;">📚 Aktivitas Saya</div>
+    <div style="padding:15px;border-bottom:1px solid #e2e8f0;color:#64748b;">Novel yang saya tulis</div>
+    <div style="padding:15px;border-bottom:1px solid #e2e8f0;color:#64748b;">Riwayat bacaan</div>
+    <div style="padding:15px;color:#64748b;">Pengaturan akun</div>
+  </div>
+</section>
+
   <!-- NAVIGASI BAWAH BABKITA -->
   <nav class="bottom-nav" id="bottomNav">
     <button class="active" data-view="home" onclick="bottomNavigate('home', this)">
