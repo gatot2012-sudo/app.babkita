@@ -806,6 +806,33 @@
       </div>
     </section>
   </main>
+  <!-- NAVIGASI BAWAH BABKITA -->
+  <nav class="bottom-nav" id="bottomNav">
+    <button class="active" onclick="bottomNavigate('home', this)">
+      <span class="nav-icon">⌂</span>
+      <span class="nav-label">Beranda</span>
+    </button>
+
+    <button onclick="bottomNavigate('timeline', this)">
+      <span class="nav-icon">◷</span>
+      <span class="nav-label">Timeline</span>
+    </button>
+
+    <button onclick="bottomNavigate('bacaan', this)">
+      <span class="nav-icon">▤</span>
+      <span class="nav-label">Bacaan</span>
+    </button>
+
+    <button onclick="bottomNavigate('ebook', this)">
+      <span class="nav-icon">▣</span>
+      <span class="nav-label">Ebook</span>
+    </button>
+
+    <button onclick="bottomNavigate('saya', this)">
+      <span class="nav-icon">♙</span>
+      <span class="nav-label">Saya</span>
+    </button>
+  </nav>
   <div id="writeModal" class="modal hidden">
     <div class="modal-box">
       <div style="display:flex;justify-content:space-between;margin-bottom:14px;"><h3>Terbitkan Buku Baru</h3><button onclick="closeModal('writeModal')" style="border:none;background:none;font-size:18px;cursor:pointer;">X</button></div>
