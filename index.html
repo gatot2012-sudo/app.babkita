@@ -1120,5 +1120,21 @@
   });
 })();
 </script>
+    <script>
+document.addEventListener('contextmenu', function(e) {
+  if (e.target.closest('.reader-box')) {
+    e.preventDefault();
+  }
+});
+
+document.addEventListener('keydown', function(e) {
+  if (e.target.closest('.reader-box')) {
+    if ((e.ctrlKey || e.metaKey) &&
+        ['c', 'x', 'a', 's', 'u'].includes(e.key.toLowerCase())) {
+      e.preventDefault();
+    }
+  }
+});
+</script>
 </body>
 </html>
