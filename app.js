@@ -535,6 +535,7 @@ var donationEnabled = document.getElementById("nDonationEnabled").checked;
         authorUid: currentUser.uid,
         authorEmail: currentUser.email,
         category: cat,
+        donationEnabled: donationEnabled,
         views: 1,
         chapters: 1,
         subs: 0,
