@@ -487,7 +487,7 @@ function addNewBook(e) {
   var bab1Html = sanitizeEditorHtml(editor.innerHTML.trim());
   var rawText = editor.innerText.trim();
   var fileInput = document.getElementById("nCoverFile");
-
+var donationEnabled = document.getElementById("nDonationEnabled").checked;
   if (!rawText) {
     alert("Isi cerita Bab 1 belum ditulis.");
     btn.disabled = false;
