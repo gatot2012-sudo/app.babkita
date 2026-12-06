@@ -356,6 +356,10 @@ function openReader(idx) {
   document.getElementById("rCat").textContent = curBook.category + " • " + curBook.title;
   document.getElementById("rTitle").textContent = activeChap.title;
   document.getElementById("rContent").innerHTML = activeChap.content;
+var readerDonation = document.getElementById("readerDonation");
+if (readerDonation) {
+  readerDonation.style.display = curBook.donationEnabled === true ? "block" : "none";
+}
   var prevBtn = document.getElementById("prevChapBtn");
   var nextBtn = document.getElementById("nextChapBtn");
   if (prevBtn) prevBtn.style.visibility = curChapIdx > 0 ? "visible" : "hidden";
