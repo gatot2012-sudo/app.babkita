@@ -345,6 +345,10 @@ if (editBtn) {
   document.getElementById("dSubs").textContent = curBook.subs || 0;
   document.getElementById("dComms").textContent = (curBook.comments || []).length;
   document.getElementById("dExcerpt").textContent = curBook.excerpt || "";
+  var detailDonationBtn = document.getElementById("detailDonationBtn");
+if (detailDonationBtn) {
+  detailDonationBtn.style.display = curBook.donationEnabled === true ? "inline-block" : "none";
+}
   renderChapterList();
   showView("detail");
 }
