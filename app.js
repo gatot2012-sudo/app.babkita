@@ -476,7 +476,8 @@ function startEditBook() {
   document.getElementById("nTitle").value = curBook.title || "";
   document.getElementById("nCat").value = curBook.category || "";
   document.getElementById("nAuthor").value = curBook.author || "";
-
+document.getElementById("nDonationEnabled").checked =
+  curBook.donationEnabled === true;
   var chapters = getBookChapters(curBook);
   var bab1 = chapters[0] || {};
   document.getElementById("nContent").innerHTML = bab1.content || "";
