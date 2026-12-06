@@ -531,6 +531,7 @@ var donationEnabled = document.getElementById("nDonationEnabled").checked;
         title: title,
         author: author,
         category: cat,
+donationEnabled: donationEnabled,
         cover: coverFinal,
         excerpt: rawText.slice(0, 180) + "...",
         content: bab1Html,
