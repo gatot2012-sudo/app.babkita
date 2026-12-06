@@ -452,6 +452,11 @@ function continueDonation() {
 }
 
 function toggleSub() {
+  if (!currentUser) {
+    alert("Silakan login dengan Google terlebih dahulu untuk Subscribe.");
+    openModal("authModal");
+    return;
+  }
   if (!curBook) return;
   var newSubs = (curBook.subs || 0) + 1;
   db.collection("books").doc(curBook.docId).update({ subs: newSubs });
