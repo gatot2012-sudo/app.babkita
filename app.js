@@ -467,6 +467,11 @@ function drawComs() {
 }
 
 function postComment() {
+ if (!currentUser) {
+    alert("Silakan login dengan Google terlebih dahulu untuk memberikan komentar.");
+    openModal("authModal");
+    return;
+  }
   var i = document.getElementById("commInput");
   if (!i || !i.value.trim() || !curBook) return;
   var namaKomentator = currentUser ? (currentUser.displayName || currentUser.email.split("@")[0]) : "Pembaca";
