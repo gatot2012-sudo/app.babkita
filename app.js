@@ -374,7 +374,19 @@ if (readerDonation) {
 
 function changeChap(step) { openReader(curChapIdx + step); }
 function resizeFont(d) { fSize = Math.min(24, Math.max(14, fSize + d)); document.getElementById("rContent").style.fontSize = fSize + "px"; }
+function openDonation() {
+  if (!curBook || curBook.donationEnabled !== true) {
+    alert("Novel ini belum mengaktifkan donasi.");
+    return;
+  }
 
+  alert(
+    "Terima kasih telah mendukung penulis!\n\n" +
+    "Judul: " + curBook.title + "\n" +
+    "Penulis: " + curBook.author + "\n\n" +
+    "Fitur pembayaran donasi sedang disiapkan."
+  );
+}
 function toggleSub() {
   if (!curBook) return;
   var newSubs = (curBook.subs || 0) + 1;
