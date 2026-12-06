@@ -380,13 +380,77 @@ function openDonation() {
     return;
   }
 
+  document.getElementById("donationBookTitle").textContent =
+    curBook.title;
+
+  document.getElementById("donationAuthor").textContent =
+    "Penulis: " + curBook.author;
+
+  document.getElementById("donationAmount").value = "";
+
+  updateDonationBreakdown();
+  openModal("donationModal");
+}
+
+function selectDonationAmount(amount) {
+  document.getElementById("donationAmount").value = amount;
+  updateDonationBreakdown();
+}
+
+function updateDonationBreakdown() {
+  var amount = Number(
+    document.getElementById("donationAmount").value
+  );
+
+  var breakdown = document.getElementById("donationBreakdown");
+
+  if (!breakdown) return;
+
+  if (!Number.isFinite(amount) || amount <= 0) {
+    breakdown.textContent =
+      "Pilih nominal donasi untuk melihat pembagiannya.";
+    return;
+  }
+
+  var authorAmount = Math.round(amount * 0.7);
+  var babkitaAmount = amount - authorAmount;
+
+  breakdown.innerHTML =
+    "Dari donasi <strong>Rp" +
+    amount.toLocaleString("id-ID") +
+    "</strong>:<br>" +
+    "Penulis menerima <strong>Rp" +
+    authorAmount.toLocaleString("id-ID") +
+    "</strong><br>" +
+    "BabKita menerima <strong>Rp" +
+    babkitaAmount.toLocaleString("id-ID") +
+    "</strong>";
+}
+
+function continueDonation() {
+  var amount = Number(
+    document.getElementById("donationAmount").value
+  );
+
+  if (!Number.isFinite(amount) || amount < 5000) {
+    alert("Minimal donasi adalah Rp5.000.");
+    return;
+  }
+
+  if (!Number.isInteger(amount)) {
+    alert("Nominal donasi harus berupa angka bulat.");
+    return;
+  }
+
   alert(
-    "Terima kasih telah mendukung penulis!\n\n" +
-    "Judul: " + curBook.title + "\n" +
-    "Penulis: " + curBook.author + "\n\n" +
-    "Fitur pembayaran donasi sedang disiapkan."
+    "Terima kasih atas dukungan Anda!\n\n" +
+    "Novel: " + curBook.title + "\n" +
+    "Penulis: " + curBook.author + "\n" +
+    "Nominal: Rp" + amount.toLocaleString("id-ID") +
+    "\n\nSistem pembayaran sedang disiapkan."
   );
 }
+
 function toggleSub() {
   if (!curBook) return;
   var newSubs = (curBook.subs || 0) + 1;
