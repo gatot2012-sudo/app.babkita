@@ -427,6 +427,7 @@ function updateDonationBreakdown() {
     "</strong>";
 }
 
+
 function continueDonation() {
   var amount = Number(
     document.getElementById("donationAmount").value
@@ -442,14 +443,12 @@ function continueDonation() {
     return;
   }
 
-  alert(
-    "Terima kasih atas dukungan Anda!\n\n" +
-    "Novel: " + curBook.title + "\n" +
-    "Penulis: " + curBook.author + "\n" +
-    "Nominal: Rp" + amount.toLocaleString("id-ID") +
-    "\n\nSistem pembayaran sedang disiapkan."
-  );
+  document.getElementById("donationPaymentAmount").textContent =
+    "Rp" + amount.toLocaleString("id-ID");
+
+  showDonationStep("donationStepPayment");
 }
+
 
 function toggleSub() {
   if (!currentUser) {
