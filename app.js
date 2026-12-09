@@ -510,6 +510,51 @@ function copyDonationAccount() {
   }
 }
 
+function submitBankDonation() {
+  var sender = document.getElementById("donationSenderName").value.trim();
+  var proof = document.getElementById("donationProof").files[0];
+  var amount = Number(
+    document.getElementById("donationAmount").value
+  );
+
+  if (!sender) {
+    alert("Silakan isi nama pengirim transfer.");
+    return;
+  }
+
+  if (!proof) {
+    alert("Silakan unggah bukti transfer.");
+    return;
+  }
+
+  var allowedTypes = [
+    "image/jpeg",
+    "image/png",
+    "image/webp"
+  ];
+
+  if (!allowedTypes.includes(proof.type)) {
+    alert("Bukti transfer harus berupa JPG, PNG, atau WebP.");
+    return;
+  }
+
+  if (proof.size > 2 * 1024 * 1024) {
+    alert("Ukuran bukti transfer maksimal 2 MB.");
+    return;
+  }
+
+  if (!Number.isInteger(amount) || amount < 5000) {
+    alert("Nominal donasi tidak valid.");
+    return;
+  }
+
+  alert(
+    "Data berhasil diperiksa.\n\n" +
+    "Penyimpanan bukti transfer belum diaktifkan. " +
+    "Mohon tunggu sampai integrasi Firebase selesai."
+  );
+}
+
 
 function toggleSub() {
   if (!currentUser) {
