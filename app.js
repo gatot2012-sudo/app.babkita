@@ -449,6 +449,62 @@ function continueDonation() {
   showDonationStep("donationStepPayment");
 }
 
+function showDonationStep(stepId) {
+  var steps = [
+    "donationStepAmount",
+    "donationStepPayment",
+    "donationStepBank"
+  ];
+
+  steps.forEach(function(id) {
+    var element = document.getElementById(id);
+    if (element) {
+      element.style.display =
+        id === stepId ? "block" : "none";
+    }
+  });
+}
+
+function backToDonationAmount() {
+  showDonationStep("donationStepAmount");
+}
+
+function showBankTransfer() {
+  var amount = Number(
+    document.getElementById("donationAmount").value
+  );
+
+  if (!Number.isInteger(amount) || amount < 5000) {
+    alert("Nominal donasi tidak valid.");
+    return;
+  }
+
+  document.getElementById("donationBankAmount").textContent =
+    "Rp" + amount.toLocaleString("id-ID");
+
+  showDonationStep("donationStepBank");
+}
+
+function backToPaymentMethod() {
+  showDonationStep("donationStepPayment");
+}
+
+function copyDonationAccount() {
+  var account = "0006201500368015";
+
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(account)
+      .then(function() {
+        alert("Nomor rekening BTN berhasil disalin.");
+      })
+      .catch(function() {
+        alert("Salin nomor rekening secara manual: " + account);
+      });
+  } else {
+    alert("Salin nomor rekening: " + account);
+  }
+}
+
 
 function toggleSub() {
   if (!currentUser) {
