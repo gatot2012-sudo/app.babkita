@@ -1067,6 +1067,7 @@ function renderAccountSettings() {
         '" alt="Foto profil" style="width:65px;height:65px;border-radius:50%;object-fit:cover;">';
     } else {
       avatarEl.textContent = "👤";
+    loadAuthorIncome();
     }
   }
 }
