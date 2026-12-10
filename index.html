@@ -710,6 +710,55 @@
     font-size: 9px;
   }
 }
+
+/* ===== KARTU NOVEL DI HALAMAN SAYA ===== */
+#myBooksList {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+#myBooksList .card {
+  min-width: 0;
+  width: 100%;
+  margin: 0;
+}
+
+#myBooksList .card-cover {
+  height: 145px !important;
+}
+
+#myBooksList .card-title {
+  font-size: 12px !important;
+  line-height: 1.35;
+}
+
+#myBooksList .card-author {
+  font-size: 10px !important;
+}
+
+#myBooksList .card-stats {
+  font-size: 9px !important;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+#myBooksList .card-body {
+  padding: 8px !important;
+}
+
+@media (max-width: 600px) {
+  #myBooksList {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  #myBooksList .card-cover {
+    height: 125px !important;
+  }
+}
+
+  
   </style>
     <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#f59e0b" />
