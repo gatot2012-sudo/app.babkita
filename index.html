@@ -865,12 +865,46 @@
     </button>
   </div>
 
-  <div style="margin-top:20px;background:#fff;border:1px solid #e2e8f0;border-radius:14px;overflow:hidden;">
-    <div style="padding:15px;border-bottom:1px solid #e2e8f0;font-weight:700;">📚 Aktivitas Saya</div>
-    <div style="padding:15px;border-bottom:1px solid #e2e8f0;color:#64748b;">Novel yang saya tulis</div>
-    <div style="padding:15px;border-bottom:1px solid #e2e8f0;color:#64748b;">Riwayat bacaan</div>
-    <div style="padding:15px;color:#64748b;">Pengaturan akun</div>
+ 
+<div style="margin-top:20px;background:#fff;border:1px solid #e2e8f0;border-radius:14px;overflow:hidden;">
+  <div style="padding:15px;border-bottom:1px solid #e2e8f0;font-weight:700;">📚 Aktivitas Saya</div>
+
+  <div onclick="showSayaSection('novel')" style="padding:15px;border-bottom:1px solid #e2e8f0;cursor:pointer;">
+    📖 Novel yang Saya Tulis <span style="float:right;">›</span>
   </div>
+
+  <div onclick="showSayaSection('riwayat')" style="padding:15px;border-bottom:1px solid #e2e8f0;cursor:pointer;">
+    🕘 Riwayat Bacaan <span style="float:right;">›</span>
+  </div>
+
+  <div onclick="showSayaSection('pengaturan')" style="padding:15px;cursor:pointer;">
+    ⚙️ Pengaturan Akun <span style="float:right;">›</span>
+  </div>
+</div>
+
+<div id="sayaSubPage" style="display:none;margin-top:20px;">
+
+  <button onclick="closeSayaSection()" style="border:0;background:#f1f5f9;padding:10px 15px;border-radius:9px;font-weight:700;margin-bottom:15px;cursor:pointer;">
+    ← Kembali ke Profil
+  </button>
+
+  <div id="myBooksPanel" style="display:none;">
+    <h3 style="font-size:18px;font-weight:800;margin-bottom:15px;">📖 Novel yang Saya Tulis</h3>
+    <div id="myBooksList"></div>
+  </div>
+
+  <div id="historyPanel" style="display:none;">
+    <h3 style="font-size:18px;font-weight:800;margin-bottom:15px;">🕘 Riwayat Bacaan</h3>
+    <p style="color:#64748b;">Riwayat bacaan akan kita aktifkan berikutnya.</p>
+  </div>
+
+  <div id="settingsPanel" style="display:none;">
+    <h3 style="font-size:18px;font-weight:800;margin-bottom:15px;">⚙️ Pengaturan Akun</h3>
+    <p style="color:#64748b;">Pengaturan akun akan kita aktifkan berikutnya.</p>
+  </div>
+
+</div>
+ 
 </section>
 
   <!-- NAVIGASI BAWAH BABKITA -->
