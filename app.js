@@ -1041,34 +1041,37 @@ function renderMyBooks() {
 }
 
 function renderAccountSettings() {
-  var nameEl = document.getElementById("accountName");
-  var emailEl = document.getElementById("accountEmail");
-  var photoEl = document.getElementById("accountPhoto");
+  var nameEl = document.getElementById("settingsNama");
+  var emailEl = document.getElementById("settingsEmail");
+  var avatarEl = document.getElementById("settingsAvatar");
 
   if (!currentUser) {
-    if (nameEl) nameEl.textContent = "Belum login";
-    if (emailEl) emailEl.textContent = "Silakan login terlebih dahulu.";
-    if (photoEl) photoEl.style.display = "none";
+    if (nameEl) nameEl.value = "";
+    if (emailEl) emailEl.value = "";
+    if (avatarEl) avatarEl.textContent = "👤";
     return;
   }
 
   if (nameEl) {
-    nameEl.textContent = currentUser.displayName || "Pengguna BabKita";
+    nameEl.value = currentUser.displayName || "Pengguna BabKita";
   }
 
   if (emailEl) {
-    emailEl.textContent = currentUser.email || "";
+    emailEl.value = currentUser.email || "";
   }
 
-  if (photoEl) {
+  if (avatarEl) {
     if (currentUser.photoURL) {
-      photoEl.src = currentUser.photoURL;
-      photoEl.style.display = "block";
+      avatarEl.innerHTML =
+        '<img src="' + currentUser.photoURL +
+        '" alt="Foto profil" style="width:65px;height:65px;border-radius:50%;object-fit:cover;">';
     } else {
-      photoEl.style.display = "none";
+      avatarEl.textContent = "👤";
     }
   }
 }
+
+
 
 startApp();
 
