@@ -1001,11 +1001,10 @@ function showSayaSection(section) {
   if (section === "riwayat") {
     document.getElementById("historyPanel").style.display = "block";
   }
-
-  if (section === "pengaturan") {
-    document.getElementById("settingsPanel").style.display = "block";
-  }
-
+if (section === "pengaturan") {
+  document.getElementById("settingsPanel").style.display = "block";
+  renderAccountSettings();
+}
   subPage.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
