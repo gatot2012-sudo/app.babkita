@@ -1071,6 +1071,95 @@ function renderAccountSettings() {
   }
 }
 
+function loadAuthorIncome() {
+  var totalEl = document.getElementById("incomeTotal");
+  var authorEl = document.getElementById("incomeAuthor");
+  var babkitaEl = document.getElementById("incomeBabkita");
+  var historyEl = document.getElementById("incomeHistory");
+
+  if (!currentUser) return;
+
+  if (historyEl) {
+    historyEl.textContent = "Memuat riwayat donasi...";
+  }
+
+  db.collection("donationTransactions")
+    .where("authorUid", "==", currentUser.uid)
+    .get()
+    .then(function(snapshot) {
+      var total = 0;
+      var approvedTransactions = [];
+
+      snapshot.forEach(function(doc) {
+        var data = doc.data();
+        var amount = Number(data.amount) || 0;
+
+        if (data.status === "approved") {
+          total += amount;
+        }
+
+        approvedTransactions.push(data);
+      });
+
+      var authorIncome = Math.round(total * 0.7);
+      var babkitaIncome = total - authorIncome;
+
+      function rupiah(value) {
+        return "Rp" + value.toLocaleString("id-ID");
+      }
+
+      if (totalEl) totalEl.textContent = rupiah(total);
+      if (authorEl) authorEl.textContent = rupiah(authorIncome);
+      if (babkitaEl) babkitaEl.textContent = rupiah(babkitaIncome);
+
+      if (!historyEl) return;
+
+      historyEl.innerHTML = "";
+
+      if (approvedTransactions.length === 0) {
+        historyEl.textContent = "Belum ada riwayat donasi.";
+        return;
+      }
+
+      approvedTransactions.forEach(function(data) {
+        var item = document.createElement("div");
+        item.style.cssText =
+          "padding:12px 0;border-bottom:1px solid #e2e8f0;";
+
+        var title = document.createElement("div");
+        title.style.fontWeight = "700";
+        title.textContent = data.bookTitle || "Donasi novel";
+
+        var amount = document.createElement("div");
+        amount.textContent = rupiah(Number(data.amount) || 0);
+
+        var status = document.createElement("div");
+        status.style.cssText =
+          "font-size:12px;margin-top:4px;color:" +
+          (data.status === "approved" ? "#15803d" :
+           data.status === "pending" ? "#b45309" : "#dc2626");
+
+        status.textContent =
+          data.status === "approved" ? "Disetujui" :
+          data.status === "pending" ? "Menunggu verifikasi" :
+          data.status === "rejected" ? "Ditolak" : "Status tidak diketahui";
+
+        item.appendChild(title);
+        item.appendChild(amount);
+        item.appendChild(status);
+
+        historyEl.appendChild(item);
+      });
+    })
+    .catch(function(error) {
+      console.error("Gagal memuat pendapatan:", error);
+      if (historyEl) {
+        historyEl.textContent =
+          "Pendapatan belum dapat dimuat. Silakan coba lagi.";
+      }
+    });
+}
+
 
 
 startApp();
