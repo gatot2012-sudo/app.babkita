@@ -283,21 +283,28 @@
   }
 
   /* ===== SECTION & GRID BUKU RESPONSIF ===== */
-  .section-title {
+ 
+.section-title {
     font-size: 19px;
     font-weight: 800;
     margin: 24px 0 14px;
     display: flex;
     align-items: center;
+    justify-content: flex-start !important;
+    text-align: left !important;
     gap: 8px;
-  }
-  .section-title::before {
+    width: 100%;
+}
+
+.section-title::before {
     content: "";
     width: 5px;
     height: 22px;
     background: var(--amber);
     border-radius: 4px;
-  }
+    flex-shrink: 0;
+}
+
 
   /* Grid rapi: 2 kolom di HP, 4-5 kolom di Laptop */
   .grid {
