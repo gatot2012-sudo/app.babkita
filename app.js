@@ -977,4 +977,68 @@ function saveEditChapter(e) {
       alert("Gagal mengupdate bab: " + err.message);
     });
 }
+
+// ===== AKTIVITAS SAYA =====
+
+function showSayaSection(section) {
+  var subPage = document.getElementById("sayaSubPage");
+  var panels = ["myBooksPanel", "historyPanel", "settingsPanel"];
+
+  if (!subPage) return;
+
+  subPage.style.display = "block";
+
+  panels.forEach(function(id) {
+    var panel = document.getElementById(id);
+    if (panel) panel.style.display = "none";
+  });
+
+  if (section === "novel") {
+    document.getElementById("myBooksPanel").style.display = "block";
+    renderMyBooks();
+  }
+
+  if (section === "riwayat") {
+    document.getElementById("historyPanel").style.display = "block";
+  }
+
+  if (section === "pengaturan") {
+    document.getElementById("settingsPanel").style.display = "block";
+  }
+
+  subPage.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function closeSayaSection() {
+  var subPage = document.getElementById("sayaSubPage");
+  if (subPage) subPage.style.display = "none";
+  window.scrollTo(0, 0);
+}
+
+// ===== NOVEL YANG SAYA TULIS =====
+
+function renderMyBooks() {
+  var container = document.getElementById("myBooksList");
+  if (!container) return;
+
+  if (!currentUser) {
+    container.innerHTML = "<p>Silakan login terlebih dahulu.</p>";
+    return;
+  }
+
+  var myBooks = books.filter(function(b) {
+    return b.authorUid === currentUser.uid;
+  });
+
+  if (myBooks.length === 0) {
+    container.innerHTML =
+      "<p style='color:#64748b;padding:15px;background:#f8fafc;border-radius:10px;'>Anda belum menerbitkan novel.</p>";
+    return;
+  }
+
+  container.innerHTML = myBooks.map(function(b) {
+    return buildBookCard(b);
+  }).join("");
+}
 startApp();
+
