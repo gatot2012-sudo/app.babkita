@@ -947,12 +947,43 @@
     <p style="color:#64748b;">Riwayat bacaan akan kita aktifkan berikutnya.</p>
   </div>
 
-  <div id="settingsPanel" style="display:none;">
-    <h3 style="font-size:18px;font-weight:800;margin-bottom:15px;">⚙️ Pengaturan Akun</h3>
-    <p style="color:#64748b;">Pengaturan akun akan kita aktifkan berikutnya.</p>
+<div id="settingsPanel" style="display:none;">
+  <h3 style="font-size:18px;font-weight:800;margin-bottom:15px;">⚙️ Pengaturan Akun</h3>
+
+  <div style="background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:16px;margin-bottom:15px;">
+    <h4 style="font-weight:800;margin-bottom:12px;">👤 Identitas Akun</h4>
+
+    <div style="text-align:center;margin-bottom:15px;">
+      <div id="settingsAvatar" style="width:65px;height:65px;border-radius:50%;background:#fef3c7;display:flex;align-items:center;justify-content:center;margin:auto;font-size:27px;">👤</div>
+    </div>
+
+    <label>Nama akun</label>
+    <input id="settingsNama" type="text" readonly style="width:100%;padding:11px;border:1px solid #e2e8f0;border-radius:8px;margin:6px 0 12px;">
+
+    <label>Email Google</label>
+    <input id="settingsEmail" type="email" readonly style="width:100%;padding:11px;border:1px solid #e2e8f0;border-radius:8px;margin:6px 0 0;">
   </div>
 
+  <div style="background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:16px;margin-bottom:15px;">
+    <h4 style="font-weight:800;margin-bottom:10px;">💰 Pendapatan dan Donasi</h4>
+    <p style="font-size:13px;color:#64748b;line-height:1.6;">
+      Informasi saldo donasi, hak pendapatan penulis, dan pencairan akan tersedia setelah sistem transaksi BabKita App diaktifkan.
+    </p>
+  </div>
+
+  <div style="background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:16px;">
+    <h4 style="font-weight:800;margin-bottom:10px;">🔐 Keamanan Akun</h4>
+    <p style="font-size:13px;color:#64748b;margin-bottom:14px;">
+      Akun Anda menggunakan autentikasi Google.
+    </p>
+
+    <button onclick="logoutGoogle()" class="btn btn-amber" style="width:100%;">
+      Keluar dari Akun
+    </button>
+  </div>
 </div>
+
+  
  
 </section>
 
