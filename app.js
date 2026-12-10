@@ -1039,5 +1039,36 @@ function renderMyBooks() {
     return buildBookCard(b);
   }).join("");
 }
+
+function renderAccountSettings() {
+  var nameEl = document.getElementById("accountName");
+  var emailEl = document.getElementById("accountEmail");
+  var photoEl = document.getElementById("accountPhoto");
+
+  if (!currentUser) {
+    if (nameEl) nameEl.textContent = "Belum login";
+    if (emailEl) emailEl.textContent = "Silakan login terlebih dahulu.";
+    if (photoEl) photoEl.style.display = "none";
+    return;
+  }
+
+  if (nameEl) {
+    nameEl.textContent = currentUser.displayName || "Pengguna BabKita";
+  }
+
+  if (emailEl) {
+    emailEl.textContent = currentUser.email || "";
+  }
+
+  if (photoEl) {
+    if (currentUser.photoURL) {
+      photoEl.src = currentUser.photoURL;
+      photoEl.style.display = "block";
+    } else {
+      photoEl.style.display = "none";
+    }
+  }
+}
+
 startApp();
 
