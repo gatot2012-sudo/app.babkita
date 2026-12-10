@@ -510,7 +510,7 @@ function copyDonationAccount() {
   }
 }
 
-function submitBankDonation() {
+async function submitBankDonation() {
   var sender = document.getElementById("donationSenderName").value.trim();
   var proof = document.getElementById("donationProof").files[0];
   var amount = Number(
@@ -548,11 +548,66 @@ function submitBankDonation() {
     return;
   }
 
-  alert(
-    "Data berhasil diperiksa.\n\n" +
-    "Penyimpanan bukti transfer belum diaktifkan. " +
-    "Mohon tunggu sampai integrasi Firebase selesai."
-  );
+  var user = auth.currentUser;
+
+  if (!user) {
+    alert("Silakan login terlebih dahulu.");
+    return;
+  }
+
+  try {
+    var idToken = await user.getIdToken();
+
+    var base64 = await new Promise(function(resolve, reject) {
+      var reader = new FileReader();
+
+      reader.onload = function() {
+        resolve(String(reader.result).split(",")[1]);
+      };
+
+      reader.onerror = function() {
+        reject(new Error("Gagal membaca bukti transfer."));
+      };
+
+      reader.readAsDataURL(proof);
+    });
+
+    var response = await fetch(
+      "https://babkita-share.kanalsatu2009.workers.dev/donation-upload",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer " + idToken
+        },
+        body: JSON.stringify({
+          fileName: proof.name,
+          mimeType: proof.type,
+          base64: base64,
+          sender: sender,
+          amount: amount
+        })
+      }
+    );
+
+    var result = await response.json();
+
+    if (!response.ok || !result.success) {
+      throw new Error(result.message || "Bukti transfer gagal dikirim.");
+    }
+
+    alert(
+      "Bukti transfer berhasil disimpan di Google Drive.\n\n" +
+      "Terima kasih telah mendukung penulis BabKita."
+    );
+
+  } catch (error) {
+    console.error("Upload donasi:", error);
+    alert(
+      "Bukti transfer belum berhasil dikirim.\n\n" +
+      (error.message || "Silakan coba kembali.")
+    );
+  }
 }
 
 
