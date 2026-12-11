@@ -1015,10 +1015,13 @@ function saveEditChapter(e) {
     return;
   }
 
-  if (curBook.authorUid !== currentUser.uid) {
-    alert("Anda tidak memiliki hak untuk mengubah bab ini.");
-    return;
-  }
+ var isMainAdmin =
+  currentUser.uid === "gB05pcFDETPHtgFM4mQ0ndkAhiy1";
+
+if (!isMainAdmin && curBook.authorUid !== currentUser.uid) {
+  alert("Anda tidak memiliki hak untuk mengubah bab ini.");
+  return;
+}
 
   var btn = document.getElementById("editChapSubmitBtn");
   var idx = parseInt(document.getElementById("editChapIndex").value, 10);
