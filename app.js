@@ -975,10 +975,13 @@ function openEditChapter(idx) {
     return;
   }
 
-  if (curBook.authorUid !== currentUser.uid) {
-    alert("Maaf, Anda bukan pemilik novel ini.");
-    return;
-  }
+ var isMainAdmin =
+  currentUser.uid === "gB05pcFDETPHtgFM4mQ0ndkAhiy1";
+
+if (!isMainAdmin && curBook.authorUid !== currentUser.uid) {
+  alert("Anda bukan pemilik novel ini.");
+  return;
+}
 
   var chaps = getBookChapters(curBook);
   var targetChap = chaps[idx];
