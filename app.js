@@ -716,11 +716,13 @@ function startEditBook() {
     alert("Silakan masuk kembali.");
     return;
   }
+var isMainAdmin =
+  currentUser.uid === "gB05pcFDETPHtgFM4mQ0ndkAhiy1";
 
-  if (curBook.authorUid !== currentUser.uid) {
-    alert("Anda bukan pemilik novel ini.");
-    return;
-  }
+if (!isMainAdmin && curBook.authorUid !== currentUser.uid) {
+  alert("Anda bukan pemilik novel ini.");
+  return;
+}
 
   editingBookId = curBook.docId;
 
