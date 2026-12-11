@@ -718,7 +718,9 @@ function startEditBook() {
   }
 var isMainAdmin =
   currentUser.uid === "gB05pcFDETPHtgFM4mQ0ndkAhiy1";
-
+console.log("EMAIL ADMIN:", currentUser.email);
+console.log("UID LOGIN:", currentUser.uid);
+console.log("STATUS ADMIN:", isMainAdmin);
 if (!isMainAdmin && curBook.authorUid !== currentUser.uid) {
   alert("Anda bukan pemilik novel ini.");
   return;
