@@ -332,12 +332,18 @@ function openDetail(docId) {
 var editBtn = document.getElementById("editBookBtn");
 
 if (editBtn) {
-  if (currentUser && curBook.authorUid === currentUser.uid) {
+  var isMainAdmin = currentUser &&
+    currentUser.uid === "gB05pcFDETPHtgFM4mQ0ndkAhiy1";
+
+  if (currentUser &&
+      (isMainAdmin || curBook.authorUid === currentUser.uid)) {
     editBtn.classList.remove("hidden");
   } else {
     editBtn.classList.add("hidden");
   }
 }
+
+ 
   var newViews = (curBook.views || 0) + 1;
   db.collection("books").doc(docId).update({ views: newViews });
   var coverEl = document.getElementById("dCover");
