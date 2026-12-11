@@ -329,7 +329,12 @@ function bottomNavigate(v) {
 function openDetail(docId) {
   curBook = books.find(function(b) { return b.docId === docId; });
   if (!curBook) return;
-var editBtn = document.getElementById("editBookBtn");
+console.log("PEMERIKSAAN ADMIN:");
+console.log("Email:", currentUser && currentUser.email);
+console.log("UID:", currentUser && currentUser.uid);
+console.log("UID Novel:", curBook.authorUid);
+  
+  var editBtn = document.getElementById("editBookBtn");
 
 if (editBtn) {
   var isMainAdmin = currentUser &&
