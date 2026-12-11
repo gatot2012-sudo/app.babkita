@@ -592,9 +592,13 @@ async function submitBankDonation() {
 
     var result = await response.json();
 
-    if (!response.ok || !result.success) {
-      throw new Error(result.message || "Bukti transfer gagal dikirim.");
-    }
+   if (!response.ok || !result.success) {
+  throw new Error(
+    result.message +
+    "\nStatus: " + (result.firebaseStatus || response.status) +
+    "\nDetail: " + (result.firebaseError || "Tidak tersedia")
+  );
+} 
 
     alert(
       "Bukti transfer berhasil disimpan di Google Drive.\n\n" +
