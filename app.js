@@ -310,6 +310,9 @@ var isMainAdmin = currentUser &&
 
 var isOwner = currentUser &&
   (isMainAdmin || curBook.authorUid === currentUser.uid);
+console.log("PEMERIKSAAN TOMBOL EDIT BAB:");
+console.log("Email:", currentUser && currentUser.email);
+console.log("isOwner:", isOwner);
   listEl.innerHTML = chaps.map(function(ch, idx) {
     // Tombol Edit Bab hanya dibuat jika pengunjung adalah pemilik sah novel
     var btnEditBab = isOwner
