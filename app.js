@@ -750,10 +750,16 @@ function addNewBook(e) {
   var btn = document.getElementById("nSubmitBtn");
   var isEditing = !!editingBookId;
 
-  if (isEditing && (!curBook || curBook.authorUid !== currentUser.uid)) {
-    alert("Anda tidak berhak mengedit novel ini.");
-    return;
-  }
+ 
+var isMainAdmin =
+  currentUser.uid === "gB05pcFDETPHtgFM4mQ0ndkAhiy1";
+
+if (isEditing && (!curBook ||
+    (!isMainAdmin && curBook.authorUid !== currentUser.uid))) {
+  alert("Anda tidak berhak mengedit novel ini.");
+  return;
+}
+
 
   btn.disabled = true;
   btn.textContent = isEditing ? "Menyimpan Perubahan..." : "Menerbitkan...";
