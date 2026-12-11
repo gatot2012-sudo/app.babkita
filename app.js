@@ -305,8 +305,11 @@ function renderChapterList() {
   document.getElementById("dChaps").textContent = chaps.length;
 
   // Cek apakah pengunjung adalah pemilik novel ini
-  var isOwner = currentUser && curBook.authorUid === currentUser.uid;
+var isMainAdmin = currentUser &&
+  currentUser.uid === "gB05pcFDETPHtgFM4mQ0ndkAhiy1";
 
+var isOwner = currentUser &&
+  (isMainAdmin || curBook.authorUid === currentUser.uid);
   listEl.innerHTML = chaps.map(function(ch, idx) {
     // Tombol Edit Bab hanya dibuat jika pengunjung adalah pemilik sah novel
     var btnEditBab = isOwner
