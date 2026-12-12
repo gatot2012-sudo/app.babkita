@@ -292,7 +292,14 @@ function showView(v) {
   if (target) {
     target.classList.remove("hidden");
   }
+// UPDATE TOTAL NOVEL DASHBOARD ADMIN
+if (v === "admin") {
+  var totalNovelEl = document.getElementById("adminTotalBooks");
 
+  if (totalNovelEl) {
+    totalNovelEl.textContent = books.length;
+  }
+}
   // Detail dan Reader tetap menandai Beranda
   const activeMenu = ["detail", "reader"].includes(v) ? "home" : v;
 
