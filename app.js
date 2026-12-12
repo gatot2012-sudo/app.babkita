@@ -258,6 +258,15 @@ function drawBooks() {
 }
 
 function showView(v) {
+    // PENGAMAN DASHBOARD ADMIN
+  if (
+    v === "admin" &&
+    (!currentUser ||
+     currentUser.uid !== "gB05pcFDETPHtgFM4mQ0ndkAhiy1")
+  ) {
+    alert("Maaf, halaman ini khusus administrator.");
+    v = "home";
+  }
   const views = [
     "homeView",
     "detailView",
