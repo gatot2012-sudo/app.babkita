@@ -173,7 +173,12 @@ function startApp() {
     });
     document.getElementById("statusMsg").textContent = books.length ? ("Menampilkan " + books.length + " buku") : "Belum ada buku. Klik + Menulis untuk mulai menerbitkan!";
     drawBooks();
+// UPDATE TOTAL NOVEL DI DASHBOARD ADMIN
+var totalNovelEl = document.getElementById("adminTotalBooks");
 
+if (totalNovelEl) {
+  totalNovelEl.textContent = books.length;
+}
     if (!autoOpenedFromUrl && books.length > 0) {
       var params = new URLSearchParams(window.location.search);
       var idDariUrl = params.get("id");
