@@ -265,7 +265,7 @@ function showView(v) {
     "timelineView",
     "bacaanView",
     "ebookView",
-    "sayaView"
+    "sayaView",
     "adminView"
   ];
 
