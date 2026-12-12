@@ -30,9 +30,20 @@ var cats = [
 
 var selCat = "Semua", curBook = null, curChapIdx = 0, fSize = 17, currentUser = null, books = [];
 var autoOpenedFromUrl = false;
-
 auth.onAuthStateChanged(function(user) {
   currentUser = user;
+
+  // MENU ADMIN HANYA UNTUK ADMIN UTAMA
+  var adminNavBtn = document.getElementById("adminNavBtn");
+
+  if (adminNavBtn) {
+    if (user && user.uid === "gB05pcFDETPHtgFM4mQ0ndkAhiy1") {
+      adminNavBtn.style.display = "";
+    } else {
+      adminNavBtn.style.display = "none";
+    }
+  }
+
   updateAuthUI();
   renderSayaProfile();
 });
