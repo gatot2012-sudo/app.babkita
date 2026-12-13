@@ -264,8 +264,8 @@ function drawBooks() {
 
 function showView(v) {
     // PENGAMAN DASHBOARD ADMIN
-  if (
-    v === "admin" &&
+  if ((v === "admin" || v === "adminKategori") &&
+  
     (!currentUser ||
      currentUser.uid !== "gB05pcFDETPHtgFM4mQ0ndkAhiy1")
   ) {
