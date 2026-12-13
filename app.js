@@ -1306,21 +1306,27 @@ function renderAdminCategories() {
   db.collection("categories").get()
     .then(function(snapshot) {
 
-      // Jika koleksi masih kosong, simpan 14 kategori awal
-      if (snapshot.empty) {
-        return Promise.all(
-          defaultAdminCategories.map(function(name) {
-            return db.collection("categories").add({
-              name: name,
-              createdAt: firebase.firestore.FieldValue.serverTimestamp()
-            });
-          })
-        ).then(function() {
-          renderAdminCategories();
-        });
-      }
+      // Lengkapi kategori yang belum tersimpan
+var existingNames = snapshot.docs.map(function(doc) {
+  return (doc.data().name || "").toLowerCase();
+});
 
-      adminCategories = snapshot.docs.map(function(doc) {
+var missingCategories = defaultAdminCategories.filter(function(name) {
+  return !existingNames.includes(name.toLowerCase());
+});
+
+if (missingCategories.length > 0) {
+  return Promise.all(
+    missingCategories.map(function(name) {
+      return db.collection("categories").add({
+        name: name,
+        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+      });
+    })
+  ).then(function() {
+    renderAdminCategories();
+  });
+}
         return {
           id: doc.id,
           name: doc.data().name
