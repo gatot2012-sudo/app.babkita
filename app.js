@@ -1269,7 +1269,46 @@ function loadAuthorIncome() {
     });
 }
 
+// =====================================
+// KELOLA KATEGORI BABKITA
+// =====================================
 
+var adminCategories = [
+  "Novel Romantis",
+  "Religi",
+  "Sejarah",
+  "Rumtang",
+  "Remaja",
+  "Fantasi",
+  "Action",
+  "Horor",
+  "Cerita Anak",
+  "Biografi",
+  "Inspirasi",
+  "Non-Fiksi",
+  "Berita",
+  "Pengumuman"
+];
+
+function renderAdminCategories() {
+  var container = document.getElementById("adminCategoryList");
+
+  if (!container) return;
+
+  container.innerHTML = "";
+
+  adminCategories.forEach(function(category, index) {
+    var item = document.createElement("div");
+
+    item.style.cssText =
+      "background:#fff;padding:14px;margin-bottom:8px;" +
+      "border:1px solid #e2e8f0;border-radius:10px;";
+
+    item.textContent = (index + 1) + ". " + category;
+
+    container.appendChild(item);
+  });
+}
 
 startApp();
 
