@@ -1277,7 +1277,10 @@ function loadAuthorIncome() {
 // KELOLA KATEGORI BABKITA
 // =====================================
 
-var adminCategories = [
+
+var adminCategories = [];
+
+var defaultAdminCategories = [
   "Novel Romantis",
   "Religi",
   "Sejarah",
@@ -1296,21 +1299,85 @@ var adminCategories = [
 
 function renderAdminCategories() {
   var container = document.getElementById("adminCategoryList");
-
   if (!container) return;
 
-  container.innerHTML = "";
+  container.textContent = "Memuat kategori...";
 
-  adminCategories.forEach(function(category, index) {
-    var item = document.createElement("div");
+  db.collection("categories").get()
+    .then(function(snapshot) {
 
-    item.style.cssText =
-      "background:#fff;padding:14px;margin-bottom:8px;" +
-      "border:1px solid #e2e8f0;border-radius:10px;";
+      // Jika koleksi masih kosong, simpan 14 kategori awal
+      if (snapshot.empty) {
+        return Promise.all(
+          defaultAdminCategories.map(function(name) {
+            return db.collection("categories").add({
+              name: name,
+              createdAt: firebase.firestore.FieldValue.serverTimestamp()
+            });
+          })
+        ).then(function() {
+          renderAdminCategories();
+        });
+      }
 
-    item.textContent = (index + 1) + ". " + category;
+      adminCategories = snapshot.docs.map(function(doc) {
+        return {
+          id: doc.id,
+          name: doc.data().name
+        };
+      });
 
-    container.appendChild(item);
+      adminCategories.sort(function(a, b) {
+        return a.name.localeCompare(b.name);
+      });
+
+      container.innerHTML = "";
+
+      adminCategories.forEach(function(category, index) {
+        var item = document.createElement("div");
+
+        item.style.cssText =
+          "background:#fff;padding:14px;margin-bottom:8px;" +
+          "border:1px solid #e2e8f0;border-radius:10px;";
+
+        item.textContent = (index + 1) + ". " + category.name;
+
+        container.appendChild(item);
+      });
+    })
+    .catch(function(error) {
+      console.error("Gagal memuat kategori:", error);
+      container.textContent = "Kategori gagal dimuat: " + error.message;
+    });
+}
+
+function addAdminCategory() {
+  var input = document.getElementById("newCategoryName");
+  if (!input) return;
+
+  var name = input.value.trim();
+
+  if (!name) {
+    alert("Masukkan nama kategori terlebih dahulu.");
+    return;
+  }
+
+  if (adminCategories.some(function(category) {
+    return category.name.toLowerCase() === name.toLowerCase();
+  })) {
+    alert("Kategori tersebut sudah ada.");
+    return;
+  }
+
+  db.collection("categories").add({
+    name: name,
+    createdAt: firebase.firestore.FieldValue.serverTimestamp()
+  }).then(function() {
+    input.value = "";
+    renderAdminCategories();
+    alert("Kategori berhasil ditambahkan.");
+  }).catch(function(error) {
+    alert("Gagal menambahkan kategori: " + error.message);
   });
 }
 
