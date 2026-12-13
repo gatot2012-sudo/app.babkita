@@ -280,7 +280,8 @@ function showView(v) {
     "bacaanView",
     "ebookView",
     "sayaView",
-    "adminView"
+    "adminView",
+    "adminKategori"
   ];
 
   views.forEach(function(id) {
