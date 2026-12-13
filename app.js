@@ -1297,6 +1297,7 @@ var defaultAdminCategories = [
   "Pengumuman"
 ];
 
+
 function renderAdminCategories() {
   var container = document.getElementById("adminCategoryList");
   if (!container) return;
@@ -1306,27 +1307,28 @@ function renderAdminCategories() {
   db.collection("categories").get()
     .then(function(snapshot) {
 
-      // Lengkapi kategori yang belum tersimpan
-var existingNames = snapshot.docs.map(function(doc) {
-  return (doc.data().name || "").toLowerCase();
-});
-
-var missingCategories = defaultAdminCategories.filter(function(name) {
-  return !existingNames.includes(name.toLowerCase());
-});
-
-if (missingCategories.length > 0) {
-  return Promise.all(
-    missingCategories.map(function(name) {
-      return db.collection("categories").add({
-        name: name,
-        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+      var existingNames = snapshot.docs.map(function(doc) {
+        return (doc.data().name || "").toLowerCase();
       });
-    })
-  ).then(function() {
-    renderAdminCategories();
-  });
-}
+
+      var missingCategories = defaultAdminCategories.filter(function(name) {
+        return !existingNames.includes(name.toLowerCase());
+      });
+
+      if (missingCategories.length > 0) {
+        return Promise.all(
+          missingCategories.map(function(name) {
+            return db.collection("categories").add({
+              name: name,
+              createdAt: firebase.firestore.FieldValue.serverTimestamp()
+            });
+          })
+        ).then(function() {
+          renderAdminCategories();
+        });
+      }
+
+      adminCategories = snapshot.docs.map(function(doc) {
         return {
           id: doc.id,
           name: doc.data().name
@@ -1356,6 +1358,7 @@ if (missingCategories.length > 0) {
       container.textContent = "Kategori gagal dimuat: " + error.message;
     });
 }
+
 
 function addAdminCategory() {
   var input = document.getElementById("newCategoryName");
