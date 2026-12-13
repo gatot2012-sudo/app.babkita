@@ -1087,6 +1087,41 @@
   </div>
 
 </section>
+ <!-- HALAMAN KELOLA KATEGORI -->
+<section id="adminKategori" class="hidden" style="padding:20px;">
+
+  <h2 style="font-size:22px;font-weight:800;margin-bottom:8px;">
+    🗂️ Kelola Kategori
+  </h2>
+
+  <p style="font-size:13px;color:#64748b;margin-bottom:20px;">
+    Tambah, ubah, dan hapus kategori BabKita.
+  </p>
+
+  <button onclick="showView('admin')"
+    style="padding:10px 16px;border:0;border-radius:8px;background:#f1f5f9;margin-bottom:20px;">
+    ← Kembali ke Dashboard Admin
+  </button>
+
+  <div style="background:#fff;padding:16px;border:1px solid #e2e8f0;border-radius:12px;">
+    <label>Nama Kategori Baru</label>
+
+    <input id="newCategoryName"
+      type="text"
+      placeholder="Contoh: Puisi"
+      style="width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:8px;margin:10px 0;">
+
+    <button onclick="addAdminCategory()"
+      style="background:#f59e0b;color:#fff;border:0;padding:12px 18px;border-radius:8px;font-weight:700;">
+      + Tambah Kategori
+    </button>
+  </div>
+
+  <div id="adminCategoryList" style="margin-top:20px;">
+    Daftar kategori akan ditampilkan di sini.
+  </div>
+
+</section>   
 <!-- AKHIR DASHBOARD ADMIN -->
 
   <!-- NAVIGASI BAWAH BABKITA -->
