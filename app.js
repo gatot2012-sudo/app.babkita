@@ -309,6 +309,10 @@ if (v === "admin") {
   });
 
   window.scrollTo(0, 0);
+// TAMPILKAN DAFTAR KATEGORI
+if (v === "adminKategori") {
+  renderAdminCategories();
+}
 }
 function renderChapterList() {
   var listEl = document.getElementById("chapterList");
