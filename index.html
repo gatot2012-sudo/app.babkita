@@ -758,8 +758,577 @@
   }
 }
 
-  
-  </style>
+/* ===== MAIN ADMIN DASHBOARD REDESIGN ===== */
+.adm-section {
+  padding: 16px 0 96px;
+}
+
+.adm-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.adm-topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  background: linear-gradient(135deg, #0f172a, #1e293b);
+  color: #f8fafc;
+  border: 1px solid #334155;
+  border-radius: 16px;
+  padding: 14px 18px;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, .14);
+}
+
+.adm-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.adm-brand-mark {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #f59e0b, #fbbf24);
+  color: #0f172a;
+  font-weight: 900;
+  font-size: 14px;
+  letter-spacing: .5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.adm-brand-title {
+  font-size: 16px;
+  font-weight: 800;
+  color: #ffffff;
+  line-height: 1.2;
+}
+
+.adm-brand-sub {
+  font-size: 11px;
+  color: #cbd5e1;
+  margin-top: 1px;
+}
+
+.adm-topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.adm-identity {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(255, 255, 255, .08);
+  border: 1px solid rgba(255, 255, 255, .12);
+  border-radius: 10px;
+  padding: 6px 10px;
+  min-width: 0;
+}
+
+.adm-identity-badge {
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .4px;
+  text-transform: uppercase;
+  background: #f59e0b;
+  color: #0f172a;
+  padding: 2px 6px;
+  border-radius: 99px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.adm-identity-text {
+  min-width: 0;
+}
+
+.adm-identity-name {
+  font-size: 12px;
+  font-weight: 700;
+  color: #ffffff;
+  line-height: 1.25;
+  max-width: 180px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.adm-identity-email {
+  font-size: 10px;
+  color: #cbd5e1;
+  line-height: 1.25;
+  max-width: 180px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.adm-home-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid #475569;
+  background: #1e293b;
+  color: #fcd34d;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 8px 12px;
+  border-radius: 10px;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background .15s;
+}
+
+.adm-home-btn:hover { background: #334155; }
+
+.adm-ic {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+
+.adm-tabs {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 6px;
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.adm-tabs::-webkit-scrollbar { display: none; }
+
+.adm-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: #fff7ed;
+  color: #475569;
+  font-size: 12px;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background .15s, border-color .15s, color .15s;
+}
+
+.adm-tab .adm-ic { width: 15px; height: 15px; }
+.adm-tab:hover { border-color: var(--amber); color: #92400e; }
+.adm-tab.active {
+  background: var(--amber);
+  color: #1e293b;
+  border-color: var(--amber-dark);
+  box-shadow: 0 2px 8px rgba(245, 158, 11, .3);
+}
+
+.adm-content {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.adm-page-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.adm-page-title {
+  font-size: 20px;
+  font-weight: 800;
+  color: #0f172a;
+  line-height: 1.25;
+}
+
+.adm-page-desc {
+  font-size: 12px;
+  color: #64748b;
+  margin-top: 3px;
+  max-width: 640px;
+  line-height: 1.55;
+}
+
+.adm-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.adm-stat {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 14px;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, .04);
+  min-width: 0;
+}
+
+.adm-stat-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: var(--amber-light);
+  color: #b45309;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.adm-stat-body { min-width: 0; }
+
+.adm-stat-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: #64748b;
+}
+
+.adm-stat-value {
+  font-size: 22px;
+  font-weight: 800;
+  color: #0f172a;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.adm-stat-value.adm-value-text {
+  font-size: 13px;
+  color: #94a3b8;
+  font-weight: 700;
+}
+
+.adm-stat-hint {
+  font-size: 10px;
+  color: #94a3b8;
+  margin-top: 1px;
+}
+
+.adm-section-label {
+  font-size: 14px;
+  font-weight: 800;
+  color: #0f172a;
+  margin-top: 2px;
+}
+
+.adm-menu-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.adm-menu-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  text-align: left;
+  background: #ffffff;
+  border: 1px solid #fde68a;
+  border-radius: 14px;
+  padding: 12px;
+  cursor: pointer;
+  font-family: inherit;
+  min-width: 0;
+  transition: transform .15s, box-shadow .15s, border-color .15s;
+}
+
+.adm-menu-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--amber);
+  box-shadow: 0 6px 18px rgba(245, 158, 11, .18);
+}
+
+.adm-menu-card.active {
+  border-color: var(--amber-dark);
+  background: #fffbeb;
+}
+
+.adm-menu-card.is-soon .adm-menu-icon {
+  background: #f1f5f9;
+  color: #64748b;
+}
+
+.adm-menu-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: var(--amber-light);
+  color: #b45309;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.adm-menu-body { min-width: 0; flex: 1; }
+
+.adm-menu-title {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 800;
+  color: #1e293b;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.adm-menu-desc {
+  display: block;
+  font-size: 10.5px;
+  color: #64748b;
+  line-height: 1.35;
+  margin-top: 2px;
+}
+
+.adm-menu-arrow {
+  margin-left: auto;
+  color: #cbd5e1;
+  font-size: 16px;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.adm-badge-soon {
+  display: inline-block;
+  font-size: 9px;
+  font-weight: 800;
+  padding: 2px 6px;
+  border-radius: 99px;
+  background: #f1f5f9;
+  color: #64748b;
+  border: 1px solid #e2e8f0;
+  margin-left: 4px;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.adm-toolbar {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 12px;
+}
+
+.adm-input,
+.adm-select {
+  padding: 9px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 9px;
+  font-size: 13px;
+  font-family: inherit;
+  background: #ffffff;
+  color: #1e293b;
+  min-width: 0;
+}
+
+.adm-input:focus,
+.adm-select:focus {
+  outline: none;
+  border-color: var(--amber);
+  box-shadow: 0 0 0 3px var(--amber-light);
+}
+
+.adm-table-wrap {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  overflow-x: auto;
+  max-width: 100%;
+}
+
+.adm-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+  min-width: 620px;
+}
+
+.adm-table thead th {
+  text-align: left;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: .4px;
+  color: #64748b;
+  background: #fffbeb;
+  padding: 10px 12px;
+  border-bottom: 1px solid #fde68a;
+  white-space: nowrap;
+}
+
+.adm-table tbody td {
+  padding: 11px 12px;
+  border-bottom: 1px solid #f1f5f9;
+  vertical-align: middle;
+  color: #334155;
+}
+
+.adm-table tbody tr:last-child td { border-bottom: none; }
+.adm-table tbody tr:hover { background: #fffdf7; }
+
+.adm-cell-title {
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.adm-cell-sub {
+  font-size: 11px;
+  color: #64748b;
+  margin-top: 2px;
+  line-height: 1.4;
+}
+
+.adm-actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.adm-empty-row {
+  text-align: center;
+  color: #64748b;
+  font-size: 12.5px;
+  padding: 24px 12px !important;
+}
+
+.adm-empty {
+  background: #ffffff;
+  border: 1px dashed #fbbf24;
+  border-radius: 16px;
+  padding: 30px 18px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.adm-empty-icon {
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  background: var(--amber-light);
+  color: #b45309;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.adm-empty h3 {
+  font-size: 16px;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.adm-empty p {
+  font-size: 12.5px;
+  color: #64748b;
+  max-width: 460px;
+  line-height: 1.6;
+}
+
+.adm-note {
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  border-radius: 12px;
+  padding: 10px 14px;
+  font-size: 12px;
+  color: #92400e;
+  line-height: 1.6;
+}
+
+.adm-info-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.adm-info-card {
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  border-radius: 10px;
+  padding: 12px;
+  min-width: 0;
+}
+
+.adm-info-label {
+  font-size: 11px;
+  color: #92400e;
+}
+
+.adm-info-value {
+  font-size: 18px;
+  font-weight: 800;
+  margin-top: 4px;
+  overflow-wrap: anywhere;
+}
+
+.adm-status-pill {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 800;
+  padding: 3px 8px;
+  border-radius: 99px;
+  white-space: nowrap;
+}
+
+@media (max-width: 980px) {
+  .adm-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .adm-menu-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .adm-info-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 720px) {
+  .adm-section { padding: 12px 0 90px; }
+  .adm-topbar { padding: 12px; border-radius: 14px; }
+  .adm-menu-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .adm-menu-desc { display: none; }
+  .adm-menu-card { padding: 10px; gap: 8px; }
+  .adm-menu-icon { width: 34px; height: 34px; border-radius: 9px; }
+  .adm-identity-name, .adm-identity-email { max-width: 120px; }
+  .adm-stat { padding: 12px; gap: 10px; }
+  .adm-stat-value { font-size: 19px; }
+  .adm-info-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 400px) {
+  .adm-stats { grid-template-columns: 1fr; }
+  .adm-menu-grid { grid-template-columns: 1fr; }
+  .adm-menu-desc { display: block; }
+  .adm-identity-text { display: none; }
+}
+
+</style>
     <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#f59e0b" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -793,7 +1362,7 @@
           <div class="banner-slide" onclick="pickCat('Novel Romantis')">
             <img src="banner3.jpg.jpg" alt="Banner 3 BabKita" />
           </div>
-          <div class="banner-slide" onclick="pickCat('Pengumuman')">
+          <div class="banner-slide" onclick="openNewsList('pengumuman')">
             <img src="banner4.jpg.jpg" alt="Banner 4 BabKita" />
           </div>
           <div class="banner-slide" onclick="pickCat('Novel Fantasi')">
@@ -828,7 +1397,7 @@
               <button type="button" class="btn" style="background-color: #16a34a; color: white; border: none;" onclick="bagikanBuku()">Bagikan</button>
              <button class="btn btn-amber" id="detailDonationBtn" style="display:none;" onclick="openDonation()">♥ Donasi</button>
               <button class="btn btn-outline hidden" id="editBookBtn" onclick="startEditBook()">Edit Novel</button>
-<button class="btn btn-dark" onclick="openModal('chapModal')">+ Tambah Bab</button>
+<button class="btn btn-dark hidden" id="addChapterBtn" onclick="openModal('chapModal')">+ Tambah Bab</button>
             </div>
           </div>
         </div>
@@ -837,7 +1406,6 @@
           <div id="chapterList" style="display:flex;flex-direction:column;gap:8px;"></div>
         </div>
       </div>
-    </section>
     </section>
     <section id="readerView" class="hidden">
       <div style="max-width:760px;margin:0 auto 14px;display:flex;justify-content:space-between;">
@@ -1000,129 +1568,424 @@
  
 </section>
 
-<!-- HALAMAN DASHBOARD ADMIN -->
-<section id="adminView" class="hidden" style="padding:20px 15px 100px;">
-
-  <h2 style="font-size:24px;font-weight:800;margin-bottom:5px;">
-    ⚙️ Dashboard Admin
-  </h2>
-
-  <p style="font-size:13px;color:#64748b;margin-bottom:20px;">
-    Pusat pengelolaan aplikasi BabKita
-  </p>
-
-  <!-- RINGKASAN -->
-  <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;">
-
-    <div style="background:#fff;border:1px solid #fde68a;border-radius:14px;padding:16px;">
-      <div style="font-size:12px;color:#64748b;">Total Novel</div>
-      <div id="adminTotalBooks" style="font-size:25px;font-weight:800;">0</div>
-    </div>
-
-    <div style="background:#fff;border:1px solid #fde68a;border-radius:14px;padding:16px;">
-      <div style="font-size:12px;color:#64748b;">Total Donasi</div>
-      <div id="adminTotalDonation" style="font-size:25px;font-weight:800;">Rp0</div>
-    </div>
-
-    <div style="background:#fff;border:1px solid #fde68a;border-radius:14px;padding:16px;">
-      <div style="font-size:12px;color:#64748b;">Total Pengguna</div>
-      <div id="adminTotalUsers" style="font-size:25px;font-weight:800;">-</div>
-    </div>
-
-    <div style="background:#fff;border:1px solid #fde68a;border-radius:14px;padding:16px;">
-      <div style="font-size:12px;color:#64748b;">Total Ebook</div>
-      <div id="adminTotalEbooks" style="font-size:25px;font-weight:800;">0</div>
-    </div>
-
+<!-- ===================== HALAMAN PUBLIK: BERITA & PENGUMUMAN ===================== -->
+<section id="newsView" class="hidden" style="padding:20px 15px 100px;">
+  <button class="btn btn-outline" style="margin-bottom:16px;" onclick="showView('home')">← Kembali ke Beranda</button>
+  <h2 style="font-size:22px;font-weight:800;margin-bottom:6px;">📰 Berita &amp; Pengumuman</h2>
+  <p style="font-size:13px;color:#64748b;margin-bottom:16px;">Informasi terbaru dan pengumuman resmi dari BabKita.</p>
+  <div id="newsFilterBar" style="display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;">
+    <button type="button" class="cat-pill" data-news-filter="semua" onclick="setNewsFilter('semua')">Semua</button>
+    <button type="button" class="cat-pill" data-news-filter="berita" onclick="setNewsFilter('berita')">Berita</button>
+    <button type="button" class="cat-pill" data-news-filter="pengumuman" onclick="setNewsFilter('pengumuman')">Pengumuman</button>
   </div>
-
-  <!-- MENU ADMIN -->
-  <h3 style="font-size:18px;font-weight:800;margin:25px 0 12px;">
-    Menu Pengelolaan
-  </h3>
-
-  <div style="background:#fff;border:1px solid #e2e8f0;border-radius:14px;overflow:hidden;">
-
-    <div style="padding:16px;border-bottom:1px solid #e2e8f0;">
-      📚 Kelola Novel dan Bab
-    </div>
-
-   <div onclick="showView('adminKategori')"
-     style="padding:16px;border-bottom:1px solid #e2e8f0;cursor:pointer;">
-  🗂️ Kelola Kategori
-</div>
-
-    <div style="padding:16px;border-bottom:1px solid #e2e8f0;">
-      📰 Berita dan Pengumuman
-    </div>
-
-    <div style="padding:16px;border-bottom:1px solid #e2e8f0;">
-      📄 Halaman Statis
-    </div>
-
-    <div style="padding:16px;border-bottom:1px solid #e2e8f0;">
-      💰 Donasi dan Pendapatan
-    </div>
-
-    <div style="padding:16px;border-bottom:1px solid #e2e8f0;">
-      👥 Pengguna dan Penulis
-    </div>
-
-    <div style="padding:16px;border-bottom:1px solid #e2e8f0;">
-      📖 Kelola Ebook
-    </div>
-
-    <div style="padding:16px;border-bottom:1px solid #e2e8f0;">
-      🖼️ Media dan Embed
-    </div>
-
-    <div style="padding:16px;border-bottom:1px solid #e2e8f0;">
-      📢 Promosi dan Banner
-    </div>
-
-    <div style="padding:16px;">
-      ⚙️ Pengaturan Aplikasi
-    </div>
-
-  </div>
-
+  <div id="newsList"></div>
 </section>
- <!-- HALAMAN KELOLA KATEGORI -->
-<section id="adminKategori" class="hidden" style="padding:20px;">
 
-  <h2 style="font-size:22px;font-weight:800;margin-bottom:8px;">
-    🗂️ Kelola Kategori
-  </h2>
+<section id="newsDetailView" class="hidden" style="padding:20px 15px 100px;">
+  <button class="btn btn-outline" style="margin-bottom:16px;" onclick="showView('news')">← Kembali ke Berita &amp; Pengumuman</button>
+  <article class="panel" style="max-width:760px;margin:0 auto;">
+    <span id="ndType" style="display:inline-block;font-size:10px;font-weight:700;padding:3px 8px;border-radius:6px;background:#e0f2fe;color:#0369a1;"></span>
+    <h1 id="ndTitle" style="font-size:24px;margin:10px 0 4px;"></h1>
+    <div id="ndMeta" style="font-size:12px;color:#64748b;margin-bottom:16px;"></div>
+    <img id="ndCover" alt="Cover berita" style="display:none;width:100%;max-height:360px;object-fit:cover;border-radius:12px;margin-bottom:16px;" />
+    <div id="ndContent" class="reader-box" style="border:none;padding:0;box-shadow:none;"></div>
+  </article>
+</section>
 
-  <p style="font-size:13px;color:#64748b;margin-bottom:20px;">
-    Tambah, ubah, dan hapus kategori BabKita.
-  </p>
+<section id="pageView" class="hidden" style="padding:20px 15px 100px;">
+  <button class="btn btn-outline" style="margin-bottom:16px;" onclick="showView('home')">← Kembali ke Beranda</button>
+  <article class="panel" style="max-width:760px;margin:0 auto;">
+    <h1 id="pgTitle" style="font-size:24px;margin:0 0 4px;"></h1>
+    <div id="pgMeta" style="font-size:12px;color:#64748b;margin-bottom:16px;"></div>
+    <div id="pgContent" class="reader-box" style="border:none;padding:0;box-shadow:none;"></div>
+  </article>
+</section>
 
-  <button onclick="showView('admin')"
-    style="padding:10px 16px;border:0;border-radius:8px;background:#f1f5f9;margin-bottom:20px;">
-    ← Kembali ke Dashboard Admin
-  </button>
+<!-- ===== SVG ICON SPRITE (inline, no external library) ===== -->
+<svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden;" aria-hidden="true">
+  <defs>
+    <symbol id="ic-dashboard" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></symbol>
+    <symbol id="ic-book-open" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></symbol>
+    <symbol id="ic-tags" viewBox="0 0 24 24"><path d="M20.59 13.41 13.42 20.58a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><circle cx="7" cy="7" r="1.2"/></symbol>
+    <symbol id="ic-newspaper" viewBox="0 0 24 24"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M10 6h8M10 10h8M10 14h5"/></symbol>
+    <symbol id="ic-file-text" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h8M8 9h2"/></symbol>
+    <symbol id="ic-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+    <symbol id="ic-hand-coins" viewBox="0 0 24 24"><circle cx="15" cy="6" r="3"/><path d="M2 21v-5a2 2 0 0 1 2-2h4l4 4"/><path d="M9 14l4-2 6 1a2 2 0 0 1 2 2v6"/><path d="M3 21h18"/></symbol>
+    <symbol id="ic-book-marked" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M10 2v8l3-2 3 2V2"/></symbol>
+    <symbol id="ic-video" viewBox="0 0 24 24"><path d="m22 8-6 4 6 4V8z"/><rect x="2" y="6" width="14" height="12" rx="2"/></symbol>
+    <symbol id="ic-megaphone" viewBox="0 0 24 24"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></symbol>
+    <symbol id="ic-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></symbol>
+    <symbol id="ic-home" viewBox="0 0 24 24"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></symbol>
+  </defs>
+</svg>
 
-  <div style="background:#fff;padding:16px;border:1px solid #e2e8f0;border-radius:12px;">
-    <label>Nama Kategori Baru</label>
+<!-- ===================== ADMIN: DASHBOARD OVERVIEW ===================== -->
+<section id="adminView" class="hidden adm-section">
+  <div class="adm-shell">
+    <div data-admin-chrome></div>
+    <div class="adm-content">
 
-    <input id="newCategoryName"
-      type="text"
-      placeholder="Contoh: Puisi"
-      style="width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:8px;margin:10px 0;">
+      <div class="adm-stats">
+        <div class="adm-stat">
+          <div class="adm-stat-icon" id="iconStatBooks"></div>
+          <div class="adm-stat-body">
+            <div class="adm-stat-label">Total Novel</div>
+            <div class="adm-stat-value" id="adminTotalBooks">Memuat...</div>
+            <div class="adm-stat-hint">Dari koleksi books</div>
+          </div>
+        </div>
 
-    <button onclick="addAdminCategory()"
-      style="background:#f59e0b;color:#fff;border:0;padding:12px 18px;border-radius:8px;font-weight:700;">
-      + Tambah Kategori
-    </button>
+        <div class="adm-stat">
+          <div class="adm-stat-icon" id="iconStatDonations"></div>
+          <div class="adm-stat-body">
+            <div class="adm-stat-label">Total Donasi</div>
+            <div class="adm-stat-value" id="adminTotalDonation">Memuat...</div>
+            <div class="adm-stat-hint">Donasi berstatus disetujui</div>
+          </div>
+        </div>
+
+        <div class="adm-stat">
+          <div class="adm-stat-icon" id="iconStatUsers"></div>
+          <div class="adm-stat-body">
+            <div class="adm-stat-label">Total Pengguna</div>
+            <div class="adm-stat-value adm-value-text" id="adminTotalUsers">Belum tersedia</div>
+            <div class="adm-stat-hint">Belum ada sumber data pengguna yang andal</div>
+          </div>
+        </div>
+
+        <div class="adm-stat">
+          <div class="adm-stat-icon" id="iconStatEbooks"></div>
+          <div class="adm-stat-body">
+            <div class="adm-stat-label">Total Ebook</div>
+            <div class="adm-stat-value adm-value-text" id="adminTotalEbooks">Belum tersedia</div>
+            <div class="adm-stat-hint">Modul ebook belum aktif</div>
+          </div>
+        </div>
+      </div>
+
+      <h3 class="adm-section-label">Menu Pengelolaan</h3>
+
+      <div class="adm-menu-grid">
+        <button type="button" class="adm-menu-card" data-admin-view="admin" onclick="showView('admin')">
+          <span class="adm-menu-icon"><svg class="adm-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#ic-dashboard"></use></svg></span>
+          <span class="adm-menu-body">
+            <span class="adm-menu-title">Dashboard Overview</span>
+            <span class="adm-menu-desc">Ringkasan statistik dan menu admin</span>
+          </span>
+          <span class="adm-menu-arrow">›</span>
+        </button>
+
+        <button type="button" class="adm-menu-card" data-admin-view="adminNovels" onclick="showView('adminNovels')">
+          <span class="adm-menu-icon"><svg class="adm-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#ic-book-open"></use></svg></span>
+          <span class="adm-menu-body">
+            <span class="adm-menu-title">Novel &amp; Bab</span>
+            <span class="adm-menu-desc">Kelola novel dan bab semua penulis</span>
+          </span>
+          <span class="adm-menu-arrow">›</span>
+        </button>
+
+        <button type="button" class="adm-menu-card" data-admin-view="adminKategori" onclick="showView('adminKategori')">
+          <span class="adm-menu-icon"><svg class="adm-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#ic-tags"></use></svg></span>
+          <span class="adm-menu-body">
+            <span class="adm-menu-title">Kategori</span>
+            <span class="adm-menu-desc">Tambah, ubah, dan hapus kategori</span>
+          </span>
+          <span class="adm-menu-arrow">›</span>
+        </button>
+
+        <button type="button" class="adm-menu-card" data-admin-view="adminNews" onclick="showView('adminNews')">
+          <span class="adm-menu-icon"><svg class="adm-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#ic-newspaper"></use></svg></span>
+          <span class="adm-menu-body">
+            <span class="adm-menu-title">Berita &amp; Pengumuman</span>
+            <span class="adm-menu-desc">CMS berita dan pengumuman</span>
+          </span>
+          <span class="adm-menu-arrow">›</span>
+        </button>
+
+        <button type="button" class="adm-menu-card" data-admin-view="adminPages" onclick="showView('adminPages')">
+          <span class="adm-menu-icon"><svg class="adm-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#ic-file-text"></use></svg></span>
+          <span class="adm-menu-body">
+            <span class="adm-menu-title">Halaman Statis</span>
+            <span class="adm-menu-desc">Tentang Kami, Privasi, Syarat, Panduan, Kontak</span>
+          </span>
+          <span class="adm-menu-arrow">›</span>
+        </button>
+
+        <button type="button" class="adm-menu-card" data-admin-view="adminUsers" onclick="showView('adminUsers')">
+          <span class="adm-menu-icon"><svg class="adm-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#ic-users"></use></svg></span>
+          <span class="adm-menu-body">
+            <span class="adm-menu-title">Pengguna &amp; Penulis</span>
+            <span class="adm-menu-desc">Daftar penulis dari data novel (baca-saja)</span>
+          </span>
+          <span class="adm-menu-arrow">›</span>
+        </button>
+
+        <button type="button" class="adm-menu-card" data-admin-view="adminDonations" onclick="showView('adminDonations')">
+          <span class="adm-menu-icon"><svg class="adm-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#ic-hand-coins"></use></svg></span>
+          <span class="adm-menu-body">
+            <span class="adm-menu-title">Donasi &amp; Pendapatan</span>
+            <span class="adm-menu-desc">Transaksi donasi (baca-saja)</span>
+          </span>
+          <span class="adm-menu-arrow">›</span>
+        </button>
+
+        <button type="button" class="adm-menu-card is-soon" data-admin-view="adminEbook" onclick="showView('adminEbook')">
+          <span class="adm-menu-icon"><svg class="adm-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#ic-book-marked"></use></svg></span>
+          <span class="adm-menu-body">
+            <span class="adm-menu-title">Ebook <span class="adm-badge-soon">Segera Hadir</span></span>
+            <span class="adm-menu-desc">Belum tersedia</span>
+          </span>
+          <span class="adm-menu-arrow">›</span>
+        </button>
+
+        <button type="button" class="adm-menu-card is-soon" data-admin-view="adminMedia" onclick="showView('adminMedia')">
+          <span class="adm-menu-icon"><svg class="adm-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#ic-video"></use></svg></span>
+          <span class="adm-menu-body">
+            <span class="adm-menu-title">Media &amp; Embed <span class="adm-badge-soon">Segera Hadir</span></span>
+            <span class="adm-menu-desc">Belum tersedia</span>
+          </span>
+          <span class="adm-menu-arrow">›</span>
+        </button>
+
+        <button type="button" class="adm-menu-card is-soon" data-admin-view="adminPromotions" onclick="showView('adminPromotions')">
+          <span class="adm-menu-icon"><svg class="adm-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#ic-megaphone"></use></svg></span>
+          <span class="adm-menu-body">
+            <span class="adm-menu-title">Promosi &amp; Banner <span class="adm-badge-soon">Segera Hadir</span></span>
+            <span class="adm-menu-desc">Belum tersedia</span>
+          </span>
+          <span class="adm-menu-arrow">›</span>
+        </button>
+
+        <button type="button" class="adm-menu-card is-soon" data-admin-view="adminSettings" onclick="showView('adminSettings')">
+          <span class="adm-menu-icon"><svg class="adm-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#ic-settings"></use></svg></span>
+          <span class="adm-menu-body">
+            <span class="adm-menu-title">Pengaturan Aplikasi <span class="adm-badge-soon">Segera Hadir</span></span>
+            <span class="adm-menu-desc">Belum tersedia</span>
+          </span>
+          <span class="adm-menu-arrow">›</span>
+        </button>
+      </div>
+
+    </div>
   </div>
+</section>
 
-  <div id="adminCategoryList" style="margin-top:20px;">
-    Daftar kategori akan ditampilkan di sini.
+<!-- ===================== ADMIN: NOVEL & BAB ===================== -->
+<section id="adminNovelsView" class="hidden adm-section">
+  <div class="adm-shell">
+    <div data-admin-chrome></div>
+    <div class="adm-content">
+      <div class="adm-page-head">
+        <div>
+          <h2 class="adm-page-title">Novel &amp; Bab</h2>
+          <p class="adm-page-desc">Main Admin dapat melihat detail, mengedit, dan menghapus novel serta bab milik penulis mana pun.</p>
+        </div>
+        <button type="button" class="btn btn-outline" onclick="showView('admin')">← Dashboard</button>
+      </div>
+
+      <div class="adm-toolbar">
+        <input type="text" id="adminNovelSearch" class="adm-input" oninput="onAdminNovelSearch()" placeholder="Cari judul, penulis, atau kategori..." style="flex:1;min-width:180px;" />
+        <select id="adminNovelCategoryFilter" class="adm-select" onchange="onAdminNovelFilterChange()">
+          <option value="Semua">Semua Kategori</option>
+        </select>
+      </div>
+      <div id="adminNovelCount" style="font-size:12px;color:#64748b;"></div>
+      <div id="adminNovelList"></div>
+    </div>
   </div>
+</section>
 
-</section>   
+<!-- ===================== ADMIN: KATEGORI ===================== -->
+<section id="adminKategoriView" class="hidden adm-section">
+  <div class="adm-shell">
+    <div data-admin-chrome></div>
+    <div class="adm-content">
+      <div class="adm-page-head">
+        <div>
+          <h2 class="adm-page-title">Kategori</h2>
+          <p class="adm-page-desc">Koleksi categories menjadi sumber data utama. Kategori yang masih dipakai novel tidak dapat dihapus.</p>
+        </div>
+        <button type="button" class="btn btn-outline" onclick="showView('admin')">← Dashboard</button>
+      </div>
+
+      <div class="adm-toolbar">
+        <input id="newCategoryName" type="text" class="adm-input" maxlength="60" placeholder="Nama kategori baru, contoh: Puisi" style="flex:1;min-width:180px;" />
+        <button type="button" onclick="addAdminCategory()" class="btn btn-amber">+ Tambah Kategori</button>
+      </div>
+
+      <div id="adminCategoryList"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== ADMIN: BERITA & PENGUMUMAN ===================== -->
+<section id="adminNewsView" class="hidden adm-section">
+  <div class="adm-shell">
+    <div data-admin-chrome></div>
+    <div class="adm-content">
+      <div class="adm-page-head">
+        <div>
+          <h2 class="adm-page-title">Berita &amp; Pengumuman</h2>
+          <p class="adm-page-desc">CMS terpisah dari perpustakaan novel dan ebook. Item berstatus Draft tidak tampil di halaman publik.</p>
+        </div>
+        <div class="adm-actions">
+          <button type="button" class="btn btn-amber" onclick="openNewsEditor()">+ Tulis Baru</button>
+          <button type="button" class="btn btn-outline" onclick="showView('admin')">← Dashboard</button>
+        </div>
+      </div>
+      <div id="adminNewsList"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== ADMIN: HALAMAN STATIS ===================== -->
+<section id="adminPagesView" class="hidden adm-section">
+  <div class="adm-shell">
+    <div data-admin-chrome></div>
+    <div class="adm-content">
+      <div class="adm-page-head">
+        <div>
+          <h2 class="adm-page-title">Halaman Statis</h2>
+          <p class="adm-page-desc">Kelola halaman Tentang Kami, Kebijakan Privasi, Syarat dan Ketentuan, Panduan Penulis, dan Hubungi Kami.</p>
+        </div>
+        <button type="button" class="btn btn-outline" onclick="showView('admin')">← Dashboard</button>
+      </div>
+      <div id="adminPagesList"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== ADMIN: PENGGUNA & PENULIS ===================== -->
+<section id="adminUsersView" class="hidden adm-section">
+  <div class="adm-shell">
+    <div data-admin-chrome></div>
+    <div class="adm-content">
+      <div class="adm-page-head">
+        <div>
+          <h2 class="adm-page-title">Pengguna &amp; Penulis</h2>
+          <p class="adm-page-desc">Data penulis dihitung dari koleksi books. Halaman ini baca-saja dan tidak mengubah akun atau izin pengguna.</p>
+        </div>
+        <button type="button" class="btn btn-outline" onclick="showView('admin')">← Dashboard</button>
+      </div>
+      <div class="adm-note">
+        <strong>Mode baca-saja.</strong> Total pengguna terdaftar belum tersedia karena belum ada sumber data akun yang dapat dibaca dengan aman. Tabel di bawah hanya merangkum penulis yang memiliki novel.
+      </div>
+      <div id="adminUsersList"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== ADMIN: DONASI & PENDAPATAN ===================== -->
+<section id="adminDonationsView" class="hidden adm-section">
+  <div class="adm-shell">
+    <div data-admin-chrome></div>
+    <div class="adm-content">
+      <div class="adm-page-head">
+        <div>
+          <h2 class="adm-page-title">Donasi &amp; Pendapatan</h2>
+          <p class="adm-page-desc">Pantau transaksi donasi. Belum ada aksi setujui/tolak sampai Cloudflare Worker dan proses transaksi diverifikasi.</p>
+        </div>
+        <button type="button" class="btn btn-outline" onclick="showView('admin')">← Dashboard</button>
+      </div>
+
+      <div class="adm-note">
+        <strong>Mode baca-saja.</strong> Data berasal dari koleksi donationTransactions yang ditulis oleh sistem pembayaran (Cloudflare Worker) yang belum diverifikasi. Pembagian 70% penulis / 30% BabKita ditampilkan sebagai informasi, bukan perhitungan resmi.
+      </div>
+
+      <div class="adm-toolbar">
+        <label for="adminDonationStatusFilter" style="font-size:12px;color:#64748b;font-weight:600;">Filter status</label>
+        <select id="adminDonationStatusFilter" class="adm-select" onchange="onAdminDonationStatusChange()">
+          <option value="semua">Semua Status</option>
+          <option value="pending">Menunggu verifikasi</option>
+          <option value="approved">Disetujui</option>
+          <option value="rejected">Ditolak</option>
+        </select>
+      </div>
+
+      <div id="adminDonationSummary" class="adm-info-grid"></div>
+      <div id="adminDonationList"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== ADMIN: EBOOK (BELUM TERSEDIA) ===================== -->
+<section id="adminEbookView" class="hidden adm-section">
+  <div class="adm-shell">
+    <div data-admin-chrome></div>
+    <div class="adm-content">
+      <div class="adm-empty">
+        <div class="adm-empty-icon"><svg class="adm-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#ic-book-marked"></use></svg></div>
+        <h3>Ebook Management</h3>
+        <span class="adm-badge-soon">Belum Tersedia — Segera Hadir</span>
+        <p>Fitur pengelolaan ebook belum diimplementasikan karena model data ebook belum tersedia. Menu ini sengaja ditampilkan sebagai penanda agar tidak ada tombol yang tidak berfungsi.</p>
+        <button type="button" class="btn btn-outline" onclick="showView('admin')">← Kembali ke Dashboard</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== ADMIN: MEDIA & EMBED (BELUM TERSEDIA) ===================== -->
+<section id="adminMediaView" class="hidden adm-section">
+  <div class="adm-shell">
+    <div data-admin-chrome></div>
+    <div class="adm-content">
+      <div class="adm-empty">
+        <div class="adm-empty-icon"><svg class="adm-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#ic-video"></use></svg></div>
+        <h3>Media &amp; Embed</h3>
+        <span class="adm-badge-soon">Belum Tersedia — Segera Hadir</span>
+        <p>Pengelolaan pustaka media dan konten embed belum tersedia. Saat ini gambar banner dan cover masih dikelola langsung di dalam proyek.</p>
+        <button type="button" class="btn btn-outline" onclick="showView('admin')">← Kembali ke Dashboard</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== ADMIN: PROMOSI & BANNER (BELUM TERSEDIA) ===================== -->
+<section id="adminPromotionsView" class="hidden adm-section">
+  <div class="adm-shell">
+    <div data-admin-chrome></div>
+    <div class="adm-content">
+      <div class="adm-empty">
+        <div class="adm-empty-icon"><svg class="adm-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#ic-megaphone"></use></svg></div>
+        <h3>Promosi &amp; Banner</h3>
+        <span class="adm-badge-soon">Belum Tersedia — Segera Hadir</span>
+        <p>Pengelolaan promosi dan banner beranda belum tersedia. Banner beranda saat ini berupa gambar statis (banner1–banner5) di folder proyek.</p>
+        <button type="button" class="btn btn-outline" onclick="showView('admin')">← Kembali ke Dashboard</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== ADMIN: PENGATURAN APLIKASI (BELUM TERSEDIA) ===================== -->
+<section id="adminSettingsView" class="hidden adm-section">
+  <div class="adm-shell">
+    <div data-admin-chrome></div>
+    <div class="adm-content">
+      <div class="adm-empty">
+        <div class="adm-empty-icon"><svg class="adm-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#ic-settings"></use></svg></div>
+        <h3>Pengaturan Aplikasi</h3>
+        <span class="adm-badge-soon">Belum Tersedia — Segera Hadir</span>
+        <p>Pengaturan aplikasi (identitas situs, kontak, dan konfigurasi lain) belum tersedia. Saat ini konfigurasi masih statis di dalam kode aplikasi.</p>
+        <button type="button" class="btn btn-outline" onclick="showView('admin')">← Kembali ke Dashboard</button>
+      </div>
+    </div>
+  </div>
+</section>
 <!-- AKHIR DASHBOARD ADMIN -->
+
+  <!-- FOOTER: HALAMAN STATIS -->
+  <footer style="padding:20px 15px 100px;text-align:center;border-top:1px solid #e2e8f0;margin-top:10px;">
+    <div style="font-size:12px;color:#64748b;margin-bottom:10px;">BabKita – Satu Bab, Sejuta Cerita</div>
+    <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:8px 16px;font-size:12px;">
+      <a href="javascript:void(0)" onclick="openPublicPage('about')" style="color:#b45309;text-decoration:none;">Tentang Kami</a>
+      <a href="javascript:void(0)" onclick="openPublicPage('privacy-policy')" style="color:#b45309;text-decoration:none;">Kebijakan Privasi</a>
+      <a href="javascript:void(0)" onclick="openPublicPage('terms-conditions')" style="color:#b45309;text-decoration:none;">Syarat dan Ketentuan</a>
+      <a href="javascript:void(0)" onclick="openPublicPage('author-guidelines')" style="color:#b45309;text-decoration:none;">Panduan Penulis</a>
+      <a href="javascript:void(0)" onclick="openPublicPage('contact-us')" style="color:#b45309;text-decoration:none;">Hubungi Kami</a>
+      <a href="javascript:void(0)" onclick="openNewsList('semua')" style="color:#b45309;text-decoration:none;">Berita &amp; Pengumuman</a>
+    </div>
+  </footer>
+</main>
 
   <!-- NAVIGASI BAWAH BABKITA -->
   <nav class="bottom-nav" id="bottomNav">
@@ -1160,26 +2023,11 @@
   </nav>
   <div id="writeModal" class="modal hidden">
     <div class="modal-box">
-      <div style="display:flex;justify-content:space-between;margin-bottom:14px;"><h3>Terbitkan Buku Baru</h3><button onclick="closeModal('writeModal')" style="border:none;background:none;font-size:18px;cursor:pointer;">X</button></div>
+      <div style="display:flex;justify-content:space-between;margin-bottom:14px;"><h3 id="writeModalTitle">Terbitkan Buku Baru</h3><button onclick="closeModal('writeModal')" style="border:none;background:none;font-size:18px;cursor:pointer;">X</button></div>
       <form onsubmit="addNewBook(event)">
         <div class="form-group"><label>Judul Buku</label><input type="text" id="nTitle" required /></div>
                 <div class="form-group"><label>Kategori</label>
-          <select id="nCat">
-            <option>Novel Romantis</option>
-            <option>Novel Religi</option>
-            <option>Novel Sejarah</option>
-            <option>Novel Rumtang</option>
-            <option>Novel Remaja</option>
-            <option>Novel Fantasi</option>
-            <option>Novel Action</option>
-            <option>Novel Horor</option>
-            <option>Cerita Anak</option>
-            <option>Biografi</option>
-            <option>Inspirasi</option>
-            <option>Non-Fiksi</option>
-            <option>Berita</option>
-            <option>Pengumuman</option>
-          </select>
+          <select id="nCat"></select>
         </div>
   <div class="form-group"><label>Penulis</label><input type="text" id="nAuthor" required /></div>
         <div class="form-group"><label>Foto Cover Buku (Opsional)</label><input type="file" id="nCoverFile" accept="image/*" /></div>     
@@ -1420,6 +2268,127 @@
       </form>
     </div>
   </div>
+  <!-- MODAL: EDIT KATEGORI -->
+  <div id="editCategoryModal" class="modal hidden">
+    <div class="modal-box">
+      <div style="display:flex;justify-content:space-between;margin-bottom:14px;">
+        <h3>Ubah Nama Kategori</h3>
+        <button type="button" onclick="closeModal('editCategoryModal')" style="border:none;background:none;font-size:18px;cursor:pointer;">X</button>
+      </div>
+      <form onsubmit="saveEditCategory(event)">
+        <div class="form-group">
+          <label>Nama Kategori</label>
+          <input type="text" id="editCategoryName" maxlength="60" required />
+        </div>
+        <p id="editCategoryUsageNote" style="font-size:12px;color:#64748b;line-height:1.6;margin-bottom:14px;"></p>
+        <button type="submit" class="btn btn-amber" style="width:100%;">Simpan Perubahan</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: BERITA / PENGUMUMAN -->
+  <div id="newsModal" class="modal hidden">
+    <div class="modal-box">
+      <div style="display:flex;justify-content:space-between;margin-bottom:14px;">
+        <h3 id="newsModalTitle">Tulis Berita / Pengumuman</h3>
+        <button type="button" onclick="closeModal('newsModal')" style="border:none;background:none;font-size:18px;cursor:pointer;">X</button>
+      </div>
+      <form onsubmit="saveNews(event)">
+        <div class="form-group">
+          <label>Judul</label>
+          <input type="text" id="newsTitle" required />
+        </div>
+        <div class="form-group">
+          <label>Jenis</label>
+          <select id="newsType">
+            <option value="berita">Berita</option>
+            <option value="pengumuman">Pengumuman</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Ringkasan (Opsional)</label>
+          <input type="text" id="newsSummary" />
+        </div>
+        <div class="form-group">
+          <label>Isi</label>
+          <div class="editor-toolbar">
+            <button type="button" onclick="editorCommand('newsContent','bold')"><b>B</b></button>
+            <button type="button" onclick="editorCommand('newsContent','italic')"><i>I</i></button>
+            <button type="button" onclick="editorCommand('newsContent','underline')"><u>U</u></button>
+            <button type="button" onclick="editorCommand('newsContent','justifyLeft')">Kiri</button>
+            <button type="button" onclick="editorCommand('newsContent','justifyCenter')">Tengah</button>
+            <button type="button" onclick="editorCommand('newsContent','justifyFull')">Rata</button>
+            <button type="button" onclick="editorCommand('newsContent','undo')">↶</button>
+            <button type="button" onclick="editorCommand('newsContent','redo')">↷</button>
+          </div>
+          <div id="newsContent" class="writing-area" contenteditable="true" role="textbox" aria-multiline="true"></div>
+        </div>
+        <div class="form-group">
+          <label>URL Gambar Cover (Opsional, http/https)</label>
+          <input type="text" id="newsCoverUrl" placeholder="https://..." />
+        </div>
+        <div class="form-group">
+          <label>Status</label>
+          <select id="newsStatus">
+            <option value="draft">Draft</option>
+            <option value="published">Publikasikan</option>
+          </select>
+        </div>
+        <button type="submit" id="newsSubmitBtn" class="btn btn-amber" style="width:100%;">Simpan</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: HALAMAN STATIS -->
+  <div id="pageModal" class="modal hidden">
+    <div class="modal-box">
+      <div style="display:flex;justify-content:space-between;margin-bottom:14px;">
+        <h3 id="pageModalTitle">Ubah Halaman Statis</h3>
+        <button type="button" onclick="closeModal('pageModal')" style="border:none;background:none;font-size:18px;cursor:pointer;">X</button>
+      </div>
+      <form onsubmit="savePage(event)">
+        <div class="form-group">
+          <label>Judul Halaman</label>
+          <input type="text" id="pageTitle" required />
+        </div>
+        <div class="form-group">
+          <label>Isi Halaman</label>
+          <div class="editor-toolbar">
+            <button type="button" onclick="editorCommand('pageContent','bold')"><b>B</b></button>
+            <button type="button" onclick="editorCommand('pageContent','italic')"><i>I</i></button>
+            <button type="button" onclick="editorCommand('pageContent','underline')"><u>U</u></button>
+            <button type="button" onclick="editorCommand('pageContent','justifyLeft')">Kiri</button>
+            <button type="button" onclick="editorCommand('pageContent','justifyCenter')">Tengah</button>
+            <button type="button" onclick="editorCommand('pageContent','justifyFull')">Rata</button>
+            <button type="button" onclick="editorCommand('pageContent','undo')">↶</button>
+            <button type="button" onclick="editorCommand('pageContent','redo')">↷</button>
+          </div>
+          <div id="pageContent" class="writing-area" contenteditable="true" role="textbox" aria-multiline="true"></div>
+        </div>
+        <div class="form-group">
+          <label>Status</label>
+          <select id="pageStatus">
+            <option value="draft">Draft</option>
+            <option value="published">Publikasikan</option>
+          </select>
+        </div>
+        <button type="submit" id="pageSubmitBtn" class="btn btn-amber" style="width:100%;">Simpan</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: KONFIRMASI -->
+  <div id="confirmModal" class="modal hidden">
+    <div class="modal-box" style="max-width:420px;">
+      <h3 id="confirmTitle" style="margin-bottom:10px;">Konfirmasi</h3>
+      <p id="confirmMessage" style="font-size:13px;color:#475569;line-height:1.6;white-space:pre-line;margin-bottom:18px;"></p>
+      <div style="display:flex;gap:10px;justify-content:flex-end;">
+        <button type="button" id="confirmCancelBtn" class="btn btn-outline">Batal</button>
+        <button type="button" id="confirmOkBtn" class="btn btn-amber">Lanjutkan</button>
+      </div>
+    </div>
+  </div>
+
   <div id="authModal" class="modal hidden">
     <div class="modal-box" style="text-align:center;">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
@@ -1431,7 +2400,6 @@
           Gunakan akun Google Anda untuk masuk, menulis buku, dan menambahkan bab baru secara terverifikasi.
         </p>
         <button type="button" onclick="loginWithGoogle()" class="btn" style="width:100%;padding:12px;background:#fff;color:#1e293b;border:1px solid #cbd5e1;display:flex;align-items:center;justify-content:center;gap:10px;font-size:13px;">
-          <img src="https://gstatic.com" width="18" height="18" alt="Google" />
           Masuk dengan Google
         </button>
       </div>
@@ -1448,6 +2416,12 @@
   document.write('<scr' + 'ipt src="' + u + 'firebase-firestore-compat.js"></scr' + 'ipt>');
   document.write('<scr' + 'ipt src="' + u + 'firebase-auth-compat.js"></scr' + 'ipt>');
 </script>
+<script src="shared.js"></script>
+<script src="categories.js"></script>
+<script src="news.js"></script>
+<script src="pages.js"></script>
+<script src="admin-ui.js"></script>
+<script src="admin-dashboard.js"></script>
 <script src="app.js"></script>
   <script>
 (function () {

@@ -10,25 +10,8 @@ firebase.initializeApp(firebaseConfig);
 var db = firebase.firestore();
 var auth = firebase.auth();
 
-var cats = [
-  "Semua",
-  "Novel Romantis",
-  "Novel Religi",
-  "Novel Sejarah",
-  "Novel Rumtang",
-  "Novel Remaja",
-  "Novel Fantasi",
-  "Novel Action",
-  "Novel Horor",
-  "Cerita Anak",
-  "Biografi",
-  "Inspirasi",
-  "Non-Fiksi",
-  "Berita",
-  "Pengumuman"
-];
-
 var selCat = "Semua", curBook = null, curChapIdx = 0, fSize = 17, currentUser = null, books = [];
+var booksLoaded = false;
 var autoOpenedFromUrl = false;
 auth.onAuthStateChanged(function(user) {
   currentUser = user;
@@ -37,15 +20,10 @@ auth.onAuthStateChanged(function(user) {
   var adminNavBtn = document.getElementById("adminNavBtn");
 
   if (adminNavBtn) {
-    if (user && user.uid === "gB05pcFDETPHtgFM4mQ0ndkAhiy1") {
-      adminNavBtn.style.display = "";
-    } else {
-      adminNavBtn.style.display = "none";
-    }
+    adminNavBtn.style.display = isMainAdmin(user) ? "" : "none";
   }
 
   updateAuthUI();
-  renderSayaProfile();
 });
 function updateAuthUI() {
   var btn = document.getElementById("authBtn");
@@ -55,10 +33,21 @@ function updateAuthUI() {
   var emailInfo = document.getElementById("userEmailInfo");
 
   if (currentUser) {
-    var displayName = currentUser.displayName || currentUser.email.split("@")[0];
+    var displayName = userDisplayName(currentUser);
     if (btn) btn.textContent = "Halo, " + displayName;
     if (modalTitle) modalTitle.textContent = "Akun Penulis";
-    if (emailInfo) emailInfo.innerHTML = "Masuk sebagai <strong>" + displayName + "</strong><br><span style='font-size:12px;'>" + currentUser.email + "</span>";
+    if (emailInfo) {
+      emailInfo.innerHTML = "";
+      emailInfo.appendChild(document.createTextNode("Masuk sebagai "));
+      var nameStrong = document.createElement("strong");
+      nameStrong.textContent = displayName;
+      emailInfo.appendChild(nameStrong);
+      emailInfo.appendChild(document.createElement("br"));
+      var emailSpan = document.createElement("span");
+      emailSpan.style.fontSize = "12px";
+      emailSpan.textContent = currentUser.email || "";
+      emailInfo.appendChild(emailSpan);
+    }
     if (loggedOutBox) loggedOutBox.classList.add("hidden");
     if (loggedInBox) loggedInBox.classList.remove("hidden");
   } else {
@@ -68,23 +57,21 @@ function updateAuthUI() {
     if (loggedInBox) loggedInBox.classList.add("hidden");
   }
 
-  // TAMBAHAN INI: Refresh tombol edit jika sedang membuka halaman detail novel
+  // Refresh tombol aksi jika sedang membuka halaman detail novel
   if (curBook) {
-    var editBtn = document.getElementById("editBookBtn");
-    if (editBtn) {
-     var isMainAdmin = currentUser &&
-  currentUser.uid === "gB05pcFDETPHtgFM4mQ0ndkAhiy1";
-
-if (currentUser &&
-    (isMainAdmin || curBook.authorUid === currentUser.uid)) {
-  editBtn.classList.remove("hidden");
-} else {
-  editBtn.classList.add("hidden");
-} 
-    }
+    syncBookActionButtons();
     renderChapterList();
   }
-renderSayaProfile();
+  renderSayaProfile();
+  if (typeof refreshAdminIdentity === "function") refreshAdminIdentity();
+}
+
+function syncBookActionButtons() {
+  var allowed = canManageBook(curBook, currentUser);
+  var editBtn = document.getElementById("editBookBtn");
+  var addChapterBtn = document.getElementById("addChapterBtn");
+  if (editBtn) editBtn.classList.toggle("hidden", !allowed);
+  if (addChapterBtn) addChapterBtn.classList.toggle("hidden", !allowed);
 }
 
 // MENAMPILKAN PROFIL PENGGUNA DI MENU SAYA
@@ -96,8 +83,7 @@ function renderSayaProfile() {
   var loginBtn = document.getElementById("sayaLoginBtn");
 
   if (currentUser) {
-    var displayName = currentUser.displayName ||
-      currentUser.email.split("@")[0];
+    var displayName = userDisplayName(currentUser);
 
     if (nama) nama.textContent = displayName;
     if (email) email.textContent = currentUser.email || "";
@@ -108,9 +94,10 @@ function renderSayaProfile() {
     if (avatar) {
       avatar.innerHTML = "";
 
-      if (currentUser.photoURL) {
+      var photoSrc = safeImageSrc(currentUser.photoURL);
+      if (photoSrc) {
         var foto = document.createElement("img");
-        foto.src = currentUser.photoURL;
+        foto.src = photoSrc;
         foto.alt = "Foto profil";
         foto.style.cssText =
           "width:100%;height:100%;object-fit:cover;border-radius:50%;";
@@ -149,12 +136,6 @@ function logoutGoogle() {
   });
 }
 
-function renderCategories() {
-  document.getElementById("catList").innerHTML = cats.map(function(c) {
-    return '<button class="cat-pill ' + (selCat === c ? 'active' : '') + '" onclick="pickCat(\'' + c + '\')">' + c + '</button>';
-  }).join("");
-}
-
 function getBookChapters(b) {
   if (b.chapterList && b.chapterList.length) return b.chapterList;
   return [{ title: "Bab 1", content: b.content || "<p>Belum ada isi cerita.</p>" }];
@@ -162,6 +143,8 @@ function getBookChapters(b) {
 function startApp() {
   updateAuthUI();
   renderCategories();
+  startCategoriesListener();
+  startNewsListener();
   document.getElementById("statusMsg").textContent = "Menghubungkan ke server BabKita...";
   db.collection("books").orderBy("createdAt", "desc").onSnapshot(function(snap) {
     books = [];
@@ -171,14 +154,9 @@ function startApp() {
       if (!d.comments) d.comments = [];
       books.push(d);
     });
+    booksLoaded = true;
     document.getElementById("statusMsg").textContent = books.length ? ("Menampilkan " + books.length + " buku") : "Belum ada buku. Klik + Menulis untuk mulai menerbitkan!";
     drawBooks();
-// UPDATE TOTAL NOVEL DI DASHBOARD ADMIN
-var totalNovelEl = document.getElementById("adminTotalBooks");
-
-if (totalNovelEl) {
-  totalNovelEl.textContent = books.length;
-}
     if (!autoOpenedFromUrl && books.length > 0) {
       var params = new URLSearchParams(window.location.search);
       var idDariUrl = params.get("id");
@@ -192,6 +170,7 @@ if (totalNovelEl) {
       var updated = books.find(function(b) { return b.docId === curBook.docId; });
       if (updated) { curBook = updated; renderChapterList(); }
     }
+    if (typeof onBooksUpdated === "function") onBooksUpdated();
   }, function(err) {
     document.getElementById("statusMsg").textContent = "Error database: " + err.message;
   });
@@ -200,10 +179,17 @@ if (totalNovelEl) {
 function pickCat(c) {
   selCat = c;
   var titleEl = document.getElementById("shelfTitle");
-  if (c === "Semua") {
-    titleEl.innerHTML = "Buku Terbaru";
-  } else {
-    titleEl.innerHTML = c + ' <button onclick="pickCat(\'Semua\')" style="margin-left:auto;font-size:11px;padding:4px 10px;border-radius:99px;border:1px solid #cbd5e1;background:#fff;cursor:pointer;">← Semua Kategori</button>';
+  if (titleEl) {
+    titleEl.innerHTML = "";
+    titleEl.appendChild(document.createTextNode(c === "Semua" ? "Buku Terbaru" : c + " "));
+    if (c !== "Semua") {
+      var backBtn = document.createElement("button");
+      backBtn.type = "button";
+      backBtn.textContent = "← Semua Kategori";
+      backBtn.style.cssText = "margin-left:auto;font-size:11px;padding:4px 10px;border-radius:99px;border:1px solid #cbd5e1;background:#fff;cursor:pointer;";
+      backBtn.addEventListener("click", function() { pickCat("Semua"); });
+      titleEl.appendChild(backBtn);
+    }
   }
   renderCategories();
   drawBooks();
@@ -212,107 +198,170 @@ function pickCat(c) {
 
 function buildBookCard(b) {
   var totalBab = b.chapterList ? b.chapterList.length : (b.chapters || 1);
-  return '<div class="card" onclick="openDetail(\'' + b.docId + '\')">' +
-    '<div class="card-cover" style="background:linear-gradient(160deg,#1e293b,#0f172a);position:relative;">' +
-      (b.cover ? '<img src="' + b.cover + '" style="width:100%;height:100%;object-fit:cover;" />' : '<div style="position:absolute;inset:0;padding:10px;display:flex;flex-direction:column;justify-content:space-between;color:#fff;"><div style="margin-top:22px;font-size:12px;font-weight:bold;">' + b.title + '</div><div style="font-size:10px;color:#fcd34d;">' + b.author + '</div></div>') +
-      '<span class="badge-cat">' + b.category + '</span>' +
-    '</div>' +
-    '<div class="card-body">' +
-      '<div><div class="card-title">' + b.title + '</div><div class="card-author">' + b.author + '</div></div>' +
-      '<div class="card-stats"><span>Baca ' + (b.views || 0) + '</span><span>Bab ' + totalBab + '</span><span>Sub ' + (b.subs || 0) + '</span><span>Kom ' + (b.comments ? b.comments.length : 0) + '</span></div>' +
-    '</div></div>';
+
+  var card = document.createElement("div");
+  card.className = "card";
+  card.addEventListener("click", function() { openDetail(b.docId); });
+
+  var coverWrap = document.createElement("div");
+  coverWrap.className = "card-cover";
+  coverWrap.style.cssText = "background:linear-gradient(160deg,#1e293b,#0f172a);position:relative;";
+
+  var coverSrc = safeImageSrc(b.cover);
+  if (coverSrc) {
+    var img = document.createElement("img");
+    img.src = coverSrc;
+    img.alt = "Cover " + (b.title || "");
+    img.style.cssText = "width:100%;height:100%;object-fit:cover;";
+    coverWrap.appendChild(img);
+  } else {
+    var fallback = document.createElement("div");
+    fallback.style.cssText = "position:absolute;inset:0;padding:10px;display:flex;flex-direction:column;justify-content:space-between;color:#fff;";
+    var fbTitle = document.createElement("div");
+    fbTitle.style.cssText = "margin-top:22px;font-size:12px;font-weight:bold;";
+    fbTitle.textContent = b.title || "";
+    var fbAuthor = document.createElement("div");
+    fbAuthor.style.cssText = "font-size:10px;color:#fcd34d;";
+    fbAuthor.textContent = b.author || "";
+    fallback.appendChild(fbTitle);
+    fallback.appendChild(fbAuthor);
+    coverWrap.appendChild(fallback);
+  }
+
+  var badge = document.createElement("span");
+  badge.className = "badge-cat";
+  badge.textContent = b.category || "";
+  coverWrap.appendChild(badge);
+
+  var body = document.createElement("div");
+  body.className = "card-body";
+
+  var titleBox = document.createElement("div");
+  var titleEl = document.createElement("div");
+  titleEl.className = "card-title";
+  titleEl.textContent = b.title || "";
+  var authorEl = document.createElement("div");
+  authorEl.className = "card-author";
+  authorEl.textContent = b.author || "";
+  titleBox.appendChild(titleEl);
+  titleBox.appendChild(authorEl);
+
+  var stats = document.createElement("div");
+  stats.className = "card-stats";
+  [
+    ["Baca ", Number(b.views) || 0],
+    ["Bab ", totalBab],
+    ["Sub ", Number(b.subs) || 0],
+    ["Kom ", b.comments ? b.comments.length : 0]
+  ].forEach(function(pair) {
+    var span = document.createElement("span");
+    span.textContent = pair[0] + pair[1];
+    stats.appendChild(span);
+  });
+
+  body.appendChild(titleBox);
+  body.appendChild(stats);
+  card.appendChild(coverWrap);
+  card.appendChild(body);
+  return card;
 }
 
 function drawBooks() {
-  var q = document.getElementById("searchInput").value.toLowerCase();
+  var searchEl = document.getElementById("searchInput");
+  var q = searchEl ? searchEl.value.toLowerCase() : "";
   var gridEl = document.getElementById("booksGrid");
+  if (!gridEl) return;
+  var categoryNames = getCategoryNames();
+
   var list = books.filter(function(b) {
     return (selCat === "Semua" || (b.category || "").toLowerCase() === selCat.toLowerCase()) &&
            ((b.title || "").toLowerCase().indexOf(q) !== -1 || (b.author || "").toLowerCase().indexOf(q) !== -1);
   });
 
+  gridEl.innerHTML = "";
   if (selCat !== "Semua" && !list.length) {
-    gridEl.innerHTML = '<p style="font-size:13px;color:#64748b;padding:16px 0;">Belum ada tulisan di kategori <strong>' + selCat + '</strong>. Jadilah yang pertama menulis!</p>';
+    var emptyMsg = document.createElement("p");
+    emptyMsg.style.cssText = "font-size:13px;color:#64748b;padding:16px 0;";
+    emptyMsg.appendChild(document.createTextNode("Belum ada tulisan di kategori "));
+    var strong = document.createElement("strong");
+    strong.textContent = selCat;
+    emptyMsg.appendChild(strong);
+    emptyMsg.appendChild(document.createTextNode(". Jadilah yang pertama menulis!"));
+    gridEl.appendChild(emptyMsg);
   } else {
-    gridEl.innerHTML = list.map(buildBookCard).join("");
+    list.forEach(function(b) { gridEl.appendChild(buildBookCard(b)); });
   }
 
   var catShelvesEl = document.getElementById("categoryShelves");
-  if (catShelvesEl) {
-    if (selCat === "Semua" && !q) {
-      var semuaKategori = cats.slice(1);
-      catShelvesEl.innerHTML = semuaKategori.map(function(kat) {
-        var bukuKategori = books.filter(function(b) {
-          return (b.category || "").toLowerCase() === kat.toLowerCase();
-        });
+  if (!catShelvesEl) return;
+  catShelvesEl.innerHTML = "";
 
-        var isiRak = bukuKategori.length
-          ? bukuKategori.map(buildBookCard).join("")
-          : '<p style="font-size:12px;color:#64748b;padding:8px 0;">Belum ada tulisan di kategori ' + kat + '.</p>';
+  if (selCat === "Semua" && !q) {
+    categoryNames.forEach(function(kat) {
+      var bukuKategori = books.filter(function(b) {
+        return (b.category || "").toLowerCase() === kat.toLowerCase();
+      });
 
-        return '<div class="section-title" onclick="pickCat(\'' + kat + '\')" style="cursor:pointer;justify-content:space-between;">' +
-                 '<span>' + kat + '</span>' +
-                 '<span style="font-size:12px;color:#d97706;font-weight:700;">Lihat Semua (' + bukuKategori.length + ') →</span>' +
-               '</div>' +
-               '<div class="grid">' + isiRak + '</div>';
-      }).join("");
-    } else {
-      catShelvesEl.innerHTML = "";
-    }
+      var sectionTitle = document.createElement("div");
+      sectionTitle.className = "section-title";
+      sectionTitle.style.cssText = "cursor:pointer;justify-content:space-between;";
+      var nameSpan = document.createElement("span");
+      nameSpan.textContent = kat;
+      var countSpan = document.createElement("span");
+      countSpan.style.cssText = "font-size:12px;color:#d97706;font-weight:700;";
+      countSpan.textContent = "Lihat Semua (" + bukuKategori.length + ") →";
+      sectionTitle.appendChild(nameSpan);
+      sectionTitle.appendChild(countSpan);
+      sectionTitle.addEventListener("click", function() { pickCat(kat); });
+      catShelvesEl.appendChild(sectionTitle);
+
+      var grid = document.createElement("div");
+      grid.className = "grid";
+      if (bukuKategori.length) {
+        bukuKategori.forEach(function(b) { grid.appendChild(buildBookCard(b)); });
+      } else {
+        var p = document.createElement("p");
+        p.style.cssText = "font-size:12px;color:#64748b;padding:8px 0;";
+        p.textContent = "Belum ada tulisan di kategori " + kat + ".";
+        grid.appendChild(p);
+      }
+      catShelvesEl.appendChild(grid);
+    });
   }
 }
 
 function showView(v) {
-    // PENGAMAN DASHBOARD ADMIN
-  if ((v === "admin" || v === "adminKategori") &&
-  
-    (!currentUser ||
-     currentUser.uid !== "gB05pcFDETPHtgFM4mQ0ndkAhiy1")
-  ) {
+  // PENGAMAN DASHBOARD ADMIN: semua view bernama admin* khusus Main Admin
+  if (typeof v === "string" && v.indexOf("admin") === 0 && !isMainAdmin(currentUser)) {
     alert("Maaf, halaman ini khusus administrator.");
     v = "home";
   }
-  const views = [
-    "homeView",
-    "detailView",
-    "readerView",
-    "timelineView",
-    "bacaanView",
-    "ebookView",
-    "sayaView",
-    "adminView",
-    "adminKategori"
-  ];
 
-  views.forEach(function(id) {
-    const el = document.getElementById(id);
-    if (el) el.classList.add("hidden");
+  var sections = document.querySelectorAll("section[id]");
+  Array.prototype.forEach.call(sections, function(el) {
+    el.classList.add("hidden");
   });
 
   const target = document.getElementById(v + "View");
   if (target) {
     target.classList.remove("hidden");
   }
-// UPDATE TOTAL NOVEL DASHBOARD ADMIN
-if (v === "admin") {
-  var totalNovelEl = document.getElementById("adminTotalBooks");
 
-  if (totalNovelEl) {
-    totalNovelEl.textContent = books.length;
+  // Detail, Reader, Berita, dan Halaman tetap menandai Beranda di navigasi bawah
+  let activeMenu = v;
+  if (["detail", "reader", "news", "newsDetail", "page"].indexOf(v) !== -1) {
+    activeMenu = "home";
+  } else if (v.indexOf("admin") === 0) {
+    activeMenu = "admin";
   }
-}
-  // Detail dan Reader tetap menandai Beranda
-  const activeMenu = ["detail", "reader"].includes(v) ? "home" : v;
 
   document.querySelectorAll("#bottomNav button").forEach(function(btn) {
     btn.classList.toggle("active", btn.dataset.view === activeMenu);
   });
 
   window.scrollTo(0, 0);
-// TAMPILKAN DAFTAR KATEGORI
-if (v === "adminKategori") {
-  renderAdminCategories();
-}
+
+  if (typeof onViewShown === "function") onViewShown(v);
 }
 function renderChapterList() {
   var listEl = document.getElementById("chapterList");
@@ -320,72 +369,81 @@ function renderChapterList() {
   var chaps = getBookChapters(curBook);
   document.getElementById("dChaps").textContent = chaps.length;
 
-  // Cek apakah pengunjung adalah pemilik novel ini
-var isMainAdmin = currentUser &&
-  currentUser.uid === "gB05pcFDETPHtgFM4mQ0ndkAhiy1";
+  // Tombol Edit Bab hanya untuk pemilik sah novel atau Main Admin
+  var isOwner = canManageBook(curBook, currentUser);
 
-var isOwner = currentUser &&
-  (isMainAdmin || curBook.authorUid === currentUser.uid);
-console.log("PEMERIKSAAN TOMBOL EDIT BAB:");
-console.log("Email:", currentUser && currentUser.email);
-console.log("isOwner:", isOwner);
-  listEl.innerHTML = chaps.map(function(ch, idx) {
-    // Tombol Edit Bab hanya dibuat jika pengunjung adalah pemilik sah novel
-    var btnEditBab = isOwner
-      ? '<button onclick="event.stopPropagation(); openEditChapter(' + idx + ');" style="font-size:11px;font-weight:700;padding:4px 10px;border-radius:6px;border:1px solid #d97706;background:#fef3c7;color:#b45309;cursor:pointer;margin-right:8px;">✏️ Edit</button>'
-      : '';
+  listEl.innerHTML = "";
+  chaps.forEach(function(ch, idx) {
+    var row = document.createElement("div");
+    row.style.cssText = "display:flex;justify-content:space-between;align-items:center;padding:12px 14px;background:#fffbeb;border:1px solid #fde68a;border-radius:10px;cursor:pointer;";
+    row.addEventListener("click", function() { openReader(idx); });
 
-    return '<div onclick="openReader(' + idx + ')" style="display:flex;justify-content:space-between;align-items:center;padding:12px 14px;background:#fffbeb;border:1px solid #fde68a;border-radius:10px;cursor:pointer;">' +
-      '<span style="font-size:13px;font-weight:700;color:#1e293b;">' + (idx + 1) + '. ' + ch.title + '</span>' +
-      '<div style="display:flex;align-items:center;">' +
-        btnEditBab +
-        '<span style="font-size:11px;font-weight:700;color:#d97706;">Baca →</span>' +
-      '</div>' +
-    '</div>';
-  }).join("");
+    var titleSpan = document.createElement("span");
+    titleSpan.style.cssText = "font-size:13px;font-weight:700;color:#1e293b;";
+    titleSpan.textContent = (idx + 1) + ". " + (ch.title || ("Bab " + (idx + 1)));
+
+    var right = document.createElement("div");
+    right.style.cssText = "display:flex;align-items:center;";
+
+    if (isOwner) {
+      var editBtn = document.createElement("button");
+      editBtn.type = "button";
+      editBtn.textContent = "Edit";
+      editBtn.style.cssText = "font-size:11px;font-weight:700;padding:4px 10px;border-radius:6px;border:1px solid #d97706;background:#fef3c7;color:#b45309;cursor:pointer;margin-right:8px;";
+      editBtn.addEventListener("click", function(ev) {
+        ev.stopPropagation();
+        openEditChapter(idx);
+      });
+      right.appendChild(editBtn);
+    }
+
+    var readSpan = document.createElement("span");
+    readSpan.style.cssText = "font-size:11px;font-weight:700;color:#d97706;";
+    readSpan.textContent = "Baca →";
+    right.appendChild(readSpan);
+
+    row.appendChild(titleSpan);
+    row.appendChild(right);
+    listEl.appendChild(row);
+  });
 }
 // NAVIGASI BAWAH BABKITA
 function bottomNavigate(v) {
   showView(v);
 }
-function openDetail(docId) {
+function openDetail(docId, opts) {
   curBook = books.find(function(b) { return b.docId === docId; });
   if (!curBook) return;
-console.log("PEMERIKSAAN ADMIN:");
-console.log("Email:", currentUser && currentUser.email);
-console.log("UID:", currentUser && currentUser.uid);
-console.log("UID Novel:", curBook.authorUid);
-  
-  var editBtn = document.getElementById("editBookBtn");
+  opts = opts || {};
 
-if (editBtn) {
-  var isMainAdmin = currentUser &&
-    currentUser.uid === "gB05pcFDETPHtgFM4mQ0ndkAhiy1";
+  syncBookActionButtons();
 
-  if (currentUser &&
-      (isMainAdmin || curBook.authorUid === currentUser.uid)) {
-    editBtn.classList.remove("hidden");
+  if (!opts.skipViewCount) {
+    var newViews = (curBook.views || 0) + 1;
+    db.collection("books").doc(docId).update({
+      views: firebase.firestore.FieldValue.increment(1)
+    }).catch(function(err) {
+      console.warn("Gagal memperbarui jumlah pembaca:", firestoreErrorMessage(err));
+    });
+    curBook.views = newViews;
+    document.getElementById("dViews").textContent = newViews;
   } else {
-    editBtn.classList.add("hidden");
+    document.getElementById("dViews").textContent = curBook.views || 0;
   }
-}
 
- 
-  var newViews = (curBook.views || 0) + 1;
-  db.collection("books").doc(docId).update({ views: newViews });
   var coverEl = document.getElementById("dCover");
-  if (curBook.cover) { coverEl.src = curBook.cover; coverEl.style.display = "block"; } else { coverEl.style.display = "none"; }
-  document.getElementById("dCat").textContent = curBook.category;
-  document.getElementById("dTitle").textContent = curBook.title;
-  document.getElementById("dAuthor").textContent = curBook.author;
-  document.getElementById("dViews").textContent = newViews;
+  var coverSrc = safeImageSrc(curBook.cover);
+  if (coverSrc) { coverEl.src = coverSrc; coverEl.style.display = "block"; } else { coverEl.removeAttribute("src"); coverEl.style.display = "none"; }
+  document.getElementById("dCat").textContent = curBook.category || "";
+  document.getElementById("dTitle").textContent = curBook.title || "";
+  document.getElementById("dAuthor").textContent = curBook.author || "";
   document.getElementById("dSubs").textContent = curBook.subs || 0;
   document.getElementById("dComms").textContent = (curBook.comments || []).length;
   document.getElementById("dExcerpt").textContent = curBook.excerpt || "";
   var detailDonationBtn = document.getElementById("detailDonationBtn");
-if (detailDonationBtn) {
-  detailDonationBtn.style.display = curBook.donationEnabled === true ? "inline-block" : "none";
-}
+  if (detailDonationBtn) {
+    detailDonationBtn.style.display = curBook.donationEnabled === true ? "inline-block" : "none";
+  }
   renderChapterList();
   showView("detail");
 }
@@ -394,9 +452,9 @@ function openReader(idx) {
   var chaps = getBookChapters(curBook);
   curChapIdx = (typeof idx === "number" && idx >= 0 && idx < chaps.length) ? idx : 0;
   var activeChap = chaps[curChapIdx];
-  document.getElementById("rCat").textContent = curBook.category + " • " + curBook.title;
-  document.getElementById("rTitle").textContent = activeChap.title;
-  document.getElementById("rContent").innerHTML = activeChap.content;
+  document.getElementById("rCat").textContent = (curBook.category || "") + " • " + (curBook.title || "");
+  document.getElementById("rTitle").textContent = activeChap.title || "";
+  document.getElementById("rContent").innerHTML = sanitizeHtml(activeChap.content || "");
 var readerDonation = document.getElementById("readerDonation");
 if (readerDonation) {
   readerDonation.style.display = curBook.donationEnabled === true ? "block" : "none";
@@ -659,56 +717,157 @@ function toggleSub() {
     return;
   }
   if (!curBook) return;
+  var docId = curBook.docId;
   var newSubs = (curBook.subs || 0) + 1;
-  db.collection("books").doc(curBook.docId).update({ subs: newSubs });
-  document.getElementById("dSubs").textContent = newSubs;
-  document.getElementById("subBtn").textContent = "Subscribed ✓";
+
+  db.collection("books").doc(docId).update({
+    subs: firebase.firestore.FieldValue.increment(1)
+  }).then(function() {
+    if (curBook && curBook.docId === docId) {
+      curBook.subs = newSubs;
+      document.getElementById("dSubs").textContent = newSubs;
+    }
+    document.getElementById("subBtn").textContent = "Subscribed ✓";
+  }).catch(function(err) {
+    alert("Gagal berlangganan: " + firestoreErrorMessage(err));
+  });
 }
 
 function drawComs() {
   var listEl = document.getElementById("commList");
   if (!listEl || !curBook) return;
   var coms = curBook.comments || [];
-  listEl.innerHTML = coms.length ? coms.map(function(c) { return '<div style="background:#fffbeb;padding:10px;border-radius:10px;font-size:13px;"><strong>' + c.user + ':</strong> ' + c.text + '</div>'; }).join("") : '<p style="font-size:12px;color:#64748b;">Belum ada komentar.</p>';
+  listEl.innerHTML = "";
+  if (!coms.length) {
+    var p = document.createElement("p");
+    p.style.cssText = "font-size:12px;color:#64748b;";
+    p.textContent = "Belum ada komentar.";
+    listEl.appendChild(p);
+    return;
+  }
+  coms.forEach(function(comment) {
+    var item = document.createElement("div");
+    item.style.cssText = "background:#fffbeb;padding:10px;border-radius:10px;font-size:13px;";
+    var userEl = document.createElement("strong");
+    userEl.textContent = comment.user || "Pembaca";
+    item.appendChild(userEl);
+    item.appendChild(document.createTextNode(": " + (comment.text || "")));
+    listEl.appendChild(item);
+  });
 }
 
 function postComment() {
- if (!currentUser) {
+  if (!currentUser) {
     alert("Silakan login dengan Google terlebih dahulu untuk memberikan komentar.");
     openModal("authModal");
     return;
   }
-  var i = document.getElementById("commInput");
-  if (!i || !i.value.trim() || !curBook) return;
-  var namaKomentator = currentUser ? (currentUser.displayName || currentUser.email.split("@")[0]) : "Pembaca";
-  var updatedComs = [{ user: namaKomentator, text: i.value.trim() }].concat(curBook.comments || []);
-  i.value = "";
-  curBook.comments = updatedComs;
-  drawComs();
-  db.collection("books").doc(curBook.docId).update({ comments: updatedComs });
+  var inputEl = document.getElementById("commInput");
+  if (!inputEl || !inputEl.value.trim() || !curBook) return;
+
+  var text = inputEl.value.trim();
+  if (text.length > 1000) {
+    alert("Komentar maksimal 1000 karakter.");
+    return;
+  }
+  var docId = curBook.docId;
+  var namaKomentator = userDisplayName(currentUser);
+  var ref = db.collection("books").doc(docId);
+
+  db.runTransaction(function(tx) {
+    return tx.get(ref).then(function(snap) {
+      var data = snap.data() || {};
+      var coms = data.comments || [];
+      var updated = [{ user: namaKomentator, text: text }].concat(coms);
+      tx.update(ref, { comments: updated });
+      return updated;
+    });
+  }).then(function(updatedComs) {
+    inputEl.value = "";
+    if (curBook && curBook.docId === docId) {
+      curBook.comments = updatedComs;
+      document.getElementById("dComms").textContent = updatedComs.length;
+      drawComs();
+    }
+  }).catch(function(err) {
+    alert("Gagal mengirim komentar: " + firestoreErrorMessage(err));
+  });
 }
 
 function openModal(id) {
-  if ((id === "writeModal" || id === "chapModal") && !currentUser) {
+  if (id === "writeModal" && !currentUser) {
     alert("Silakan Masuk dengan Google terlebih dahulu untuk menulis atau menambah bab.");
     var authEl = document.getElementById("authModal");
     if (authEl) authEl.classList.remove("hidden");
     return;
   }
-
-  var el = document.getElementById(id);
-  if (el) {
-    el.classList.remove("hidden");
-    if (id === "writeModal" && currentUser) {
-      var namaPenulis = currentUser.displayName || currentUser.email.split("@")[0];
-      document.getElementById("nAuthor").value = namaPenulis;
+  if (id === "chapModal") {
+    if (!currentUser) {
+      alert("Silakan Masuk dengan Google terlebih dahulu untuk menulis atau menambah bab.");
+      var authEl2 = document.getElementById("authModal");
+      if (authEl2) authEl2.classList.remove("hidden");
+      return;
+    }
+    if (!canManageBook(curBook, currentUser)) {
+      alert("Hanya penulis novel ini atau Main Admin yang dapat menambah bab.");
+      return;
     }
   }
+  if ((id === "editCategoryModal" || id === "newsModal" || id === "pageModal") && !isMainAdmin(currentUser)) {
+    alert("Halaman ini khusus administrator.");
+    return;
+  }
+
+  var el = document.getElementById(id);
+  if (!el) return;
+
+  if (id === "writeModal" && !editingBookId) {
+    resetWriteForm();
+    var authorInput = document.getElementById("nAuthor");
+    if (authorInput && currentUser) authorInput.value = userDisplayName(currentUser);
+    var catInput = document.getElementById("nCat");
+    if (catInput) fillCategorySelect(catInput, getCategoryNames()[0] || "", null);
+  }
+
+  el.classList.remove("hidden");
 }
 
 function closeModal(id) {
   var el = document.getElementById(id);
   if (el) el.classList.add("hidden");
+  if (id === "writeModal") resetWriteForm();
+  if (id === "editCategoryModal" && typeof editingCategoryId !== "undefined") editingCategoryId = null;
+  if (id === "newsModal" && typeof editingNewsId !== "undefined") editingNewsId = null;
+  if (id === "pageModal" && typeof editingPageId !== "undefined") editingPageId = null;
+}
+
+var editingBookId = null;
+
+function resetWriteForm() {
+  editingBookId = null;
+  var form = document.querySelector("#writeModal form");
+  if (form) form.reset();
+
+  var titleInput = document.getElementById("nTitle");
+  var authorInput = document.getElementById("nAuthor");
+  var contentInput = document.getElementById("nContent");
+  var fileInput = document.getElementById("nCoverFile");
+  var donateInput = document.getElementById("nDonationEnabled");
+  var submitBtn = document.getElementById("nSubmitBtn");
+  var modalTitle = document.getElementById("writeModalTitle");
+  var catInput = document.getElementById("nCat");
+
+  if (titleInput) titleInput.value = "";
+  if (authorInput) authorInput.value = currentUser ? userDisplayName(currentUser) : "";
+  if (contentInput) contentInput.innerHTML = "";
+  if (fileInput) fileInput.value = "";
+  if (donateInput) donateInput.checked = false;
+  if (submitBtn) {
+    submitBtn.disabled = false;
+    submitBtn.textContent = "Terbitkan Sekarang";
+  }
+  if (modalTitle) modalTitle.textContent = "Terbitkan Buku Baru";
+  if (catInput) fillCategorySelect(catInput, getCategoryNames()[0] || "", null);
 }
 
 function compressCover(file, cb) {
@@ -726,40 +885,31 @@ function compressCover(file, cb) {
   r.readAsDataURL(file);
 }
 
-function formatParagraphs(text) {
-  return text.split("\n").map(function(p) { return p.trim() ? "<p style='margin-bottom:14px;'>" + p + "</p>" : ""; }).join("");
-}
-
-var editingBookId = null;
-
-
 function startEditBook() {
   if (!currentUser || !curBook) {
     alert("Silakan masuk kembali.");
     return;
   }
-var isMainAdmin =
-  currentUser.uid === "gB05pcFDETPHtgFM4mQ0ndkAhiy1";
-console.log("EMAIL ADMIN:", currentUser.email);
-console.log("UID LOGIN:", currentUser.uid);
-console.log("STATUS ADMIN:", isMainAdmin);
-if (!isMainAdmin && curBook.authorUid !== currentUser.uid) {
-  alert("Anda bukan pemilik novel ini.");
-  return;
-}
+  if (!canManageBook(curBook, currentUser)) {
+    alert("Anda bukan pemilik novel ini.");
+    return;
+  }
 
   editingBookId = curBook.docId;
 
   openModal("writeModal");
 
+  var modalTitle = document.getElementById("writeModalTitle");
+  if (modalTitle) modalTitle.textContent = "Edit Novel";
+
   document.getElementById("nTitle").value = curBook.title || "";
-  document.getElementById("nCat").value = curBook.category || "";
+  fillCategorySelect(document.getElementById("nCat"), curBook.category || "", null);
   document.getElementById("nAuthor").value = curBook.author || "";
-document.getElementById("nDonationEnabled").checked =
-  curBook.donationEnabled === true;
+  document.getElementById("nDonationEnabled").checked = curBook.donationEnabled === true;
   var chapters = getBookChapters(curBook);
   var bab1 = chapters[0] || {};
-  document.getElementById("nContent").innerHTML = bab1.content || "";
+  document.getElementById("nContent").innerHTML = sanitizeHtml(bab1.content || "");
+  document.getElementById("nCoverFile").value = "";
   document.getElementById("nSubmitBtn").textContent = "Simpan Perubahan";
 }
 function addNewBook(e) {
@@ -772,16 +922,15 @@ function addNewBook(e) {
   var btn = document.getElementById("nSubmitBtn");
   var isEditing = !!editingBookId;
 
- 
-var isMainAdmin =
-  currentUser.uid === "gB05pcFDETPHtgFM4mQ0ndkAhiy1";
+  if (isEditing && (!curBook || !canManageBook(curBook, currentUser))) {
+    alert("Anda tidak berhak mengedit novel ini.");
+    return;
+  }
 
-if (isEditing && (!curBook ||
-    (!isMainAdmin && curBook.authorUid !== currentUser.uid))) {
-  alert("Anda tidak berhak mengedit novel ini.");
-  return;
-}
-
+  function restoreBtn() {
+    btn.disabled = false;
+    btn.textContent = isEditing ? "Simpan Perubahan" : "Terbitkan Sekarang";
+  }
 
   btn.disabled = true;
   btn.textContent = isEditing ? "Menyimpan Perubahan..." : "Menerbitkan...";
@@ -790,14 +939,24 @@ if (isEditing && (!curBook ||
   var cat = document.getElementById("nCat").value;
   var author = document.getElementById("nAuthor").value.trim();
   var editor = document.getElementById("nContent");
-  var bab1Html = sanitizeEditorHtml(editor.innerHTML.trim());
+  var bab1Html = sanitizeHtml(editor.innerHTML.trim());
   var rawText = editor.innerText.trim();
   var fileInput = document.getElementById("nCoverFile");
-var donationEnabled = document.getElementById("nDonationEnabled").checked;
+  var donationEnabled = document.getElementById("nDonationEnabled").checked;
+
+  if (!title) {
+    alert("Judul buku wajib diisi.");
+    restoreBtn();
+    return;
+  }
+  if (!cat) {
+    alert("Pilih kategori terlebih dahulu.");
+    restoreBtn();
+    return;
+  }
   if (!rawText) {
     alert("Isi cerita Bab 1 belum ditulis.");
-    btn.disabled = false;
-    btn.textContent = isEditing ? "Simpan Perubahan" : "Terbitkan Sekarang";
+    restoreBtn();
     return;
   }
 
@@ -816,15 +975,13 @@ var donationEnabled = document.getElementById("nDonationEnabled").checked;
         title: title,
         author: author,
         category: cat,
-donationEnabled: donationEnabled,
+        donationEnabled: donationEnabled,
         cover: coverFinal,
         excerpt: rawText.slice(0, 180) + "...",
         content: bab1Html,
         chapterList: chapters
       }).then(function() {
         editingBookId = null;
-        e.target.reset();
-        editor.innerHTML = "";
         closeModal("writeModal");
         btn.disabled = false;
         btn.textContent = "Terbitkan Sekarang";
@@ -832,7 +989,7 @@ donationEnabled: donationEnabled,
       }).catch(function(err) {
         btn.disabled = false;
         btn.textContent = "Simpan Perubahan";
-        alert("Gagal mengedit: " + err.message);
+        alert("Gagal mengedit: " + firestoreErrorMessage(err));
       });
 
     } else {
@@ -840,7 +997,7 @@ donationEnabled: donationEnabled,
         title: title,
         author: author,
         authorUid: currentUser.uid,
-        authorEmail: currentUser.email,
+        authorEmail: currentUser.email || "",
         category: cat,
         donationEnabled: donationEnabled,
         views: 1,
@@ -856,8 +1013,6 @@ donationEnabled: donationEnabled,
         comments: [],
         createdAt: Date.now()
       }).then(function() {
-        e.target.reset();
-        editor.innerHTML = "";
         closeModal("writeModal");
         btn.disabled = false;
         btn.textContent = "Terbitkan Sekarang";
@@ -865,7 +1020,7 @@ donationEnabled: donationEnabled,
       }).catch(function(err) {
         btn.disabled = false;
         btn.textContent = "Terbitkan Sekarang";
-        alert("Gagal: " + err.message);
+        alert("Gagal: " + firestoreErrorMessage(err));
       });
     }
   }
@@ -881,43 +1036,6 @@ donationEnabled: donationEnabled,
     save("");
   }
 }
-function sanitizeEditorHtml(html) {
-  var box = document.createElement("div");
-  box.innerHTML = html;
-
-  var allowed = [
-    "P", "BR", "B", "STRONG", "I", "EM",
-    "U", "UL", "OL", "LI", "H2", "H3",
-    "BLOCKQUOTE", "DIV"
-  ];
-
-  function clean(node) {
-    Array.from(node.children).forEach(function(el) {
-      if (!allowed.includes(el.tagName)) {
-        if (["SCRIPT", "STYLE", "IFRAME", "OBJECT", "SVG"].includes(el.tagName)) {
-          el.remove();
-        } else {
-          el.replaceWith(...Array.from(el.childNodes));
-        }
-        return;
-      }
-
-      var align = el.style.textAlign;
-      Array.from(el.attributes).forEach(function(attr) {
-        el.removeAttribute(attr.name);
-      });
-
-      if (["left", "center", "right", "justify"].includes(align)) {
-        el.style.textAlign = align;
-      }
-
-      clean(el);
-    });
-  }
-
-  clean(box);
-  return box.innerHTML;
-}
 
 function addChapter(e) {
   e.preventDefault();
@@ -927,15 +1045,14 @@ function addChapter(e) {
     return;
   }
 
-  if (curBook.authorUid !== currentUser.uid) {
-    alert("Maaf, hanya penulis pemilik novel yang boleh menambahkan bab.");
+  if (!canManageBook(curBook, currentUser)) {
+    alert("Maaf, hanya penulis pemilik novel atau Main Admin yang boleh menambahkan bab.");
     return;
   }
 
   var btn = e.target.querySelector("button[type='submit']");
   var editor = document.getElementById("cContent");
   var cTitle = document.getElementById("cTitle").value.trim();
-  var cContent = editor.innerHTML.trim();
   var rawText = editor.innerText.trim();
 
   if (!cTitle || !rawText) {
@@ -950,7 +1067,7 @@ function addChapter(e) {
 
   currentChaps.push({
     title: cTitle,
-    content: sanitizeEditorHtml(cContent)
+    content: sanitizeHtml(editor.innerHTML.trim())
   });
 
   db.collection("books").doc(curBook.docId).update({
@@ -966,7 +1083,7 @@ function addChapter(e) {
   }).catch(function(err) {
     btn.disabled = false;
     btn.textContent = "Simpan Bab";
-    alert("Gagal menyimpan bab: " + err.message);
+    alert("Gagal menyimpan bab: " + firestoreErrorMessage(err));
   });
 }
 function bagikanBuku() {
@@ -976,7 +1093,7 @@ function bagikanBuku() {
   }
 
   var judul = curBook.title || "Cerita di BabKita";
-  var urlShare = window.location.origin + "/baca?id=" + curBook.docId;
+  var urlShare = window.location.origin + "/?id=" + encodeURIComponent(curBook.docId);
 
   if (navigator.share) {
     navigator.share({
@@ -1007,13 +1124,10 @@ function openEditChapter(idx) {
     return;
   }
 
- var isMainAdmin =
-  currentUser.uid === "gB05pcFDETPHtgFM4mQ0ndkAhiy1";
-
-if (!isMainAdmin && curBook.authorUid !== currentUser.uid) {
-  alert("Anda bukan pemilik novel ini.");
-  return;
-}
+  if (!canManageBook(curBook, currentUser)) {
+    alert("Anda bukan pemilik novel ini.");
+    return;
+  }
 
   var chaps = getBookChapters(curBook);
   var targetChap = chaps[idx];
@@ -1022,7 +1136,7 @@ if (!isMainAdmin && curBook.authorUid !== currentUser.uid) {
   // Isi data bab ke form modal edit
   document.getElementById("editChapIndex").value = idx;
   document.getElementById("editChapTitle").value = targetChap.title || ("Bab " + (idx + 1));
-  document.getElementById("editChapContent").innerHTML = targetChap.content || "";
+  document.getElementById("editChapContent").innerHTML = sanitizeHtml(targetChap.content || "");
 
   // Buka modal
   openModal("editChapModal");
@@ -1037,20 +1151,17 @@ function saveEditChapter(e) {
     return;
   }
 
- var isMainAdmin =
-  currentUser.uid === "gB05pcFDETPHtgFM4mQ0ndkAhiy1";
-
-if (!isMainAdmin && curBook.authorUid !== currentUser.uid) {
-  alert("Anda tidak memiliki hak untuk mengubah bab ini.");
-  return;
-}
+  if (!canManageBook(curBook, currentUser)) {
+    alert("Anda tidak memiliki hak untuk mengubah bab ini.");
+    return;
+  }
 
   var btn = document.getElementById("editChapSubmitBtn");
   var idx = parseInt(document.getElementById("editChapIndex").value, 10);
   var title = document.getElementById("editChapTitle").value.trim();
   var editor = document.getElementById("editChapContent");
   var rawText = editor.innerText.trim();
-  var contentHtml = sanitizeEditorHtml(editor.innerHTML.trim());
+  var contentHtml = sanitizeHtml(editor.innerHTML.trim());
 
   if (!title || !rawText) {
     alert("Judul dan isi bab tidak boleh kosong.");
@@ -1078,15 +1189,15 @@ if (!isMainAdmin && curBook.authorUid !== currentUser.uid) {
   db.collection("books").doc(curBook.docId).update(updateData)
     .then(function() {
       btn.disabled = false;
-      btn.textContent = "Simpan Perubahan Bab";
+      btn.textContent = "Perbarui Bab";
       closeModal("editChapModal");
       alert("Bab berhasil diperbarui!");
       renderChapterList(); // Refresh tampilan daftar bab
     })
     .catch(function(err) {
       btn.disabled = false;
-      btn.textContent = "Simpan Perubahan Bab";
-      alert("Gagal mengupdate bab: " + err.message);
+      btn.textContent = "Perbarui Bab";
+      alert("Gagal mengupdate bab: " + firestoreErrorMessage(err));
     });
 }
 
@@ -1147,9 +1258,10 @@ function renderMyBooks() {
     return;
   }
 
-  container.innerHTML = myBooks.map(function(b) {
-    return buildBookCard(b);
-  }).join("");
+  container.innerHTML = "";
+  myBooks.forEach(function(b) {
+    container.appendChild(buildBookCard(b));
+  });
 }
 
 function renderAccountSettings() {
@@ -1173,15 +1285,21 @@ function renderAccountSettings() {
   }
 
   if (avatarEl) {
-    if (currentUser.photoURL) {
-      avatarEl.innerHTML =
-        '<img src="' + currentUser.photoURL +
-        '" alt="Foto profil" style="width:65px;height:65px;border-radius:50%;object-fit:cover;">';
+    avatarEl.innerHTML = "";
+    var photoSrc = safeImageSrc(currentUser.photoURL);
+    if (photoSrc) {
+      var img = document.createElement("img");
+      img.src = photoSrc;
+      img.alt = "Foto profil";
+      img.style.cssText = "width:65px;height:65px;border-radius:50%;object-fit:cover;";
+      avatarEl.appendChild(img);
     } else {
       avatarEl.textContent = "👤";
-    loadAuthorIncome();
     }
   }
+
+  // Always load income for signed-in users (fixed: previously skipped when photoURL existed)
+  loadAuthorIncome();
 }
 
 function loadAuthorIncome() {
@@ -1273,122 +1391,7 @@ function loadAuthorIncome() {
     });
 }
 
-// =====================================
-// KELOLA KATEGORI BABKITA
-// =====================================
-
-
-var adminCategories = [];
-
-var defaultAdminCategories = [
-  "Novel Romantis",
-  "Religi",
-  "Sejarah",
-  "Rumtang",
-  "Remaja",
-  "Fantasi",
-  "Action",
-  "Horor",
-  "Cerita Anak",
-  "Biografi",
-  "Inspirasi",
-  "Non-Fiksi",
-  "Berita",
-  "Pengumuman"
-];
-
-
-function renderAdminCategories() {
-  var container = document.getElementById("adminCategoryList");
-  if (!container) return;
-
-  container.textContent = "Memuat kategori...";
-
-  db.collection("categories").get()
-    .then(function(snapshot) {
-
-      var existingNames = snapshot.docs.map(function(doc) {
-        return (doc.data().name || "").toLowerCase();
-      });
-
-      var missingCategories = defaultAdminCategories.filter(function(name) {
-        return !existingNames.includes(name.toLowerCase());
-      });
-
-      if (missingCategories.length > 0) {
-        return Promise.all(
-          missingCategories.map(function(name) {
-            return db.collection("categories").add({
-              name: name,
-              createdAt: firebase.firestore.FieldValue.serverTimestamp()
-            });
-          })
-        ).then(function() {
-          renderAdminCategories();
-        });
-      }
-
-      adminCategories = snapshot.docs.map(function(doc) {
-        return {
-          id: doc.id,
-          name: doc.data().name
-        };
-      });
-
-      adminCategories.sort(function(a, b) {
-        return a.name.localeCompare(b.name);
-      });
-
-      container.innerHTML = "";
-
-      adminCategories.forEach(function(category, index) {
-        var item = document.createElement("div");
-
-        item.style.cssText =
-          "background:#fff;padding:14px;margin-bottom:8px;" +
-          "border:1px solid #e2e8f0;border-radius:10px;";
-
-        item.textContent = (index + 1) + ". " + category.name;
-
-        container.appendChild(item);
-      });
-    })
-    .catch(function(error) {
-      console.error("Gagal memuat kategori:", error);
-      container.textContent = "Kategori gagal dimuat: " + error.message;
-    });
-}
-
-
-function addAdminCategory() {
-  var input = document.getElementById("newCategoryName");
-  if (!input) return;
-
-  var name = input.value.trim();
-
-  if (!name) {
-    alert("Masukkan nama kategori terlebih dahulu.");
-    return;
-  }
-
-  if (adminCategories.some(function(category) {
-    return category.name.toLowerCase() === name.toLowerCase();
-  })) {
-    alert("Kategori tersebut sudah ada.");
-    return;
-  }
-
-  db.collection("categories").add({
-    name: name,
-    createdAt: firebase.firestore.FieldValue.serverTimestamp()
-  }).then(function() {
-    input.value = "";
-    renderAdminCategories();
-    alert("Kategori berhasil ditambahkan.");
-  }).catch(function(error) {
-    alert("Gagal menambahkan kategori: " + error.message);
-  });
-}
+/* Category management (listener, CRUD, sync) lives in categories.js. */
 
 startApp();
 
