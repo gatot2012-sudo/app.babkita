@@ -57,7 +57,37 @@ function setNewsFilter(type) {
 function openNewsList(type) {
   newsFilter = type || "semua";
   showView("news");
+  renderCategories();
   renderPublicNews();
+}
+
+function getLegacyNewsItems() {
+  if (typeof books === "undefined" || !books || !books.length) return [];
+  var items = [];
+  books.forEach(function(b) {
+    if (!isNewsCategoryName(b.category)) return;
+    var isAnnouncement = String(b.category || "").toLowerCase().indexOf("pengumuman") !== -1;
+    var chaps = typeof getBookChapters === "function" ? getBookChapters(b) : [];
+    var firstContent = (chaps && chaps[0] && chaps[0].content) ? chaps[0].content : (b.content || "");
+    items.push({
+      docId: "legacy:" + b.docId,
+      legacyBookId: b.docId,
+      title: b.title || "(Tanpa judul)",
+      type: isAnnouncement ? "pengumuman" : "berita",
+      summary: b.excerpt || "",
+      content: firstContent,
+      coverUrl: b.cover || "",
+      publishedAt: b.createdAt || 0,
+      authorName: b.author || "",
+      status: "published",
+      isLegacy: true
+    });
+  });
+  return items;
+}
+
+function getCombinedPublicNews() {
+  return publicNews.concat(getLegacyNewsItems()).sort(newsSortDesc);
 }
 
 function renderPublicNews() {
@@ -73,19 +103,26 @@ function renderPublicNews() {
 
   container.innerHTML = "";
 
+  var legacyItems = getLegacyNewsItems();
   if (!publicNewsLoaded) {
     container.textContent = "Memuat berita dan pengumuman...";
     return;
   }
-  if (publicNewsError) {
+  if (publicNewsError && !legacyItems.length) {
     var errEl = document.createElement("p");
     errEl.style.cssText = "font-size:13px;color:#b91c1c;padding:12px 0;";
     errEl.textContent = "Berita dan pengumuman belum dapat dimuat: " + publicNewsError;
     container.appendChild(errEl);
     return;
   }
+  if (publicNewsError && legacyItems.length) {
+    var noteEl = document.createElement("p");
+    noteEl.style.cssText = "font-size:12px;color:#92400e;background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:10px 12px;margin:0 0 12px;";
+    noteEl.textContent = "Berita dari CMS belum dapat dimuat (" + publicNewsError + "). Menampilkan postingan lama yang tersedia.";
+    container.appendChild(noteEl);
+  }
 
-  var list = publicNews.filter(function(item) {
+  var list = getCombinedPublicNews().filter(function(item) {
     return newsFilter === "semua" || item.type === newsFilter;
   });
 
@@ -136,7 +173,7 @@ function renderPublicNews() {
 }
 
 function openNewsDetail(docId) {
-  var item = publicNews.find(function(n) { return n.docId === docId; });
+  var item = getCombinedPublicNews().find(function(n) { return n.docId === docId; });
   if (!item) return;
 
   var typeEl = document.getElementById("ndType");

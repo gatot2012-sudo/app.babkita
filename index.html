@@ -112,6 +112,58 @@
   .btn-dark { background: #0f172a; color: #fcd34d; }
   .btn-outline { background: #fff; border: 1px solid #cbd5e1; color: var(--text); }
 
+  .nav-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    flex-wrap: wrap;
+    max-width: 100%;
+  }
+
+  .btn-store-promo,
+  .btn-eperpus {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 9px 16px;
+    color: #fff;
+    letter-spacing: .01em;
+  }
+
+  .btn-store-promo {
+    background: linear-gradient(135deg, #d97706, #b45309);
+    border: 1px solid #92400e;
+    box-shadow: 0 4px 12px rgba(180, 83, 9, .35);
+  }
+
+  .btn-store-promo:hover {
+    box-shadow: 0 6px 16px rgba(180, 83, 9, .45);
+  }
+
+  .btn-eperpus {
+    background: linear-gradient(135deg, #0f172a, #1e3a8a);
+    color: #fef3c7;
+    border: 1px solid #1e293b;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, .22);
+  }
+
+  .btn-eperpus:hover {
+    box-shadow: 0 6px 16px rgba(15, 23, 42, .32);
+  }
+
+  .btn-store-promo svg,
+  .btn-eperpus svg {
+    width: 15px;
+    height: 15px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    flex-shrink: 0;
+  }
+
   /* Perbaikan khusus Header di HP: Search turun ke baris 2 penuh */
   @media (max-width: 767px) {
     .nav-top {
@@ -125,7 +177,10 @@
       flex: 0 0 100%;
       max-width: 100%;
     }
+    .nav-actions { gap: 6px; }
     .btn { padding: 7px 12px; font-size: 12px; }
+    .btn-store-promo,
+    .btn-eperpus { padding: 7px 11px; font-size: 11.5px; }
     .btn-dark {
       max-width: 130px;
       overflow: hidden;
@@ -1328,6 +1383,72 @@
   .adm-identity-text { display: none; }
 }
 
+/* ===== TOKO BUKU ===== */
+.store-hero { position:relative; overflow:hidden; background:linear-gradient(135deg,#78350f 0%,#b45309 48%,#f59e0b 100%); color:#fff; border-radius:20px; padding:24px 26px; margin-bottom:18px; display:flex; justify-content:space-between; align-items:center; gap:18px; flex-wrap:wrap; box-shadow:0 10px 28px rgba(120,53,15,.22); }
+.store-hero::after { content:""; position:absolute; right:-40px; top:-50px; width:200px; height:200px; border-radius:50%; background:rgba(255,255,255,.12); pointer-events:none; }
+.store-hero-kicker { display:inline-block; font-size:10px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; background:rgba(255,255,255,.18); border:1px solid rgba(255,255,255,.3); padding:4px 10px; border-radius:99px; margin-bottom:10px; }
+.store-hero h2 { font-size:26px; font-weight:900; line-height:1.15; margin:0 0 8px; color:#fff; }
+.store-hero p { font-size:13px; line-height:1.6; margin:0; color:#fef3c7; max-width:520px; }
+.store-hero-badges { display:flex; gap:10px; flex-wrap:wrap; position:relative; z-index:1; }
+.store-hero-badge { display:flex; align-items:center; gap:8px; background:rgba(255,255,255,.15); border:1px solid rgba(255,255,255,.28); border-radius:14px; padding:10px 14px; font-size:12px; font-weight:700; backdrop-filter:blur(4px); }
+.store-hero-badge span { font-size:18px; line-height:1; }
+.store-toolbar { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:14px; }
+.store-rack-title { font-size:16px; font-weight:800; color:#7c2d12; display:flex; align-items:center; gap:8px; }
+.store-rack-title::before { content:""; width:5px; height:18px; border-radius:99px; background:linear-gradient(#f59e0b,#b45309); }
+.store-head { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; margin-bottom:16px; flex-wrap:wrap; }
+.store-filter-bar { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:0; }
+.store-status { font-size:13px; color:#64748b; margin-bottom:12px; line-height:1.5; }
+.store-rack { display:flex; flex-direction:column; gap:18px; }
+.store-shelf-row { background:linear-gradient(180deg,#fbf3e3,#f1e2c4); border:1px solid #e7d2a8; border-radius:18px; padding:16px 14px 0; box-shadow:inset 0 0 0 4px rgba(255,255,255,.45), 0 4px 14px rgba(120,53,15,.08); }
+.store-shelf-books { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:16px; align-items:stretch; padding-bottom:14px; }
+.store-shelf-board { height:14px; margin:0 -14px; border-radius:0 0 17px 17px; background:linear-gradient(180deg,#a16207 0%,#854d0e 55%,#713f12 100%); box-shadow:0 -3px 8px rgba(120,53,15,.22); }
+.store-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:16px; }
+.store-card { background:#fff; border:1px solid #e7d2a8; border-radius:12px 14px 14px 12px; overflow:hidden; display:flex; flex-direction:column; box-shadow:0 4px 12px rgba(15,23,42,.08); transition:transform .18s ease, box-shadow .18s ease; position:relative; }
+.store-card::before { content:""; position:absolute; left:0; top:0; bottom:0; width:5px; background:linear-gradient(180deg,#f59e0b,#b45309); z-index:1; }
+.store-card:hover { transform:translateY(-4px); box-shadow:0 12px 24px rgba(120,53,15,.18); }
+.store-card-cover { position:relative; aspect-ratio:3/4; background:linear-gradient(135deg,#fef3c7,#fde68a); display:flex; align-items:center; justify-content:center; overflow:hidden; border-bottom:1px solid #f1e2c4; }
+.store-card-cover img { width:100%; height:100%; object-fit:cover; display:block; }
+.store-cover-fallback { padding:14px; text-align:center; font-weight:800; color:#92400e; font-size:16px; line-height:1.4; word-break:break-word; }
+.store-type-badge { position:absolute; top:10px; left:10px; font-size:10px; font-weight:800; letter-spacing:.02em; padding:4px 9px; border-radius:99px; text-transform:uppercase; }
+.store-type-badge.is-physical { background:#dcfce7; color:#166534; }
+.store-type-badge.is-digital { background:#e0f2fe; color:#075985; }
+.store-card-body { padding:14px 14px 14px 17px; display:flex; flex-direction:column; gap:6px; flex:1; }
+.store-card-title { font-size:15px; font-weight:800; margin:0; line-height:1.35; color:#0f172a; }
+.store-card-meta { font-size:12px; color:#64748b; }
+.store-card-info { font-size:12px; color:#475569; }
+.store-card-price { font-size:16px; font-weight:800; color:#b45309; margin:2px 0 8px; }
+.store-empty { grid-column:1/-1; text-align:center; padding:28px 16px; background:#fff; border:1px dashed #cbd5e1; border-radius:14px; color:#64748b; font-size:13px; }
+.store-product-modal { max-width:640px; width:100%; }
+.store-product-detail { display:grid; grid-template-columns:180px minmax(0,1fr); gap:18px; }
+#storeProductCover { width:100%; border-radius:12px; border:1px solid #e2e8f0; display:none; }
+.store-product-meta { font-size:12px; color:#64748b; margin-bottom:6px; }
+.store-product-price { font-size:22px; font-weight:800; color:#b45309; margin-bottom:8px; }
+.store-product-info { font-size:13px; font-weight:600; color:#334155; margin-bottom:10px; }
+.store-product-desc { font-size:13px; color:#475569; line-height:1.6; white-space:pre-line; margin-bottom:16px; }
+.store-buy-note { font-size:11px; color:#94a3b8; margin-top:8px; line-height:1.5; }
+.store-form-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 12px; }
+.store-form-grid .form-group { margin-bottom:12px; }
+
+/* ===== E-PERPUS ===== */
+.eperpus-hero { position:relative; overflow:hidden; background:linear-gradient(135deg,#0f172a 0%,#1e3a8a 60%,#2563eb 100%); color:#fff; border-radius:20px; padding:26px; margin-bottom:20px; box-shadow:0 10px 28px rgba(15,23,42,.24); }
+.eperpus-hero::after { content:""; position:absolute; right:-50px; bottom:-70px; width:220px; height:220px; border-radius:50%; background:rgba(255,255,255,.1); pointer-events:none; }
+.eperpus-kicker { display:inline-block; font-size:10px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; background:rgba(255,255,255,.14); border:1px solid rgba(255,255,255,.28); padding:4px 10px; border-radius:99px; margin-bottom:10px; }
+.eperpus-hero h2 { font-size:26px; font-weight:900; line-height:1.15; margin:0 0 8px; color:#fff; }
+.eperpus-hero p { font-size:13px; line-height:1.6; margin:0; color:#dbeafe; max-width:560px; position:relative; z-index:1; }
+.eperpus-hero-actions { display:flex; gap:10px; flex-wrap:wrap; margin-top:16px; position:relative; z-index:1; }
+.eperpus-hero .btn-outline { background:rgba(255,255,255,.12); border-color:rgba(255,255,255,.35); color:#fff; }
+
+@media (max-width: 980px) {
+  .store-grid, .store-shelf-books { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media (max-width: 520px) {
+  .store-grid, .store-shelf-books { grid-template-columns:1fr; }
+  .store-hero, .eperpus-hero { padding:20px 18px; }
+  .store-hero h2, .eperpus-hero h2 { font-size:22px; }
+  .store-product-detail { grid-template-columns:1fr; }
+  #storeProductCover { max-width:180px; margin:0 auto; }
+  .store-form-grid { grid-template-columns:1fr; }
+}
 </style>
     <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#f59e0b" />
@@ -1342,8 +1463,16 @@
       <div class="logo" onclick="showView('home')"><img src="icon.png" alt="Logo BabKita" style="width:38px;height:38px;border-radius:10px;object-fit:cover;" />
       <div>Bab<span>Kita</span></div></div>
       <div class="search-box"><input type="text" id="searchInput" onkeyup="drawBooks()" placeholder="Cari judul buku atau penulis..." /></div>
-      <div style="display:flex;gap:8px;">
+      <div class="nav-actions">
         <button class="btn btn-amber" onclick="openModal('writeModal')">+ Menulis</button>
+        <button class="btn btn-store-promo" id="storeNavBtn" onclick="showView('store')">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9 4.5 4h15L21 9"/><path d="M4 9v11h16V9"/><path d="M9 20v-6h6v6"/></svg>
+          Toko Buku
+        </button>
+        <button class="btn btn-eperpus" id="eperpusNavBtn" onclick="showView('ebook')">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+          E-Perpus
+        </button>
         <button class="btn btn-dark" id="authBtn" onclick="openModal('authModal')">Masuk / Daftar</button>
       </div>
     </div>
@@ -1397,7 +1526,7 @@
               <button type="button" class="btn" style="background-color: #16a34a; color: white; border: none;" onclick="bagikanBuku()">Bagikan</button>
              <button class="btn btn-amber" id="detailDonationBtn" style="display:none;" onclick="openDonation()">♥ Donasi</button>
               <button class="btn btn-outline hidden" id="editBookBtn" onclick="startEditBook()">Edit Novel</button>
-<button class="btn btn-dark hidden" id="addChapterBtn" onclick="openModal('chapModal')">+ Tambah Bab</button>
+<button class="btn btn-dark" id="addChapterBtn" onclick="openModal('chapModal')">+ Tambah Bab</button>
             </div>
           </div>
         </div>
@@ -1450,10 +1579,21 @@
   <p>Daftar novel yang sedang dan pernah Anda baca akan tampil di sini.</p>
 </section>
 
-<!-- HALAMAN EBOOK -->
-<section id="ebookView" class="hidden">
-  <h2>E-Book</h2>
-  <p>Temukan koleksi buku digital BabKita di sini.</p>
+<!-- HALAMAN E-PERPUS -->
+<section id="ebookView" class="hidden" style="padding:20px 15px 100px;">
+  <button class="btn btn-outline" style="margin-bottom:16px;" onclick="showView('home')">← Kembali ke Beranda</button>
+  <div class="eperpus-hero">
+    <span class="eperpus-kicker">Perpustakaan Digital</span>
+    <h2>E-Perpus BabKita</h2>
+    <p>Temukan koleksi buku digital karya penulis BabKita dalam satu tempat. Pilih buku untuk melihat detail dan informasi format. Pembayaran belum dibuka pada tahap pertama.</p>
+    <div class="eperpus-hero-actions">
+      <button type="button" class="btn btn-amber" onclick="bukaStoreDigital()">Lihat Koleksi Buku Digital</button>
+      <button type="button" class="btn btn-outline" onclick="showView('home')">Jelajahi Novel</button>
+    </div>
+  </div>
+  <div class="section-title">Koleksi Buku Digital</div>
+  <div id="eperpusStatus" class="store-status"></div>
+  <div id="eperpusGrid" class="store-grid"></div>
 </section>
 
 
@@ -1601,6 +1741,31 @@
   </article>
 </section>
 
+<!-- ===================== HALAMAN PUBLIK: TOKO BUKU ===================== -->
+<section id="storeView" class="hidden" style="padding:20px 15px 100px;">
+  <button class="btn btn-outline" style="margin-bottom:16px;" onclick="showView('home')">← Kembali ke Beranda</button>
+  <div class="store-hero">
+    <div>
+      <span class="store-hero-kicker">Toko Resmi BabKita</span>
+      <h2>Rak Buku BabKita</h2>
+      <p>Jelajahi rak buku fisik cetak karya penulis BabKita. Buku digital tersedia terpisah di E-Perpus. Pembayaran dan checkout belum dibuka pada tahap pertama.</p>
+    </div>
+    <div class="store-hero-badges">
+      <div class="store-hero-badge"><span>▤</span> Buku Fisik</div>
+      <div class="store-hero-badge"><span>▣</span> E-Perpus Terpisah</div>
+    </div>
+  </div>
+  <div class="store-toolbar">
+    <div class="store-rack-title">Rak Buku</div>
+    <div id="storeFilterBar" class="store-filter-bar">
+      <button type="button" class="cat-pill active" data-store-filter="semua" onclick="setStoreFilter('semua')">Semua</button>
+      <button type="button" class="cat-pill" data-store-filter="physical" onclick="setStoreFilter('physical')">Buku Fisik</button>
+    </div>
+  </div>
+  <div id="storePublicStatus" class="store-status"></div>
+  <div id="storeGrid" class="store-rack"></div>
+</section>
+
 <!-- ===== SVG ICON SPRITE (inline, no external library) ===== -->
 <svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden;" aria-hidden="true">
   <defs>
@@ -1616,6 +1781,7 @@
     <symbol id="ic-megaphone" viewBox="0 0 24 24"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></symbol>
     <symbol id="ic-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></symbol>
     <symbol id="ic-home" viewBox="0 0 24 24"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></symbol>
+    <symbol id="ic-store" viewBox="0 0 24 24"><path d="M3 9 4.5 4h15L21 9"/><path d="M4 9v11h16V9"/><path d="M9 20v-6h6v6"/></symbol>
   </defs>
 </svg>
 
@@ -1725,6 +1891,15 @@
           <span class="adm-menu-body">
             <span class="adm-menu-title">Donasi &amp; Pendapatan</span>
             <span class="adm-menu-desc">Transaksi donasi (baca-saja)</span>
+          </span>
+          <span class="adm-menu-arrow">›</span>
+        </button>
+
+        <button type="button" class="adm-menu-card" data-admin-view="adminStore" onclick="showView('adminStore')">
+          <span class="adm-menu-icon"><svg class="adm-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#ic-store"></use></svg></span>
+          <span class="adm-menu-body">
+            <span class="adm-menu-title">Toko Buku</span>
+            <span class="adm-menu-desc">Kelola produk buku fisik dan buku digital</span>
           </span>
           <span class="adm-menu-arrow">›</span>
         </button>
@@ -1908,6 +2083,31 @@
   </div>
 </section>
 
+<!-- ===================== ADMIN: TOKO BUKU ===================== -->
+<section id="adminStoreView" class="hidden adm-section">
+  <div class="adm-shell">
+    <div data-admin-chrome></div>
+    <div class="adm-content">
+      <div class="adm-page-head">
+        <div>
+          <h2 class="adm-page-title">Toko Buku</h2>
+          <p class="adm-page-desc">Kelola produk buku fisik cetak dan buku digital. Buku fisik tampil di Toko Buku, buku digital tampil di E-Perpus.</p>
+        </div>
+        <div class="adm-actions">
+          <button type="button" class="btn btn-amber" onclick="openStoreProductEditor()">+ Tambah Produk</button>
+          <button type="button" class="btn btn-outline" onclick="showView('admin')">← Dashboard</button>
+        </div>
+      </div>
+
+      <div class="adm-note">
+        <strong>Tahap pertama — transaksi belum dibuka.</strong> Pembayaran, checkout, ongkir, dan notifikasi pesanan belum aktif. Lengkapi data produk, stok, pengirim, dan asal pengiriman untuk persiapan. Produk berstatus Draft tidak tampil di halaman publik.
+      </div>
+
+      <div id="adminStoreList"></div>
+    </div>
+  </div>
+</section>
+
 <!-- ===================== ADMIN: EBOOK (BELUM TERSEDIA) ===================== -->
 <section id="adminEbookView" class="hidden adm-section">
   <div class="adm-shell">
@@ -2006,7 +2206,12 @@
 
     <button data-view="ebook" onclick="bottomNavigate('ebook', this)">
       <span class="nav-icon">▣</span>
-      <span class="nav-label">Ebook</span>
+      <span class="nav-label">E-Perpus</span>
+    </button>
+
+    <button data-view="store" onclick="bottomNavigate('store', this)">
+      <span class="nav-icon">▦</span>
+      <span class="nav-label">Toko</span>
     </button>
 
     <button data-view="saya" onclick="bottomNavigate('saya', this)">
@@ -2377,6 +2582,129 @@
     </div>
   </div>
 
+  <!-- MODAL: DETAIL PRODUK TOKO BUKU (PUBLIK) -->
+  <div id="storeProductModal" class="modal hidden">
+    <div class="modal-box store-product-modal">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:14px;">
+        <h3 id="storeProductTitle" style="margin:0;">Detail Produk</h3>
+        <button type="button" onclick="closeModal('storeProductModal')" style="border:none;background:none;font-size:18px;cursor:pointer;">X</button>
+      </div>
+      <div class="store-product-detail">
+        <img id="storeProductCover" alt="Cover produk" />
+        <div>
+          <div id="storeProductMeta" class="store-product-meta"></div>
+          <div id="storeProductPrice" class="store-product-price"></div>
+          <div id="storeProductInfo" class="store-product-info"></div>
+          <p id="storeProductDesc" class="store-product-desc"></p>
+          <button type="button" id="storeProductBuyBtn" class="btn btn-amber" style="width:100%;opacity:0.65;" disabled onclick="buyCurrentStoreProduct()">Pembayaran Belum Tersedia</button>
+          <p class="store-buy-note">Tahap pertama: pembayaran, checkout, ongkir, dan transaksi nyata belum dibuka. Produk hanya dapat dilihat untuk persiapan katalog.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: FORM PRODUK TOKO BUKU (ADMIN) -->
+  <div id="storeFormModal" class="modal hidden">
+    <div class="modal-box" style="max-width:620px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+        <h3 id="storeModalTitle" style="margin:0;">Tambah Produk Toko Buku</h3>
+        <button type="button" onclick="closeModal('storeFormModal')" style="border:none;background:none;font-size:18px;cursor:pointer;">X</button>
+      </div>
+      <form onsubmit="saveStoreProduct(event)">
+        <div class="store-form-grid">
+          <div class="form-group">
+            <label>Judul Produk</label>
+            <input type="text" id="storeTitle" required />
+          </div>
+          <div class="form-group">
+            <label>Jenis Produk</label>
+            <select id="storeType" onchange="onStoreTypeChange()">
+              <option value="digital">Buku Digital</option>
+              <option value="physical">Buku Fisik</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Penulis</label>
+            <input type="text" id="storeAuthor" />
+          </div>
+          <div class="form-group">
+            <label>Penerbit</label>
+            <input type="text" id="storePublisher" />
+          </div>
+          <div class="form-group">
+            <label>Kategori</label>
+            <input type="text" id="storeCategory" />
+          </div>
+          <div class="form-group">
+            <label>Harga (Rp)</label>
+            <input type="number" id="storePrice" min="0" step="500" required />
+          </div>
+          <div class="form-group">
+            <label>Format / Keterangan</label>
+            <input type="text" id="storeFormat" placeholder="Contoh: PDF / EPUB atau 15x23 cm" />
+          </div>
+          <div class="form-group">
+            <label>Status</label>
+            <select id="storeStatus">
+              <option value="draft">Draft</option>
+              <option value="active">Aktif</option>
+            </select>
+          </div>
+        </div>
+        <div id="storePhysicalFields" style="display:none;border-top:1px solid #e2e8f0;margin-top:4px;padding-top:12px;">
+          <div style="font-size:12px;font-weight:800;color:#78350f;margin-bottom:10px;">Data Buku Fisik &amp; Pengiriman</div>
+          <div class="store-form-grid">
+            <div class="form-group">
+              <label>Pihak Pengirim *</label>
+              <select id="storeShipperType" onchange="onStoreShipperChange()">
+                <option value="publisher">Penerbit</option>
+                <option value="author">Penulis</option>
+                <option value="babkita">BabKita</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Nama Pengirim *</label>
+              <input type="text" id="storeShipperName" placeholder="Nama penerbit / penulis / BabKita" />
+            </div>
+            <div class="form-group">
+              <label>Kota Asal Pengiriman *</label>
+              <input type="text" id="storeOriginCity" placeholder="Contoh: Bandung" />
+            </div>
+            <div class="form-group">
+              <label>Provinsi Asal</label>
+              <input type="text" id="storeOriginProvince" placeholder="Contoh: Jawa Barat" />
+            </div>
+            <div class="form-group">
+              <label>Berat Buku (gram) *</label>
+              <input type="number" id="storeWeightGram" min="1" step="1" placeholder="Contoh: 300" />
+            </div>
+            <div class="form-group">
+              <label>Stok Buku Fisik *</label>
+              <input type="number" id="storeStock" min="0" step="1" placeholder="Jumlah stok tersedia" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Alamat Asal Pengiriman *</label>
+            <textarea id="storeOriginAddress" rows="2" style="width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:10px;font-family:inherit;font-size:13px;" placeholder="Alamat lengkap asal pengiriman"></textarea>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Link Pembelian (opsional, belum diaktifkan pada tahap pertama)</label>
+          <input type="text" id="storeBuyUrl" placeholder="https://..." />
+        </div>
+        <div class="form-group">
+          <label>URL Cover (http/https, opsional)</label>
+          <input type="text" id="storeCoverUrl" placeholder="https://..." />
+        </div>
+        <div class="form-group">
+          <label>Deskripsi Produk</label>
+          <textarea id="storeDescription" rows="3" style="width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:10px;font-family:inherit;font-size:13px;"></textarea>
+        </div>
+        <button type="submit" id="storeSubmitBtn" class="btn btn-amber" style="width:100%;">Simpan</button>
+      </form>
+    </div>
+  </div>
+
   <!-- MODAL: KONFIRMASI -->
   <div id="confirmModal" class="modal hidden">
     <div class="modal-box" style="max-width:420px;">
@@ -2416,13 +2744,14 @@
   document.write('<scr' + 'ipt src="' + u + 'firebase-firestore-compat.js"></scr' + 'ipt>');
   document.write('<scr' + 'ipt src="' + u + 'firebase-auth-compat.js"></scr' + 'ipt>');
 </script>
-<script src="shared.js"></script>
-<script src="categories.js"></script>
-<script src="news.js"></script>
-<script src="pages.js"></script>
-<script src="admin-ui.js"></script>
-<script src="admin-dashboard.js"></script>
-<script src="app.js"></script>
+<script src="shared.js?v=20261219g"></script>
+<script src="categories.js?v=20261219g"></script>
+<script src="news.js?v=20261219g"></script>
+<script src="pages.js?v=20261219g"></script>
+<script src="store.js?v=20261219g"></script>
+<script src="admin-ui.js?v=20261219g"></script>
+<script src="admin-dashboard.js?v=20261219g"></script>
+<script src="app.js?v=20261219g"></script>
   <script>
 (function () {
   let bannerTimer = null;

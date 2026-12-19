@@ -7,7 +7,23 @@ function isMainAdmin(user) {
 }
 
 function canManageBook(book, user) {
-  return !!(user && book && (isMainAdmin(user) || book.authorUid === user.uid));
+  if (!user || !book) return false;
+  if (isMainAdmin(user)) return true;
+  if (book.authorUid && book.authorUid === user.uid) return true;
+  var bookEmail = String(book.authorEmail || "").trim().toLowerCase();
+  var userEmail = String(user.email || "").trim().toLowerCase();
+  return !!(bookEmail && userEmail && bookEmail === userEmail);
+}
+
+var NEWS_CATEGORY_KEYS = ["berita", "pengumuman", "berita dan pengumuman", "berita & pengumuman"];
+
+function isNewsCategoryName(name) {
+  return NEWS_CATEGORY_KEYS.indexOf(String(name || "").trim().toLowerCase()) !== -1;
+}
+
+function safeExternalUrl(url) {
+  var s = String(url || "").trim();
+  return /^https?:\/\//i.test(s) ? s : "";
 }
 
 function userDisplayName(user) {

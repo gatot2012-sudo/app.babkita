@@ -54,17 +54,20 @@ function legacyUsedCategoryNames() {
  * Firestore categories first, then any category label still used by existing
  * novels so no existing novel disappears from its shelf.
  */
-function getCategoryNames() {
-  var names = adminCategories.map(function(c) { return c.name; });
+function getCategoryNames(includeNews) {
+  var names = [];
   var seen = {};
-  names.forEach(function(n) { seen[n.toLowerCase()] = true; });
-  legacyUsedCategoryNames().forEach(function(n) {
-    var key = n.toLowerCase();
-    if (!seen[key]) {
-      seen[key] = true;
-      names.push(n);
-    }
-  });
+  function pushName(n) {
+    var name = String(n || "").trim();
+    if (!name) return;
+    if (!includeNews && isNewsCategoryName(name)) return;
+    var key = name.toLowerCase();
+    if (seen[key]) return;
+    seen[key] = true;
+    names.push(name);
+  }
+  adminCategories.forEach(function(c) { pushName(c.name); });
+  legacyUsedCategoryNames().forEach(pushName);
   return names;
 }
 
@@ -117,11 +120,25 @@ function renderCategories() {
   all.forEach(function(name) {
     var btn = document.createElement("button");
     btn.type = "button";
-    btn.className = "cat-pill" + (selCat === name ? " active" : "");
+    btn.className = "cat-pill" + (selCat === name && (name !== "Semua" || !isHomeHidden()) ? " active" : "");
     btn.textContent = name;
     btn.addEventListener("click", function() { pickCat(name); });
     el.appendChild(btn);
   });
+
+  var newsBtn = document.createElement("button");
+  newsBtn.type = "button";
+  var newsView = document.getElementById("newsView");
+  var newsActive = newsView && !newsView.classList.contains("hidden");
+  newsBtn.className = "cat-pill cat-pill-news" + (newsActive ? " active" : "");
+  newsBtn.textContent = "Berita & Pengumuman";
+  newsBtn.addEventListener("click", function() { openNewsList("semua"); });
+  el.appendChild(newsBtn);
+}
+
+function isHomeHidden() {
+  var home = document.getElementById("homeView");
+  return !!(home && home.classList.contains("hidden"));
 }
 
 /* ===== Admin category management ===== */
@@ -161,6 +178,9 @@ function renderAdminCategories() {
       var tdActions = document.createElement("td");
       var actions = document.createElement("div");
       actions.className = "adm-actions";
+      actions.appendChild(createActionButton("Lihat Novel", "#1d4ed8", "#eff6ff", "#bfdbfe", function() {
+        openAdminNovelsByCategory(category.name);
+      }));
       actions.appendChild(createActionButton("Ubah", "#b45309", "#fffbeb", "#fde68a", function() {
         openEditCategory(category.id);
       }));

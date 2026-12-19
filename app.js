@@ -73,7 +73,6 @@ function syncBookActionButtons() {
   if (editBtn) editBtn.classList.toggle("hidden", !allowed);
   if (addChapterBtn) addChapterBtn.classList.toggle("hidden", !allowed);
 }
-
 // MENAMPILKAN PROFIL PENGGUNA DI MENU SAYA
 function renderSayaProfile() {
   var nama = document.getElementById("sayaNama");
@@ -145,6 +144,7 @@ function startApp() {
   renderCategories();
   startCategoriesListener();
   startNewsListener();
+  if (typeof startStoreListener === "function") startStoreListener();
   document.getElementById("statusMsg").textContent = "Menghubungkan ke server BabKita...";
   db.collection("books").orderBy("createdAt", "desc").onSnapshot(function(snap) {
     books = [];
@@ -155,8 +155,12 @@ function startApp() {
       books.push(d);
     });
     booksLoaded = true;
-    document.getElementById("statusMsg").textContent = books.length ? ("Menampilkan " + books.length + " buku") : "Belum ada buku. Klik + Menulis untuk mulai menerbitkan!";
+    var shelfCount = books.filter(function(b) { return !isNewsCategoryName(b.category); }).length;
+    document.getElementById("statusMsg").textContent = shelfCount ? ("Menampilkan " + shelfCount + " buku") : "Belum ada buku. Klik + Menulis untuk mulai menerbitkan!";
     drawBooks();
+    if (typeof renderPublicNews === "function" && typeof publicNewsLoaded !== "undefined" && publicNewsLoaded) {
+      renderPublicNews();
+    }
     if (!autoOpenedFromUrl && books.length > 0) {
       var params = new URLSearchParams(window.location.search);
       var idDariUrl = params.get("id");
@@ -178,6 +182,7 @@ function startApp() {
 
 function pickCat(c) {
   selCat = c;
+  if (typeof showView === "function") showView("home");
   var titleEl = document.getElementById("shelfTitle");
   if (titleEl) {
     titleEl.innerHTML = "";
@@ -272,8 +277,9 @@ function drawBooks() {
   var gridEl = document.getElementById("booksGrid");
   if (!gridEl) return;
   var categoryNames = getCategoryNames();
+  var shelfBooks = books.filter(function(b) { return !isNewsCategoryName(b.category); });
 
-  var list = books.filter(function(b) {
+  var list = shelfBooks.filter(function(b) {
     return (selCat === "Semua" || (b.category || "").toLowerCase() === selCat.toLowerCase()) &&
            ((b.title || "").toLowerCase().indexOf(q) !== -1 || (b.author || "").toLowerCase().indexOf(q) !== -1);
   });
@@ -298,7 +304,7 @@ function drawBooks() {
 
   if (selCat === "Semua" && !q) {
     categoryNames.forEach(function(kat) {
-      var bukuKategori = books.filter(function(b) {
+      var bukuKategori = shelfBooks.filter(function(b) {
         return (b.category || "").toLowerCase() === kat.toLowerCase();
       });
 
@@ -346,6 +352,7 @@ function showView(v) {
   if (target) {
     target.classList.remove("hidden");
   }
+  if (v === "detail" && typeof syncBookActionButtons === "function") syncBookActionButtons();
 
   // Detail, Reader, Berita, dan Halaman tetap menandai Beranda di navigasi bawah
   let activeMenu = v;
@@ -813,7 +820,7 @@ function openModal(id) {
       return;
     }
   }
-  if ((id === "editCategoryModal" || id === "newsModal" || id === "pageModal") && !isMainAdmin(currentUser)) {
+  if ((id === "editCategoryModal" || id === "newsModal" || id === "pageModal" || id === "storeFormModal") && !isMainAdmin(currentUser)) {
     alert("Halaman ini khusus administrator.");
     return;
   }
@@ -839,6 +846,7 @@ function closeModal(id) {
   if (id === "editCategoryModal" && typeof editingCategoryId !== "undefined") editingCategoryId = null;
   if (id === "newsModal" && typeof editingNewsId !== "undefined") editingNewsId = null;
   if (id === "pageModal" && typeof editingPageId !== "undefined") editingPageId = null;
+  if (id === "storeFormModal" && typeof editingStoreProductId !== "undefined") editingStoreProductId = null;
 }
 
 var editingBookId = null;
@@ -1249,7 +1257,7 @@ function renderMyBooks() {
   }
 
   var myBooks = books.filter(function(b) {
-    return b.authorUid === currentUser.uid;
+    return canManageBook(b, currentUser);
   });
 
   if (myBooks.length === 0) {

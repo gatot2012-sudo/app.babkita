@@ -11,6 +11,7 @@ function onViewShown(v) {
   else if (v === "adminPages") loadAdminPages();
   else if (v === "adminUsers") renderAdminUsers();
   else if (v === "adminDonations") loadAdminDonations();
+  else if (v === "adminStore" && typeof loadAdminStoreProducts === "function") loadAdminStoreProducts();
 }
 
 function onBooksUpdated() {
@@ -58,18 +59,23 @@ function loadDashboardStats() {
   donationEl.textContent = "Memuat...";
   donationEl.removeAttribute("title");
 
-  db.collection("donationTransactions").where("status", "==", "approved").get()
-    .then(function(snapshot) {
-      var total = 0;
-      snapshot.forEach(function(doc) {
-        total += Number((doc.data() || {}).amount) || 0;
+  try {
+    db.collection("donationTransactions").where("status", "==", "approved").get()
+      .then(function(snapshot) {
+        var total = 0;
+        snapshot.forEach(function(doc) {
+          total += Number((doc.data() || {}).amount) || 0;
+        });
+        donationEl.textContent = rupiahValue(total);
+      })
+      .catch(function(err) {
+        donationEl.textContent = "Tidak tersedia";
+        donationEl.title = firestoreErrorMessage(err);
       });
-      donationEl.textContent = rupiahValue(total);
-    })
-    .catch(function(err) {
-      donationEl.textContent = "Tidak tersedia";
-      donationEl.title = firestoreErrorMessage(err);
-    });
+  } catch (err) {
+    donationEl.textContent = "Tidak tersedia";
+    donationEl.title = firestoreErrorMessage(err);
+  }
 }
 
 /* ===== B. Novel and chapter management ===== */
@@ -80,7 +86,7 @@ var adminNovelCategoryValue = "Semua";
 function populateAdminNovelCategoryFilter() {
   var select = document.getElementById("adminNovelCategoryFilter");
   if (!select) return;
-  var current = select.value || "Semua";
+
   select.innerHTML = "";
 
   var allOpt = document.createElement("option");
@@ -88,16 +94,25 @@ function populateAdminNovelCategoryFilter() {
   allOpt.textContent = "Semua Kategori";
   select.appendChild(allOpt);
 
-  getCategoryNames().forEach(function(name) {
+  getCategoryNames(true).forEach(function(name) {
     var opt = document.createElement("option");
     opt.value = name;
     opt.textContent = name;
     select.appendChild(opt);
   });
 
-  var exists = Array.prototype.some.call(select.options, function(o) { return o.value === current; });
-  select.value = exists ? current : "Semua";
+  var desired = adminNovelCategoryValue || "Semua";
+  var exists = Array.prototype.some.call(select.options, function(o) { return o.value === desired; });
+  select.value = exists ? desired : "Semua";
   adminNovelCategoryValue = select.value;
+}
+
+function openAdminNovelsByCategory(name) {
+  adminNovelCategoryValue = name || "Semua";
+  adminNovelSearchTerm = "";
+  var search = document.getElementById("adminNovelSearch");
+  if (search) search.value = "";
+  showView("adminNovels");
 }
 
 function onAdminNovelSearch() {
