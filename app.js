@@ -51,7 +51,7 @@ function updateAuthUI() {
     if (loggedOutBox) loggedOutBox.classList.add("hidden");
     if (loggedInBox) loggedInBox.classList.remove("hidden");
   } else {
-    if (btn) btn.textContent = "Masuk / Daftar";
+    if (btn) btn.textContent = "Daftar / Masuk";
     if (modalTitle) modalTitle.textContent = "Masuk ke BabKita";
     if (loggedOutBox) loggedOutBox.classList.remove("hidden");
     if (loggedInBox) loggedInBox.classList.add("hidden");

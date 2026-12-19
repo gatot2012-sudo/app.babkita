@@ -41,9 +41,9 @@
     margin: auto;
     padding: 10px 16px;
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     justify-content: space-between;
-    gap: 10px;
+    gap: 14px;
   }
 
   .logo {
@@ -71,9 +71,18 @@
 
   .logo span { color: var(--amber-dark); }
 
+  .header-center {
+    flex: 1 1 auto;
+    max-width: 560px;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
   .search-box {
-    flex: 1;
-    max-width: 440px;
+    width: 100%;
+    max-width: none;
     min-width: 0;
   }
 
@@ -117,14 +126,29 @@
     align-items: center;
     justify-content: flex-end;
     gap: 8px;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
+    flex-shrink: 0;
     max-width: 100%;
+  }
+
+  .nav-actions .btn-dark {
+    max-width: 180px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .header-store-links {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 8px;
+    width: 100%;
   }
 
   .btn-store-promo,
   .btn-eperpus {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     gap: 6px;
     padding: 9px 16px;
     color: #fff;
@@ -164,28 +188,110 @@
     flex-shrink: 0;
   }
 
-  /* Perbaikan khusus Header di HP: Search turun ke baris 2 penuh */
+  .header-store-links .btn-store-promo,
+  .header-store-links .btn-eperpus {
+    width: 100%;
+    min-width: 0;
+    min-height: 46px;
+    margin: 0;
+    padding: 8px 12px;
+    border-radius: 14px;
+    gap: 8px;
+    white-space: normal;
+    line-height: 1.15;
+  }
+
+  .header-store-links .btn-store-promo svg,
+  .header-store-links .btn-eperpus svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .store-btn-text {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    min-width: 0;
+  }
+
+  .store-btn-title {
+    font-size: 12.5px;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+
+  .store-btn-sub {
+    font-size: 10px;
+    font-weight: 600;
+    opacity: .92;
+    white-space: nowrap;
+  }
+
+  /* Header di HP: 2 tombol utama di baris logo, pencarian lalu Toko Buku + E-Perpus 50:50 */
   @media (max-width: 767px) {
     .nav-top {
       flex-wrap: wrap;
+      align-items: center;
       gap: 8px;
       padding: 10px 12px;
     }
     .logo { font-size: 18px; margin-right: auto; }
-    .search-box {
+    .nav-actions { order: 2; gap: 6px; }
+    .header-center {
       order: 3;
       flex: 0 0 100%;
-      max-width: 100%;
+      width: 100%;
+      max-width: none;
+      gap: 8px;
     }
-    .nav-actions { gap: 6px; }
+    .search-box { flex: 0 0 100%; width: 100%; max-width: 100%; }
     .btn { padding: 7px 12px; font-size: 12px; }
-    .btn-store-promo,
-    .btn-eperpus { padding: 7px 11px; font-size: 11.5px; }
-    .btn-dark {
-      max-width: 130px;
+    .nav-actions .btn {
+      min-height: 36px;
+      padding: 8px 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .header-store-links { gap: 8px; }
+    .header-store-links .btn-store-promo,
+    .header-store-links .btn-eperpus {
+      min-height: 48px;
+      padding: 9px 8px;
+      font-size: 12px;
+      border-radius: 14px;
+      gap: 7px;
+    }
+    .header-store-links .btn-store-promo svg,
+    .header-store-links .btn-eperpus svg { width: 17px; height: 17px; }
+    .store-btn-title { font-size: 12px; }
+    .store-btn-sub { font-size: 9.5px; }
+    .nav-actions .btn-dark {
+      max-width: 128px;
       overflow: hidden;
       text-overflow: ellipsis;
     }
+  }
+
+  @media (max-width: 380px) {
+    .nav-top { padding: 9px 10px; gap: 6px; }
+    .logo { font-size: 16px; gap: 6px; }
+    .logo img { width: 32px !important; height: 32px !important; }
+    .nav-actions { gap: 5px; }
+    .btn { padding: 7px 10px; font-size: 11.5px; }
+    .nav-actions .btn { min-height: 34px; padding: 7px 10px; }
+    .nav-actions .btn-dark { max-width: 112px; }
+    .header-store-links { gap: 6px; }
+    .header-store-links .btn-store-promo,
+    .header-store-links .btn-eperpus {
+      min-height: 46px;
+      padding: 8px 6px;
+      gap: 5px;
+    }
+    .header-store-links .btn-store-promo svg,
+    .header-store-links .btn-eperpus svg { width: 15px; height: 15px; }
+    .store-btn-title { font-size: 11.5px; }
+    .store-btn-sub { font-size: 9px; }
   }
 
   /* ===== KATEGORI BAR (TANPA SCROLLBAR ABU-ABU) ===== */
@@ -1462,18 +1568,22 @@
     <div class="nav-top">
       <div class="logo" onclick="showView('home')"><img src="icon.png" alt="Logo BabKita" style="width:38px;height:38px;border-radius:10px;object-fit:cover;" />
       <div>Bab<span>Kita</span></div></div>
-      <div class="search-box"><input type="text" id="searchInput" onkeyup="drawBooks()" placeholder="Cari judul buku atau penulis..." /></div>
+      <div class="header-center">
+        <div class="search-box"><input type="text" id="searchInput" onkeyup="drawBooks()" placeholder="Cari judul buku atau penulis..." /></div>
+        <div class="header-store-links">
+          <button class="btn btn-store-promo" id="storeNavBtn" onclick="showView('store')" aria-label="Toko Buku - Buku Fisik">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9 4.5 4h15L21 9"/><path d="M4 9v11h16V9"/><path d="M9 20v-6h6v6"/></svg>
+            <span class="store-btn-text"><span class="store-btn-title">Toko Buku</span><span class="store-btn-sub">Buku Fisik</span></span>
+          </button>
+          <button class="btn btn-eperpus" id="eperpusNavBtn" onclick="showView('ebook')" aria-label="E-Perpus - Buku Digital">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+            <span class="store-btn-text"><span class="store-btn-title">E-Perpus</span><span class="store-btn-sub">Buku Digital</span></span>
+          </button>
+        </div>
+      </div>
       <div class="nav-actions">
         <button class="btn btn-amber" onclick="openModal('writeModal')">+ Menulis</button>
-        <button class="btn btn-store-promo" id="storeNavBtn" onclick="showView('store')">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9 4.5 4h15L21 9"/><path d="M4 9v11h16V9"/><path d="M9 20v-6h6v6"/></svg>
-          Toko Buku
-        </button>
-        <button class="btn btn-eperpus" id="eperpusNavBtn" onclick="showView('ebook')">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
-          E-Perpus
-        </button>
-        <button class="btn btn-dark" id="authBtn" onclick="openModal('authModal')">Masuk / Daftar</button>
+        <button class="btn btn-dark" id="authBtn" onclick="openModal('authModal')">Daftar / Masuk</button>
       </div>
     </div>
     <div class="cat-bar"><div class="cat-inner" id="catList"></div></div>
@@ -2744,14 +2854,14 @@
   document.write('<scr' + 'ipt src="' + u + 'firebase-firestore-compat.js"></scr' + 'ipt>');
   document.write('<scr' + 'ipt src="' + u + 'firebase-auth-compat.js"></scr' + 'ipt>');
 </script>
-<script src="shared.js?v=20261219g"></script>
-<script src="categories.js?v=20261219g"></script>
-<script src="news.js?v=20261219g"></script>
-<script src="pages.js?v=20261219g"></script>
-<script src="store.js?v=20261219g"></script>
-<script src="admin-ui.js?v=20261219g"></script>
-<script src="admin-dashboard.js?v=20261219g"></script>
-<script src="app.js?v=20261219g"></script>
+<script src="shared.js?v=20261219h"></script>
+<script src="categories.js?v=20261219h"></script>
+<script src="news.js?v=20261219h"></script>
+<script src="pages.js?v=20261219h"></script>
+<script src="store.js?v=20261219h"></script>
+<script src="admin-ui.js?v=20261219h"></script>
+<script src="admin-dashboard.js?v=20261219h"></script>
+<script src="app.js?v=20261219h"></script>
   <script>
 (function () {
   let bannerTimer = null;
