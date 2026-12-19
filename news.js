@@ -90,7 +90,353 @@ function getCombinedPublicNews() {
   return publicNews.concat(getLegacyNewsItems()).sort(newsSortDesc);
 }
 
+/* ===== Homepage sections: Berita (post list) + Pengumuman (banner carousel) ===== */
+
+var homeAnnTimer = null;
+
+function homeNewsMetaText(item) {
+  var dateText = typeof formatDateTime === "function" ? formatDateTime(newsDateNumber(item)) : "";
+  return dateText + (item.authorName ? " · " + item.authorName : "");
+}
+
+function newsPlainSummary(item, maxLen) {
+  var text = String(item.summary || "").trim();
+  if (!text && item.content) {
+    var tmp = document.createElement("div");
+    tmp.innerHTML = typeof sanitizeHtml === "function" ? sanitizeHtml(item.content) : "";
+    text = String(tmp.textContent || "").replace(/\s+/g, " ").trim();
+  }
+  if (maxLen && text.length > maxLen) {
+    text = text.slice(0, maxLen - 1).trim() + "…";
+  }
+  return text;
+}
+
+function homeNewsStateElement(message, isError, isWarn) {
+  var p = document.createElement("p");
+  p.className = "home-news-state" + (isError ? " is-error" : "") + (isWarn ? " is-warn" : "");
+  p.textContent = message;
+  return p;
+}
+
+function homeNewsImageSrc(item) {
+  return typeof safeImageSrc === "function" ? safeImageSrc(item.coverUrl) : "";
+}
+
+function buildHomeNewsCard(item) {
+  var card = document.createElement("div");
+  card.className = "home-news-card";
+  card.setAttribute("role", "button");
+  card.setAttribute("tabindex", "0");
+  card.setAttribute("data-news-id", item.docId);
+
+  var thumb = document.createElement("div");
+  thumb.className = "home-news-thumb";
+  var src = homeNewsImageSrc(item);
+  if (src) {
+    var img = document.createElement("img");
+    img.src = src;
+    img.alt = item.title || "Gambar berita";
+    img.loading = "lazy";
+    thumb.appendChild(img);
+  } else {
+    var label = document.createElement("span");
+    label.className = "home-news-thumb-label";
+    label.textContent = "Berita";
+    thumb.appendChild(label);
+  }
+
+  var body = document.createElement("div");
+  body.className = "home-news-body";
+
+  var meta = document.createElement("div");
+  meta.className = "home-news-meta";
+  meta.textContent = homeNewsMetaText(item);
+
+  var title = document.createElement("h3");
+  title.className = "home-news-title";
+  title.textContent = item.title || "(Tanpa judul)";
+
+  body.appendChild(meta);
+  body.appendChild(title);
+
+  var summaryText = newsPlainSummary(item, 140);
+  if (summaryText) {
+    var summary = document.createElement("p");
+    summary.className = "home-news-summary";
+    summary.textContent = summaryText;
+    body.appendChild(summary);
+  }
+
+  card.appendChild(thumb);
+  card.appendChild(body);
+
+  function openIt() { openNewsDetail(item.docId); }
+  card.addEventListener("click", openIt);
+  card.addEventListener("keydown", function(e) {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      openIt();
+    }
+  });
+  return card;
+}
+
+function homeAnnSyncDots(track, idxOverride) {
+  var wrap = track && track.parentElement;
+  if (!wrap) return;
+  var dots = wrap.querySelectorAll(".home-ann-dot");
+  if (!dots.length) return;
+  var width = track.clientWidth;
+  var idx = idxOverride !== undefined ? idxOverride : (width ? Math.round(track.scrollLeft / width) : 0);
+  for (var i = 0; i < dots.length; i++) {
+    dots[i].classList.toggle("active", i === idx);
+  }
+}
+
+function homeAnnScrollTo(track, left) {
+  if (!track) return;
+  var width = track.clientWidth || 1;
+  var before = track.scrollLeft;
+  homeAnnSyncDots(track, Math.round(left / width));
+  try {
+    track.scrollTo({ left: left, behavior: "smooth" });
+  } catch (e) {
+    track.scrollLeft = left;
+    return;
+  }
+  setTimeout(function() {
+    if (Math.abs(track.scrollLeft - before) < 1 && Math.abs(track.scrollLeft - left) >= 1) {
+      track.scrollLeft = left;
+    }
+  }, 300);
+}
+
+function homeAnnStep(track, dir) {
+  if (!track || !track.clientWidth) return;
+  var total = track.querySelectorAll(".home-ann-slide").length;
+  if (total <= 1) return;
+  var idx = Math.round(track.scrollLeft / track.clientWidth);
+  var next = (idx + dir + total) % total;
+  homeAnnScrollTo(track, next * track.clientWidth);
+}
+
+function renderHomeAnnouncementCarousel(items) {
+  var wrap = document.getElementById("homeAnnouncementCarousel");
+  if (!wrap) return;
+
+  if (homeAnnTimer) {
+    clearInterval(homeAnnTimer);
+    homeAnnTimer = null;
+  }
+  wrap.innerHTML = "";
+  wrap.className = "home-ann-wrap";
+
+  var track = document.createElement("div");
+  track.className = "home-ann-track";
+
+  items.forEach(function(item) {
+    var slide = document.createElement("div");
+    slide.className = "home-ann-slide";
+    slide.setAttribute("role", "button");
+    slide.setAttribute("tabindex", "0");
+    slide.setAttribute("data-news-id", item.docId);
+
+    var src = homeNewsImageSrc(item);
+    if (src) {
+      slide.classList.add("has-image");
+      var bg = document.createElement("img");
+      bg.className = "home-ann-bg";
+      bg.src = src;
+      bg.alt = item.title || "Gambar pengumuman";
+      bg.loading = "lazy";
+      slide.appendChild(bg);
+    }
+
+    var content = document.createElement("div");
+    content.className = "home-ann-content";
+
+    var badge = document.createElement("span");
+    badge.className = "home-ann-badge";
+    badge.textContent = "Pengumuman";
+
+    var title = document.createElement("h3");
+    title.className = "home-ann-title";
+    title.textContent = item.title || "(Tanpa judul)";
+
+    content.appendChild(badge);
+    content.appendChild(title);
+
+    var summaryText = newsPlainSummary(item, 160);
+    if (summaryText) {
+      var summary = document.createElement("p");
+      summary.className = "home-ann-summary";
+      summary.textContent = summaryText;
+      content.appendChild(summary);
+    }
+
+    var meta = document.createElement("div");
+    meta.className = "home-ann-meta";
+    meta.textContent = homeNewsMetaText(item);
+    content.appendChild(meta);
+
+    slide.appendChild(content);
+
+    function openIt() { openNewsDetail(item.docId); }
+    slide.addEventListener("click", openIt);
+    slide.addEventListener("keydown", function(e) {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        openIt();
+      }
+    });
+    track.appendChild(slide);
+  });
+
+  wrap.appendChild(track);
+
+  var total = items.length;
+  if (total <= 1) return;
+
+  var dotsBox = document.createElement("div");
+  dotsBox.className = "home-ann-dots";
+  var dots = [];
+  for (var i = 0; i < total; i++) {
+    (function(index) {
+      var dot = document.createElement("button");
+      dot.type = "button";
+      dot.className = "home-ann-dot" + (index === 0 ? " active" : "");
+      dot.setAttribute("aria-label", "Pengumuman " + (index + 1));
+      dot.addEventListener("click", function() {
+        homeAnnScrollTo(track, index * track.clientWidth);
+      });
+      dotsBox.appendChild(dot);
+      dots.push(dot);
+    })(i);
+  }
+  wrap.appendChild(dotsBox);
+
+  var prevBtn = document.createElement("button");
+  prevBtn.type = "button";
+  prevBtn.className = "home-ann-nav prev";
+  prevBtn.setAttribute("aria-label", "Pengumuman sebelumnya");
+  prevBtn.innerHTML = "&#10094;";
+  prevBtn.addEventListener("click", function() { homeAnnStep(track, -1); });
+
+  var nextBtn = document.createElement("button");
+  nextBtn.type = "button";
+  nextBtn.className = "home-ann-nav next";
+  nextBtn.setAttribute("aria-label", "Pengumuman berikutnya");
+  nextBtn.innerHTML = "&#10095;";
+  nextBtn.addEventListener("click", function() { homeAnnStep(track, 1); });
+
+  wrap.appendChild(prevBtn);
+  wrap.appendChild(nextBtn);
+
+  var annScrollTimer = null;
+  track.addEventListener("scroll", function() {
+    if (annScrollTimer) clearTimeout(annScrollTimer);
+    annScrollTimer = setTimeout(function() {
+      if (!track.clientWidth) return;
+      homeAnnSyncDots(track);
+    }, 120);
+  });
+
+  homeAnnTimer = setInterval(function() {
+    if (!document.body.contains(track)) {
+      clearInterval(homeAnnTimer);
+      homeAnnTimer = null;
+      return;
+    }
+    homeAnnStep(track, 1);
+  }, 5000);
+}
+
+function renderHomeNewsSections() {
+  var beritaEl = document.getElementById("homeNewsList");
+  var annEl = document.getElementById("homeAnnouncementCarousel");
+  var noteEl = document.getElementById("homeNewsCmsNote");
+  if (!beritaEl && !annEl) return;
+
+  if (noteEl) noteEl.innerHTML = "";
+
+  if (!publicNewsLoaded) {
+    if (noteEl) noteEl.innerHTML = "";
+    if (beritaEl) {
+      beritaEl.className = "home-news-list";
+      beritaEl.innerHTML = "";
+      beritaEl.appendChild(homeNewsStateElement("Memuat berita...", false, false));
+    }
+    if (annEl) {
+      if (homeAnnTimer) { clearInterval(homeAnnTimer); homeAnnTimer = null; }
+      annEl.className = "home-ann-wrap is-empty";
+      annEl.innerHTML = "";
+      annEl.appendChild(homeNewsStateElement("Memuat pengumuman...", false, false));
+    }
+    return;
+  }
+
+  var legacyItems = getLegacyNewsItems();
+  var all = getCombinedPublicNews();
+  var berita = all.filter(function(item) { return item.type !== "pengumuman"; });
+  var pengumuman = all.filter(function(item) { return item.type === "pengumuman"; });
+  var cmsUnavailable = !!publicNewsError && !legacyItems.length;
+
+  if (cmsUnavailable) {
+    if (beritaEl) {
+      beritaEl.className = "home-news-list";
+      beritaEl.innerHTML = "";
+      beritaEl.appendChild(homeNewsStateElement("Berita belum dapat dimuat: " + publicNewsError, true, false));
+    }
+    if (annEl) {
+      if (homeAnnTimer) { clearInterval(homeAnnTimer); homeAnnTimer = null; }
+      annEl.className = "home-ann-wrap is-empty";
+      annEl.innerHTML = "";
+      annEl.appendChild(homeNewsStateElement("Pengumuman belum dapat dimuat: " + publicNewsError, true, false));
+    }
+    return;
+  }
+
+  if (noteEl && publicNewsError && legacyItems.length) {
+    noteEl.appendChild(homeNewsStateElement(
+      "Berita dari CMS belum dapat dimuat (" + publicNewsError + "). Menampilkan postingan lama yang tersedia.",
+      false,
+      true
+    ));
+  }
+
+  if (beritaEl) {
+    beritaEl.className = "home-news-list";
+    beritaEl.innerHTML = "";
+    if (!berita.length) {
+      beritaEl.appendChild(homeNewsStateElement("Belum ada berita yang dipublikasikan.", false, false));
+    } else {
+      berita.forEach(function(item) { beritaEl.appendChild(buildHomeNewsCard(item)); });
+    }
+  }
+
+  if (annEl) {
+    if (!pengumuman.length) {
+      if (homeAnnTimer) { clearInterval(homeAnnTimer); homeAnnTimer = null; }
+      annEl.className = "home-ann-wrap is-empty";
+      annEl.innerHTML = "";
+      annEl.appendChild(homeNewsStateElement("Belum ada pengumuman yang dipublikasikan.", false, false));
+    } else {
+      renderHomeAnnouncementCarousel(pengumuman);
+    }
+  }
+}
+
+function scrollToHomeAnnouncements() {
+  if (typeof showView === "function") showView("home");
+  var target = document.getElementById("homeAnnouncementCarousel");
+  if (target && typeof target.scrollIntoView === "function") {
+    target.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+}
+
 function renderPublicNews() {
+  renderHomeNewsSections();
   var container = document.getElementById("newsList");
   var filterBar = document.getElementById("newsFilterBar");
   if (!container) return;

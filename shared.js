@@ -54,6 +54,79 @@ function rupiahValue(value) {
   return "Rp" + n.toLocaleString("id-ID");
 }
 
+function babkitaShareBase() {
+  var origin = window.location && window.location.origin;
+  if (!origin || origin === "null" || origin.indexOf("http") !== 0) return "https://app.babkita.com";
+  return origin;
+}
+
+function buildShareTargets(url, text) {
+  var shareUrl = String(url || "");
+  var shareText = String(text || "");
+  var combined = shareText ? (shareText + " " + shareUrl) : shareUrl;
+  return [
+    { key: "whatsapp", label: "WhatsApp", url: "https://wa.me/?text=" + encodeURIComponent(combined) },
+    { key: "facebook", label: "Facebook", url: "https://www.facebook.com/sharer/sharer.php?u=" + encodeURIComponent(shareUrl) },
+    { key: "x", label: "X", url: "https://twitter.com/intent/tweet?text=" + encodeURIComponent(shareText) + "&url=" + encodeURIComponent(shareUrl) },
+    { key: "telegram", label: "Telegram", url: "https://t.me/share/url?url=" + encodeURIComponent(shareUrl) + "&text=" + encodeURIComponent(shareText) }
+  ];
+}
+
+function copyShareLink(url) {
+  var text = String(url || "");
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(function() {
+      alert("Link berhasil disalin:\n" + text);
+    }).catch(function() {
+      alert("Salin link secara manual:\n" + text);
+    });
+  } else {
+    alert("Salin link secara manual:\n" + text);
+  }
+}
+
+function renderShareBar(container, options) {
+  if (!container) return;
+  options = options || {};
+  var url = String(options.url || "");
+  var text = String(options.text || "");
+  container.innerHTML = "";
+
+  var label = document.createElement("span");
+  label.className = "share-label";
+  label.textContent = options.label || "Bagikan:";
+  container.appendChild(label);
+
+  buildShareTargets(url, text).forEach(function(target) {
+    var link = document.createElement("a");
+    link.className = "share-btn share-" + target.key;
+    link.href = target.url;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.textContent = target.label;
+    link.setAttribute("aria-label", "Bagikan ke " + target.label);
+    container.appendChild(link);
+  });
+
+  var copyBtn = document.createElement("button");
+  copyBtn.type = "button";
+  copyBtn.className = "share-btn share-copy";
+  copyBtn.textContent = "Salin Link";
+  copyBtn.addEventListener("click", function() { copyShareLink(url); });
+  container.appendChild(copyBtn);
+
+  if (typeof navigator !== "undefined" && typeof navigator.share === "function") {
+    var nativeBtn = document.createElement("button");
+    nativeBtn.type = "button";
+    nativeBtn.className = "share-btn share-native";
+    nativeBtn.textContent = "Bagikan Lainnya";
+    nativeBtn.addEventListener("click", function() {
+      navigator.share({ title: options.title || "", text: text, url: url }).catch(function() {});
+    });
+    container.appendChild(nativeBtn);
+  }
+}
+
 function formatDateTime(value) {
   if (value == null) return "-";
   var date = null;

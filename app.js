@@ -451,8 +451,27 @@ function openDetail(docId, opts) {
   if (detailDonationBtn) {
     detailDonationBtn.style.display = curBook.donationEnabled === true ? "inline-block" : "none";
   }
+  renderNovelShareBar();
   renderChapterList();
   showView("detail");
+}
+
+function novelShareUrl(book) {
+  if (!book || !book.docId) return "";
+  return babkitaShareBase() + "/?id=" + encodeURIComponent(book.docId);
+}
+
+function renderNovelShareBar() {
+  var bar = document.getElementById("novelShareBar");
+  if (!bar || !curBook || !curBook.docId) return;
+  var title = curBook.title || "Cerita di BabKita";
+  var text = 'Baca "' + title + '" di BabKita' + (curBook.author ? " karya " + curBook.author : "") + ":";
+  renderShareBar(bar, {
+    url: novelShareUrl(curBook),
+    text: text,
+    title: title,
+    label: "Bagikan:"
+  });
 }
 function openReader(idx) {
   if (!curBook) return;
@@ -1101,7 +1120,7 @@ function bagikanBuku() {
   }
 
   var judul = curBook.title || "Cerita di BabKita";
-  var urlShare = window.location.origin + "/?id=" + encodeURIComponent(curBook.docId);
+  var urlShare = novelShareUrl(curBook) || (window.location.origin + "/?id=" + encodeURIComponent(curBook.docId));
 
   if (navigator.share) {
     navigator.share({
@@ -1213,7 +1232,7 @@ function saveEditChapter(e) {
 
 function showSayaSection(section) {
   var subPage = document.getElementById("sayaSubPage");
-  var panels = ["myBooksPanel", "historyPanel", "settingsPanel"];
+  var panels = ["myBooksPanel", "historyPanel", "ordersPanel", "settingsPanel"];
 
   if (!subPage) return;
 
@@ -1232,10 +1251,17 @@ function showSayaSection(section) {
   if (section === "riwayat") {
     document.getElementById("historyPanel").style.display = "block";
   }
-if (section === "pengaturan") {
-  document.getElementById("settingsPanel").style.display = "block";
-  renderAccountSettings();
-}
+
+  if (section === "pesanan") {
+    var ordersPanel = document.getElementById("ordersPanel");
+    if (ordersPanel) ordersPanel.style.display = "block";
+    if (typeof loadMyStoreOrders === "function") loadMyStoreOrders();
+  }
+
+  if (section === "pengaturan") {
+    document.getElementById("settingsPanel").style.display = "block";
+    renderAccountSettings();
+  }
   subPage.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 

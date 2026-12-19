@@ -50,6 +50,16 @@ function storeWeightLabel(gram) {
   return n + " g";
 }
 
+function storeIsbnLabel(item) {
+  if (!item) return "";
+  if (item.type === "physical") {
+    var isbn = item.isbn ? String(item.isbn).trim() : "";
+    return isbn ? "ISBN: " + isbn : "";
+  }
+  var eisbn = item.eIsbn ? String(item.eIsbn).trim() : "";
+  return eisbn ? "e-ISBN: " + eisbn : "";
+}
+
 function storeDateNumber(item) {
   var candidates = [item.createdAt, item.updatedAt];
   for (var i = 0; i < candidates.length; i++) {
@@ -66,7 +76,50 @@ function storeSortDesc(a, b) {
 
 /* ===== Public storefront ===== */
 
+var autoOpenedStoreFromUrl = false;
+
+function storeProductShareUrl(docId) {
+  return babkitaShareBase() + "/?produk=" + encodeURIComponent(docId);
+}
+
+function renderStoreProductShare(item) {
+  var bar = document.getElementById("storeShareBar");
+  if (!bar) return;
+  if (!item || !item.docId) {
+    bar.innerHTML = "";
+    bar.style.display = "none";
+    return;
+  }
+  bar.style.display = "";
+  var text = 'Beli "' + (item.title || "buku") + '" di Toko Buku BabKita';
+  if (item.author) text += " karya " + item.author;
+  renderShareBar(bar, {
+    url: storeProductShareUrl(item.docId),
+    text: text,
+    title: item.title || "Toko Buku BabKita",
+    label: "Bagikan:"
+  });
+}
+
+function maybeOpenStoreProductFromUrl() {
+  if (autoOpenedStoreFromUrl) return;
+  var params;
+  try {
+    params = new URLSearchParams(window.location.search);
+  } catch (e) {
+    return;
+  }
+  var pid = params.get("produk");
+  if (!pid) return;
+  var item = publicStoreProducts.find(function(p) { return p.docId === pid; });
+  if (!item) return;
+  autoOpenedStoreFromUrl = true;
+  showView(item.type === "physical" ? "store" : "ebook");
+  openPublicStoreProduct(pid);
+}
+
 function startStoreListener() {
+  if (typeof loadPublicStoreShippingSetting === "function") loadPublicStoreShippingSetting();
   db.collection("storeProducts").where("status", "==", "active").onSnapshot(function(snapshot) {
     publicStoreError = null;
     publicStoreLoaded = true;
@@ -78,6 +131,7 @@ function startStoreListener() {
     publicStoreProducts.sort(storeSortDesc);
     renderPublicStore();
     renderEperpus();
+    if (typeof maybeOpenStoreProductFromUrl === "function") maybeOpenStoreProductFromUrl();
   }, function(err) {
     publicStoreError = firestoreErrorMessage(err);
     publicStoreLoaded = true;
@@ -95,9 +149,7 @@ window.addEventListener("resize", function() {
 });
 
 function storeShelfColumns() {
-  if (window.innerWidth > 980) return 4;
-  if (window.innerWidth > 520) return 2;
-  return 1;
+  return window.innerWidth > 980 ? 4 : 2;
 }
 
 function setStoreFilter(type) {
@@ -307,6 +359,7 @@ function openPublicStoreProduct(docId) {
   }
   if (priceEl) priceEl.textContent = rupiahValue(item.price);
   if (infoEl) {
+    var isbnLabel = storeIsbnLabel(item);
     if (item.type === "physical") {
       var infoParts = [];
       var stock = Number(item.stock);
@@ -316,9 +369,10 @@ function openPublicStoreProduct(docId) {
       if (origin) infoParts.push("Asal: " + origin);
       var weight = storeWeightLabel(item.weightGram);
       if (weight) infoParts.push("Berat: " + weight);
+      if (isbnLabel) infoParts.push(isbnLabel);
       infoEl.textContent = infoParts.join(" · ");
     } else {
-      infoEl.textContent = item.format || "Buku digital";
+      infoEl.textContent = [item.format || "Buku digital", isbnLabel].filter(Boolean).join(" · ");
     }
   }
   if (descEl) descEl.textContent = item.description || "Belum ada deskripsi produk.";
@@ -335,16 +389,37 @@ function openPublicStoreProduct(docId) {
   }
 
   if (buyBtn) {
-    buyBtn.textContent = "Pembayaran Belum Tersedia";
-    buyBtn.disabled = true;
-    buyBtn.style.opacity = "0.65";
+    if (item.type === "physical") {
+      var stock = Number(item.stock);
+      var inStock = isFinite(stock) && item.stock !== "" && item.stock != null && stock > 0;
+      buyBtn.textContent = inStock ? "Beli via Transfer Bank" : "Stok Habis";
+      buyBtn.disabled = !inStock;
+      buyBtn.style.opacity = inStock ? "" : "0.65";
+    } else {
+      buyBtn.textContent = "Pembayaran Belum Tersedia";
+      buyBtn.disabled = true;
+      buyBtn.style.opacity = "0.65";
+    }
   }
 
+  var buyNote = document.getElementById("storeBuyNote");
+  if (buyNote) {
+    buyNote.textContent = item.type === "physical"
+      ? "Pembayaran melalui transfer bank BTN. Ongkos kirim flat per buku; bukti transfer diverifikasi Main Admin."
+      : "Pembayaran buku digital belum dibuka pada tahap ini.";
+  }
+
+  renderStoreProductShare(item);
   openModal("storeProductModal");
 }
 
 function buyCurrentStoreProduct() {
-  alert("Transaksi dan pembayaran belum dibuka pada tahap pertama. Produk hanya dapat dilihat untuk persiapan katalog.");
+  if (!currentPublicStoreProduct) return;
+  if (typeof openStoreCheckout === "function") {
+    openStoreCheckout();
+    return;
+  }
+  alert("Checkout belum tersedia.");
 }
 
 /* ===== Admin product management ===== */
@@ -396,6 +471,8 @@ function renderAdminStoreProducts() {
     if (item.author) metaParts.push(item.author);
     if (item.publisher && item.publisher !== item.author) metaParts.push(item.publisher);
     if (item.category) metaParts.push(item.category);
+    var adminIsbnLabel = storeIsbnLabel(item);
+    if (adminIsbnLabel) metaParts.push(adminIsbnLabel);
     if (metaParts.length) tdProduct.appendChild(buildAdminCell("adm-cell-sub", metaParts.join(" · ")));
 
     var tdType = document.createElement("td");
@@ -474,8 +551,10 @@ function onStoreShipperChange() {
 function onStoreTypeChange() {
   var typeInput = document.getElementById("storeType");
   var physicalWrap = document.getElementById("storePhysicalFields");
+  var digitalWrap = document.getElementById("storeDigitalFields");
   var isPhysical = !typeInput || typeInput.value === "physical";
   if (physicalWrap) physicalWrap.style.display = isPhysical ? "" : "none";
+  if (digitalWrap) digitalWrap.style.display = isPhysical ? "none" : "";
   if (isPhysical) onStoreShipperChange();
 }
 
@@ -499,6 +578,8 @@ function openStoreProductEditor(docId) {
   var priceInput = document.getElementById("storePrice");
   var stockInput = document.getElementById("storeStock");
   var formatInput = document.getElementById("storeFormat");
+  var isbnInput = document.getElementById("storeIsbn");
+  var eisbnInput = document.getElementById("storeEisbn");
   var shipperTypeInput = document.getElementById("storeShipperType");
   var shipperNameInput = document.getElementById("storeShipperName");
   var originCityInput = document.getElementById("storeOriginCity");
@@ -518,6 +599,8 @@ function openStoreProductEditor(docId) {
   if (priceInput) priceInput.value = item && item.price != null ? item.price : "";
   if (stockInput) stockInput.value = item && item.stock != null ? item.stock : "";
   if (formatInput) formatInput.value = item ? (item.format || "") : "";
+  if (isbnInput) isbnInput.value = item ? (item.isbn || "") : "";
+  if (eisbnInput) eisbnInput.value = item ? (item.eIsbn || "") : "";
   if (shipperTypeInput) {
     shipperTypeInput.value = item && ["publisher", "author", "babkita"].indexOf(item.shipperType) !== -1
       ? item.shipperType
@@ -555,6 +638,8 @@ function saveStoreProduct(e) {
   var priceInput = document.getElementById("storePrice");
   var stockInput = document.getElementById("storeStock");
   var formatInput = document.getElementById("storeFormat");
+  var isbnInput = document.getElementById("storeIsbn");
+  var eisbnInput = document.getElementById("storeEisbn");
   var shipperTypeInput = document.getElementById("storeShipperType");
   var shipperNameInput = document.getElementById("storeShipperName");
   var originCityInput = document.getElementById("storeOriginCity");
@@ -573,6 +658,8 @@ function saveStoreProduct(e) {
   var coverUrl = coverUrlInput ? coverUrlInput.value.trim() : "";
   var priceRaw = priceInput ? priceInput.value.trim() : "";
   var publisher = publisherInput ? publisherInput.value.trim() : "";
+  var isbn = type === "physical" && isbnInput ? isbnInput.value.trim() : "";
+  var eisbn = type === "digital" && eisbnInput ? eisbnInput.value.trim() : "";
 
   if (!title) {
     alert("Judul produk wajib diisi.");
@@ -653,6 +740,8 @@ function saveStoreProduct(e) {
     price: Number(priceRaw),
     stock: stockVal,
     format: formatInput ? formatInput.value.trim() : "",
+    isbn: isbn,
+    eIsbn: eisbn,
     shipperType: shipperType,
     shipperName: shipperName,
     originCity: originCity,

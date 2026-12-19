@@ -1548,12 +1548,121 @@
   .store-grid, .store-shelf-books { grid-template-columns:repeat(2,minmax(0,1fr)); }
 }
 @media (max-width: 520px) {
-  .store-grid, .store-shelf-books { grid-template-columns:1fr; }
+  .store-grid { gap:10px; }
+  .store-shelf-books { gap:10px; padding-bottom:10px; }
+  .store-shelf-row { padding:10px 8px 0; border-radius:14px; }
+  .store-shelf-board { height:10px; margin:0 -8px; border-radius:0 0 13px 13px; }
+  .store-card-body { padding:10px 8px 10px 12px; gap:4px; }
+  .store-card::before { width:4px; }
+  .store-card-title { font-size:13px; line-height:1.3; }
+  .store-card-meta, .store-card-info { font-size:10.5px; line-height:1.35; }
+  .store-card-price { font-size:14px; margin:2px 0 6px; }
+  .store-cover-fallback { padding:10px; font-size:12px; }
+  .store-type-badge { top:6px; left:6px; font-size:8.5px; padding:3px 6px; }
   .store-hero, .eperpus-hero { padding:20px 18px; }
   .store-hero h2, .eperpus-hero h2 { font-size:22px; }
   .store-product-detail { grid-template-columns:1fr; }
   #storeProductCover { max-width:180px; margin:0 auto; }
   .store-form-grid { grid-template-columns:1fr; }
+}
+
+/* ===== BAGIKAN KE MEDIA SOSIAL ===== */
+.share-bar { display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-top:14px; }
+.share-bar:empty { display:none; }
+.share-label { font-size:12px; font-weight:700; color:#475569; }
+.share-btn { display:inline-flex; align-items:center; justify-content:center; gap:5px; min-height:34px; padding:7px 12px; border-radius:99px; border:1px solid #cbd5e1; background:#fff; color:#1e293b; font:inherit; font-size:12px; font-weight:700; line-height:1.2; text-decoration:none; cursor:pointer; box-sizing:border-box; }
+.share-btn:hover { filter:brightness(.97); }
+.share-whatsapp { background:#dcfce7; border-color:#86efac; color:#166534; }
+.share-facebook { background:#dbeafe; border-color:#93c5fd; color:#1d4ed8; }
+.share-x { background:#f1f5f9; border-color:#cbd5e1; color:#0f172a; }
+.share-telegram { background:#e0f2fe; border-color:#7dd3fc; color:#0369a1; }
+.share-copy { background:#fffbeb; border-color:#fcd34d; color:#92400e; }
+.share-native { background:#fef3c7; border-color:#fcd34d; color:#78350f; }
+.store-product-share { margin-top:0; margin-bottom:12px; }
+
+/* ===== CHECKOUT & PESANAN TOKO BUKU ===== */
+.store-order-line { display:flex; justify-content:space-between; align-items:baseline; gap:10px; padding:5px 0; font-size:13px; color:#334155; }
+.store-order-line span { min-width:0; }
+.store-order-line strong { white-space:nowrap; }
+.store-order-line.is-total { border-top:1px solid #e2e8f0; margin-top:6px; padding-top:10px; font-size:15px; font-weight:800; color:#0f172a; }
+.store-order-warn { margin-top:8px; padding:8px 10px; border-radius:8px; background:#fef2f2; border:1px solid #fecaca; color:#b91c1c; font-size:12px; font-weight:700; }
+.store-checkout-box { background:#fffbeb; border:1px solid #fde68a; border-radius:12px; padding:12px 14px; margin:12px 0; }
+.store-checkout-bank { background:#fff; border:1px dashed #f59e0b; border-radius:12px; padding:12px 14px; margin:12px 0; }
+.store-checkout-bank-name { font-size:12px; font-weight:800; color:#92400e; text-transform:uppercase; letter-spacing:.04em; }
+.store-checkout-bank-account { font-size:19px; font-weight:900; color:#0f172a; letter-spacing:.02em; margin:4px 0 2px; }
+.store-checkout-bank-holder { font-size:12px; color:#475569; margin-bottom:10px; }
+.store-checkout-total { display:flex; justify-content:space-between; align-items:baseline; gap:10px; font-size:14px; font-weight:800; color:#0f172a; margin:10px 0 4px; }
+.store-checkout-total strong { font-size:20px; color:#b45309; }
+.store-order-card { background:#fff; border:1px solid #e2e8f0; border-radius:14px; padding:14px; margin-bottom:12px; }
+.store-order-card-head { display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px; }
+.store-order-card-code { font-size:13px; font-weight:800; color:#0f172a; }
+.store-order-card-title { font-size:14px; font-weight:700; color:#334155; margin-bottom:6px; }
+.store-order-card-lines { border-top:1px solid #f1f5f9; padding-top:6px; margin-bottom:6px; }
+.store-order-card-meta { font-size:12px; color:#64748b; line-height:1.55; }
+.store-order-card-note { margin-top:8px; font-size:12px; color:#475569; background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:8px 10px; line-height:1.5; }
+.store-checkout-step-title { font-size:14px; font-weight:800; color:#0f172a; margin:0 0 10px; }
+.store-checkout-info { font-size:13px; color:#334155; }
+.store-ship-input { padding:7px 9px; border:1px solid #cbd5e1; border-radius:8px; font:inherit; font-size:12px; width:120px; max-width:100%; box-sizing:border-box; }
+.store-admin-order-toolbar { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin:18px 0 12px; }
+.store-admin-order-toolbar h3 { margin:0; font-size:16px; font-weight:800; color:#0f172a; }
+.store-admin-order-toolbar select { padding:8px 10px; border:1px solid #cbd5e1; border-radius:8px; font:inherit; font-size:12px; background:#fff; }
+@media (max-width: 520px) {
+  .share-bar { gap:6px; }
+  .share-btn { padding:6px 10px; font-size:11px; min-height:32px; }
+  .store-checkout-bank-account { font-size:17px; }
+  .store-ship-input { width:96px; }
+}
+
+/* ===== BERANDA: BERITA & PENGUMUMAN ===== */
+.home-news-section { margin-top: 8px; }
+.home-section-head { justify-content: space-between !important; }
+.home-see-all { margin-left: auto; font: inherit; font-size: 12px; font-weight: 700; color: #d97706; background: none; border: none; cursor: pointer; padding: 4px 2px; }
+.home-see-all:hover { text-decoration: underline; }
+.home-news-list { display: grid; grid-template-columns: 1fr; gap: 12px; }
+.home-news-card { display: flex; gap: 12px; align-items: stretch; background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 10px; cursor: pointer; min-width: 0; transition: box-shadow .2s; }
+.home-news-card:hover { box-shadow: 0 6px 18px rgba(15, 23, 42, .08); }
+.home-news-thumb { flex: 0 0 112px; width: 112px; height: 84px; border-radius: 10px; overflow: hidden; background: linear-gradient(135deg, #fef3c7, #fde68a); display: flex; align-items: center; justify-content: center; }
+.home-news-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.home-news-thumb-label { font-size: 10px; font-weight: 800; letter-spacing: .05em; color: #92400e; text-transform: uppercase; padding: 4px; text-align: center; }
+.home-news-body { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; }
+.home-news-meta { font-size: 11px; color: #64748b; margin-bottom: 2px; }
+.home-news-title { font-size: 14px; font-weight: 800; color: #1e293b; margin: 0 0 3px; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.home-news-summary { font-size: 12px; color: #475569; line-height: 1.5; margin: 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.home-news-state { margin: 0; padding: 14px; border-radius: 12px; background: #f8fafc; border: 1px dashed #cbd5e1; color: #64748b; font-size: 13px; }
+.home-news-state.is-error { background: #fef2f2; border-color: #fecaca; color: #b91c1c; }
+.home-news-state.is-warn { background: #fffbeb; border-color: #fde68a; color: #92400e; }
+.home-ann-wrap { position: relative; border-radius: 14px; overflow: hidden; background: #0f172a; box-shadow: 0 8px 22px rgba(15, 23, 42, .12); }
+.home-ann-wrap.is-empty { background: transparent; box-shadow: none; border-radius: 0; overflow: visible; }
+.home-ann-track { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+.home-ann-track::-webkit-scrollbar { display: none; }
+.home-ann-slide { position: relative; flex: 0 0 100%; width: 100%; max-width: 100%; scroll-snap-align: start; min-height: 190px; display: flex; align-items: flex-end; padding: 18px 62px 30px; cursor: pointer; color: #fff; background: linear-gradient(120deg, #78350f 0%, #b45309 55%, #d97706 100%); overflow: hidden; box-sizing: border-box; }
+.home-ann-slide.has-image { background: #0f172a; }
+.home-ann-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.home-ann-slide.has-image::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(15, 23, 42, .92) 0%, rgba(15, 23, 42, .72) 55%, rgba(15, 23, 42, .30) 100%); }
+.home-ann-content { position: relative; z-index: 1; max-width: 680px; min-width: 0; }
+.home-ann-badge { display: inline-block; font-size: 10px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; padding: 3px 8px; border-radius: 6px; background: rgba(255, 255, 255, .18); border: 1px solid rgba(255, 255, 255, .28); margin-bottom: 6px; }
+.home-ann-title { font-size: 20px; font-weight: 800; margin: 0 0 4px; line-height: 1.3; color: #fff; }
+.home-ann-summary { font-size: 13px; line-height: 1.5; margin: 0 0 6px; color: rgba(255, 255, 255, .9); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.home-ann-meta { font-size: 11px; color: rgba(255, 255, 255, .78); }
+.home-ann-nav { position: absolute; top: 50%; transform: translateY(-50%); z-index: 5; width: 36px; height: 36px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .35); background: rgba(15, 23, 42, .45); color: #fff; font-size: 16px; cursor: pointer; backdrop-filter: blur(6px); display: flex; align-items: center; justify-content: center; }
+.home-ann-nav:hover { background: rgba(15, 23, 42, .8); }
+.home-ann-nav.prev { left: 10px; }
+.home-ann-nav.next { right: 10px; }
+.home-ann-dots { position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%); display: flex; gap: 6px; z-index: 5; }
+.home-ann-dot { width: 8px; height: 8px; border-radius: 99px; background: rgba(255, 255, 255, .55); border: none; cursor: pointer; transition: all .25s; padding: 0; }
+.home-ann-dot.active { width: 22px; background: var(--amber); }
+@media (min-width: 768px) {
+  .home-news-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  .home-ann-slide { min-height: 170px; padding: 14px 14px 28px; }
+  .home-ann-title { font-size: 16px; }
+  .home-ann-nav { display: none; }
+}
+@media (max-width: 420px) {
+  .home-news-thumb { flex: 0 0 92px; width: 92px; height: 74px; }
+  .home-news-card { gap: 10px; padding: 9px; }
+  .home-news-title { font-size: 13px; }
 }
 </style>
     <link rel="manifest" href="manifest.json" />
@@ -1601,7 +1710,7 @@
           <div class="banner-slide" onclick="pickCat('Novel Romantis')">
             <img src="banner3.jpg.jpg" alt="Banner 3 BabKita" />
           </div>
-          <div class="banner-slide" onclick="openNewsList('pengumuman')">
+          <div class="banner-slide" onclick="scrollToHomeAnnouncements()">
             <img src="banner4.jpg.jpg" alt="Banner 4 BabKita" />
           </div>
           <div class="banner-slide" onclick="pickCat('Novel Fantasi')">
@@ -1613,6 +1722,19 @@
       <div id="statusMsg" style="font-size:12px;color:#b45309;margin-bottom:12px;"></div>
       <div class="grid" id="booksGrid"></div>
 <div id="categoryShelves"></div>
+      <div id="homeNewsSection" class="home-news-section">
+        <div id="homeNewsCmsNote"></div>
+        <div class="section-title home-section-head">
+          <span>Berita</span>
+          <button type="button" class="home-see-all" onclick="openNewsList('berita')">Lihat Semua →</button>
+        </div>
+        <div id="homeNewsList" class="home-news-list"></div>
+        <div class="section-title home-section-head">
+          <span>Pengumuman</span>
+          <button type="button" class="home-see-all" onclick="openNewsList('pengumuman')">Lihat Semua →</button>
+        </div>
+        <div id="homeAnnouncementCarousel" class="home-ann-wrap"></div>
+      </div>
     </section>
     <section id="detailView" class="hidden">
       <button class="btn btn-outline" style="margin-bottom:16px;" onclick="showView('home')">Kembali ke Beranda</button>
@@ -1638,6 +1760,7 @@
               <button class="btn btn-outline hidden" id="editBookBtn" onclick="startEditBook()">Edit Novel</button>
 <button class="btn btn-dark" id="addChapterBtn" onclick="openModal('chapModal')">+ Tambah Bab</button>
             </div>
+            <div id="novelShareBar" class="share-bar" aria-label="Bagikan novel ini"></div>
           </div>
         </div>
         <div style="margin-top:24px;border-top:1px solid var(--border);padding-top:18px;">
@@ -1744,6 +1867,10 @@
     🕘 Riwayat Bacaan <span style="float:right;">›</span>
   </div>
 
+  <div onclick="showSayaSection('pesanan')" style="padding:15px;border-bottom:1px solid #e2e8f0;cursor:pointer;">
+    🛒 Pesanan Toko Buku <span style="float:right;">›</span>
+  </div>
+
   <div onclick="showSayaSection('pengaturan')" style="padding:15px;cursor:pointer;">
     ⚙️ Pengaturan Akun <span style="float:right;">›</span>
   </div>
@@ -1763,6 +1890,11 @@
   <div id="historyPanel" style="display:none;">
     <h3 style="font-size:18px;font-weight:800;margin-bottom:15px;">🕘 Riwayat Bacaan</h3>
     <p style="color:#64748b;">Riwayat bacaan akan kita aktifkan berikutnya.</p>
+  </div>
+
+  <div id="ordersPanel" style="display:none;">
+    <h3 style="font-size:18px;font-weight:800;margin-bottom:15px;">🛒 Pesanan Toko Buku</h3>
+    <div id="myOrdersList" style="font-size:13px;color:#64748b;">Memuat pesanan...</div>
   </div>
 
 <div id="settingsPanel" style="display:none;">
@@ -1858,7 +1990,7 @@
     <div>
       <span class="store-hero-kicker">Toko Resmi BabKita</span>
       <h2>Rak Buku BabKita</h2>
-      <p>Jelajahi rak buku fisik cetak karya penulis BabKita. Buku digital tersedia terpisah di E-Perpus. Pembayaran dan checkout belum dibuka pada tahap pertama.</p>
+      <p>Jelajahi rak buku fisik cetak karya penulis BabKita. Buku digital tersedia terpisah di E-Perpus. Pembelian buku fisik melalui transfer Bank BTN dengan ongkos kirim flat per buku.</p>
     </div>
     <div class="store-hero-badges">
       <div class="store-hero-badge"><span>▤</span> Buku Fisik</div>
@@ -2210,10 +2342,37 @@
       </div>
 
       <div class="adm-note">
-        <strong>Tahap pertama — transaksi belum dibuka.</strong> Pembayaran, checkout, ongkir, dan notifikasi pesanan belum aktif. Lengkapi data produk, stok, pengirim, dan asal pengiriman untuk persiapan. Produk berstatus Draft tidak tampil di halaman publik.
+        <strong>Transaksi buku fisik aktif via transfer Bank BTN.</strong> Ongkos kirim bersifat flat per buku (dapat diubah di kartu Pengaturan Ongkos Kirim di bawah). Pembayaran buku digital belum dibuka. Produk berstatus Draft tidak tampil di halaman publik.
+      </div>
+
+      <div class="store-admin-card" style="background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:16px;margin-bottom:16px;">
+        <h3 style="margin:0 0 6px;font-size:15px;font-weight:800;color:#0f172a;">Pengaturan Ongkos Kirim</h3>
+        <p style="margin:0 0 12px;font-size:12px;color:#64748b;line-height:1.5;">Ongkos kirim flat berlaku untuk setiap buku fisik yang dibeli. Total ongkos kirim = ongkir flat × jumlah buku.</p>
+        <div style="display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;">
+          <div class="form-group" style="margin-bottom:0;flex:1;min-width:180px;">
+            <label for="storeShippingFlatInput">Ongkir flat per buku (Rp)</label>
+            <input type="number" id="storeShippingFlatInput" min="0" step="1" placeholder="15000" />
+          </div>
+          <button type="button" class="btn btn-amber" onclick="saveStoreShippingSetting()">Simpan Ongkir</button>
+        </div>
+        <div id="storeShippingStatus" style="font-size:12px;color:#64748b;margin-top:8px;">Memuat pengaturan ongkir...</div>
       </div>
 
       <div id="adminStoreList"></div>
+
+      <div class="store-admin-order-toolbar">
+        <h3>Pesanan Toko Buku</h3>
+        <select id="adminStoreOrderStatusFilter" onchange="renderAdminStoreOrders()" aria-label="Filter status pesanan">
+          <option value="semua">Semua status</option>
+          <option value="menunggu_pembayaran">Menunggu pembayaran</option>
+          <option value="menunggu_verifikasi">Menunggu verifikasi admin</option>
+          <option value="dibayar">Dibayar</option>
+          <option value="dikirim">Dikirim</option>
+          <option value="ditolak">Ditolak</option>
+        </select>
+      </div>
+      <div id="adminStoreOrderSummary" class="adm-info-grid"></div>
+      <div id="adminStoreOrderList"></div>
     </div>
   </div>
 </section>
@@ -2706,9 +2865,78 @@
           <div id="storeProductPrice" class="store-product-price"></div>
           <div id="storeProductInfo" class="store-product-info"></div>
           <p id="storeProductDesc" class="store-product-desc"></p>
-          <button type="button" id="storeProductBuyBtn" class="btn btn-amber" style="width:100%;opacity:0.65;" disabled onclick="buyCurrentStoreProduct()">Pembayaran Belum Tersedia</button>
-          <p class="store-buy-note">Tahap pertama: pembayaran, checkout, ongkir, dan transaksi nyata belum dibuka. Produk hanya dapat dilihat untuk persiapan katalog.</p>
+          <div id="storeShareBar" class="share-bar store-product-share" aria-label="Bagikan produk ini"></div>
+          <button type="button" id="storeProductBuyBtn" class="btn btn-amber" style="width:100%;" disabled onclick="buyCurrentStoreProduct()">Pembayaran Belum Tersedia</button>
+          <p id="storeBuyNote" class="store-buy-note">Pembayaran buku digital belum dibuka pada tahap ini.</p>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CHECKOUT TOKO BUKU (TRANSFER BANK BTN) -->
+  <div id="storeCheckoutModal" class="modal hidden">
+    <div class="modal-box" style="max-width:600px;">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:14px;">
+        <h3 id="storeCheckoutTitle" style="margin:0;">Checkout</h3>
+        <button type="button" onclick="closeModal('storeCheckoutModal')" style="border:none;background:none;font-size:18px;cursor:pointer;">X</button>
+      </div>
+
+      <div id="storeCheckoutStepForm" style="display:block;">
+        <div class="store-checkout-box">
+          <div id="storeCheckoutProductTitle" style="font-size:15px;font-weight:800;color:#0f172a;"></div>
+          <div id="storeCheckoutProductMeta" style="font-size:12px;color:#64748b;margin-top:3px;"></div>
+        </div>
+        <div class="form-group">
+          <label for="storeCheckoutQty">Jumlah buku</label>
+          <input type="number" id="storeCheckoutQty" min="1" step="1" value="1" oninput="updateStoreCheckoutSummary()" onchange="updateStoreCheckoutSummary()" />
+        </div>
+        <div class="form-group">
+          <label for="storeCheckoutName">Nama penerima</label>
+          <input type="text" id="storeCheckoutName" placeholder="Nama lengkap penerima" />
+        </div>
+        <div class="form-group">
+          <label for="storeCheckoutPhone">Nomor HP / WhatsApp</label>
+          <input type="tel" id="storeCheckoutPhone" placeholder="Contoh: 0812xxxxxxxx" />
+        </div>
+        <div class="form-group">
+          <label for="storeCheckoutAddress">Alamat pengiriman lengkap</label>
+          <textarea id="storeCheckoutAddress" style="min-height:90px;" placeholder="Jalan, nomor rumah, RT/RW, kelurahan, kecamatan, kota/kabupaten, provinsi, kode pos"></textarea>
+        </div>
+        <div class="form-group">
+          <label for="storeCheckoutNotes">Catatan (opsional)</label>
+          <input type="text" id="storeCheckoutNotes" placeholder="Catatan untuk penjual" />
+        </div>
+        <div id="storeCheckoutSummary" class="store-checkout-box"></div>
+        <button type="button" id="storeCheckoutSubmitBtn" class="btn btn-amber" style="width:100%;" onclick="submitStoreOrder()">Buat Pesanan &amp; Lanjut Transfer</button>
+      </div>
+
+      <div id="storeCheckoutStepPay" style="display:none;">
+        <div id="storeCheckoutOrderInfo" class="store-checkout-box store-checkout-info"></div>
+        <div class="store-checkout-bank">
+          <div class="store-checkout-bank-name">Transfer ke Bank BTN</div>
+          <div class="store-checkout-bank-account">0006201500368015</div>
+          <div class="store-checkout-bank-holder">a.n. Gatot Susanto</div>
+          <button type="button" class="share-btn share-copy" onclick="copyStoreBankAccount()">Salin Nomor Rekening</button>
+        </div>
+        <div class="store-checkout-total"><span>Total transfer</span><strong id="storeCheckoutTotal">Rp0</strong></div>
+        <p style="font-size:12px;color:#64748b;line-height:1.5;margin:0 0 12px;">Transfer tepat sesuai total di atas, lalu unggah bukti transfer. Pesanan diproses setelah diverifikasi Main Admin.</p>
+        <div class="form-group">
+          <label for="storeCheckoutSenderName">Nama pengirim transfer</label>
+          <input type="text" id="storeCheckoutSenderName" placeholder="Nama pada rekening pengirim" />
+        </div>
+        <div class="form-group">
+          <label for="storeCheckoutProof">Bukti transfer</label>
+          <input type="file" id="storeCheckoutProof" accept="image/jpeg,image/png,image/webp" style="padding:9px;" />
+          <span style="font-size:11px;color:#64748b;">Format JPG, PNG, atau WebP. Maksimal 2 MB.</span>
+        </div>
+        <button type="button" id="storeCheckoutProofBtn" class="btn btn-amber" style="width:100%;" onclick="submitStoreOrderProof()">Kirim Bukti Transfer</button>
+      </div>
+
+      <div id="storeCheckoutStepDone" style="display:none;text-align:center;">
+        <div style="font-size:40px;line-height:1;margin-bottom:10px;">✅</div>
+        <div id="storeCheckoutDoneInfo" style="font-size:13px;color:#334155;line-height:1.6;margin-bottom:16px;"></div>
+        <button type="button" class="btn btn-amber" style="width:100%;margin-bottom:8px;" onclick="goToMyStoreOrders()">Lihat Pesanan Saya</button>
+        <button type="button" class="btn btn-outline" style="width:100%;" onclick="closeModal('storeCheckoutModal')">Tutup</button>
       </div>
     </div>
   </div>
@@ -2761,8 +2989,16 @@
             </select>
           </div>
         </div>
+        <div id="storeDigitalFields" class="form-group">
+          <label>e-ISBN (Buku Digital)</label>
+          <input type="text" id="storeEisbn" maxlength="32" placeholder="Contoh: 978-623-1234-56-7 (opsional)" />
+        </div>
         <div id="storePhysicalFields" style="display:none;border-top:1px solid #e2e8f0;margin-top:4px;padding-top:12px;">
           <div style="font-size:12px;font-weight:800;color:#78350f;margin-bottom:10px;">Data Buku Fisik &amp; Pengiriman</div>
+          <div class="form-group">
+            <label>ISBN (Buku Cetak)</label>
+            <input type="text" id="storeIsbn" maxlength="32" placeholder="Contoh: 978-623-1234-56-7 (opsional)" />
+          </div>
           <div class="store-form-grid">
             <div class="form-group">
               <label>Pihak Pengirim *</label>
@@ -2854,14 +3090,15 @@
   document.write('<scr' + 'ipt src="' + u + 'firebase-firestore-compat.js"></scr' + 'ipt>');
   document.write('<scr' + 'ipt src="' + u + 'firebase-auth-compat.js"></scr' + 'ipt>');
 </script>
-<script src="shared.js?v=20261219h"></script>
-<script src="categories.js?v=20261219h"></script>
-<script src="news.js?v=20261219h"></script>
-<script src="pages.js?v=20261219h"></script>
-<script src="store.js?v=20261219h"></script>
-<script src="admin-ui.js?v=20261219h"></script>
-<script src="admin-dashboard.js?v=20261219h"></script>
-<script src="app.js?v=20261219h"></script>
+<script src="shared.js?v=20261219j"></script>
+<script src="categories.js?v=20261219j"></script>
+<script src="news.js?v=20261219j"></script>
+<script src="pages.js?v=20261219j"></script>
+<script src="store.js?v=20261219j"></script>
+<script src="store-orders.js?v=20261219j"></script>
+<script src="admin-ui.js?v=20261219j"></script>
+<script src="admin-dashboard.js?v=20261219j"></script>
+<script src="app.js?v=20261219j"></script>
   <script>
 (function () {
   let bannerTimer = null;

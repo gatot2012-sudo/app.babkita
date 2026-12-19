@@ -11,7 +11,11 @@ function onViewShown(v) {
   else if (v === "adminPages") loadAdminPages();
   else if (v === "adminUsers") renderAdminUsers();
   else if (v === "adminDonations") loadAdminDonations();
-  else if (v === "adminStore" && typeof loadAdminStoreProducts === "function") loadAdminStoreProducts();
+  else if (v === "adminStore") {
+    if (typeof loadAdminStoreProducts === "function") loadAdminStoreProducts();
+    if (typeof loadAdminStoreShippingSetting === "function") loadAdminStoreShippingSetting();
+    if (typeof loadAdminStoreOrders === "function") loadAdminStoreOrders();
+  }
 }
 
 function onBooksUpdated() {
