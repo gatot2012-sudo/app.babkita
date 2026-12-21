@@ -63,6 +63,7 @@ function updateAuthUI() {
     renderChapterList();
   }
   renderSayaProfile();
+  if (typeof refreshEbookAccess === "function") refreshEbookAccess(true);
   if (typeof refreshAdminIdentity === "function") refreshAdminIdentity();
 }
 
@@ -353,6 +354,10 @@ function showView(v) {
     target.classList.remove("hidden");
   }
   if (v === "detail" && typeof syncBookActionButtons === "function") syncBookActionButtons();
+  if (v === "ebook") {
+    if (typeof refreshEbookAccess === "function") refreshEbookAccess(false);
+    if (typeof renderMyEbookShelf === "function") renderMyEbookShelf();
+  }
 
   // Detail, Reader, Berita, dan Halaman tetap menandai Beranda di navigasi bawah
   let activeMenu = v;
@@ -839,7 +844,7 @@ function openModal(id) {
       return;
     }
   }
-  if ((id === "editCategoryModal" || id === "newsModal" || id === "pageModal" || id === "storeFormModal") && !isMainAdmin(currentUser)) {
+  if ((id === "editCategoryModal" || id === "newsModal" || id === "pageModal" || id === "storeFormModal" || id === "ebookFormModal") && !isMainAdmin(currentUser)) {
     alert("Halaman ini khusus administrator.");
     return;
   }
@@ -866,6 +871,8 @@ function closeModal(id) {
   if (id === "newsModal" && typeof editingNewsId !== "undefined") editingNewsId = null;
   if (id === "pageModal" && typeof editingPageId !== "undefined") editingPageId = null;
   if (id === "storeFormModal" && typeof editingStoreProductId !== "undefined") editingStoreProductId = null;
+  if (id === "ebookFormModal" && typeof editingEbookId !== "undefined") editingEbookId = null;
+  if (id === "ebookReaderModal" && typeof resetEbookReaderFrame === "function") resetEbookReaderFrame();
 }
 
 var editingBookId = null;

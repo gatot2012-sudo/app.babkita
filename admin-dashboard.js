@@ -16,6 +16,9 @@ function onViewShown(v) {
     if (typeof loadAdminStoreShippingSetting === "function") loadAdminStoreShippingSetting();
     if (typeof loadAdminStoreOrders === "function") loadAdminStoreOrders();
   }
+  else if (v === "adminEbook") {
+    if (typeof loadAdminEbooks === "function") loadAdminEbooks();
+  }
 }
 
 function onBooksUpdated() {
@@ -52,11 +55,34 @@ function updateBookCountStat() {
 function loadDashboardStats() {
   updateBookCountStat();
 
-  // These two stats have no reliable data source in the current app. Keep them honest.
+  // Users still have no reliable data source. Keep that stat honest.
   var usersEl = document.getElementById("adminTotalUsers");
   if (usersEl) usersEl.textContent = "Belum tersedia";
+
+  // Ebook stat is the number of active digital books in storeProducts (shown in E-Perpus).
   var ebooksEl = document.getElementById("adminTotalEbooks");
-  if (ebooksEl) ebooksEl.textContent = "Belum tersedia";
+  if (ebooksEl) {
+    ebooksEl.textContent = "Memuat...";
+    ebooksEl.removeAttribute("title");
+    try {
+      db.collection("storeProducts").get()
+        .then(function(snapshot) {
+          var activeEbooks = 0;
+          snapshot.forEach(function(doc) {
+            var data = doc.data() || {};
+            if (data.type === "digital" && data.status === "active") activeEbooks++;
+          });
+          ebooksEl.textContent = String(activeEbooks);
+        })
+        .catch(function(err) {
+          ebooksEl.textContent = "Tidak tersedia";
+          ebooksEl.title = firestoreErrorMessage(err);
+        });
+    } catch (err) {
+      ebooksEl.textContent = "Tidak tersedia";
+      ebooksEl.title = firestoreErrorMessage(err);
+    }
+  }
 
   var donationEl = document.getElementById("adminTotalDonation");
   if (!donationEl) return;

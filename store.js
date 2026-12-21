@@ -120,6 +120,7 @@ function maybeOpenStoreProductFromUrl() {
 
 function startStoreListener() {
   if (typeof loadPublicStoreShippingSetting === "function") loadPublicStoreShippingSetting();
+  if (typeof loadPublicEbookSettings === "function") loadPublicEbookSettings();
   db.collection("storeProducts").where("status", "==", "active").onSnapshot(function(snapshot) {
     publicStoreError = null;
     publicStoreLoaded = true;
@@ -204,6 +205,13 @@ function buildStoreProductCard(item) {
   meta.className = "store-card-meta";
   meta.textContent = metaParts.join(" · ") || "BabKita";
 
+  var cardDesc = null;
+  if (item.type === "digital" && item.description) {
+    cardDesc = document.createElement("div");
+    cardDesc.className = "store-card-desc";
+    cardDesc.textContent = item.description;
+  }
+
   var info = document.createElement("div");
   info.className = "store-card-info";
   if (item.type === "physical") {
@@ -212,12 +220,18 @@ function buildStoreProductCard(item) {
       ? ("Stok: " + stock)
       : "Stok: tersedia";
   } else {
-    info.textContent = item.format || "Buku digital";
+    var infoParts = [item.format || "Buku digital"];
+    if (typeof isEbookOwned === "function" && isEbookOwned(item.docId)) infoParts.push("Sudah di koleksi Anda");
+    var cardFileUrl = safeExternalUrl(item.fileUrl);
+    if (cardFileUrl || item.r2Key) infoParts.push("Tersedia dibaca");
+    info.textContent = infoParts.join(" · ");
   }
 
   var price = document.createElement("div");
   price.className = "store-card-price";
-  price.textContent = rupiahValue(item.price);
+  price.textContent = (item.type === "digital" && typeof ebookPriceIsFree === "function" && ebookPriceIsFree(item))
+    ? "Gratis"
+    : rupiahValue(item.price);
 
   var detailBtn = createActionButton("Lihat Detail", "#ffffff", "#d97706", "#d97706", function() {
     openPublicStoreProduct(item.docId);
@@ -227,6 +241,7 @@ function buildStoreProductCard(item) {
 
   body.appendChild(title);
   body.appendChild(meta);
+  if (cardDesc) body.appendChild(cardDesc);
   body.appendChild(info);
   body.appendChild(price);
   body.appendChild(detailBtn);
@@ -319,6 +334,7 @@ function renderEperpus() {
   }
 
   var list = publicStoreProducts.filter(function(item) {
+    if (typeof ebookIsPubliclyAvailable === "function") return ebookIsPubliclyAvailable(item);
     return item.type === "digital";
   });
 
@@ -339,6 +355,10 @@ function renderEperpus() {
 function openPublicStoreProduct(docId) {
   var item = publicStoreProducts.find(function(p) { return p.docId === docId; });
   if (!item) return;
+  if (typeof ebookIsPubliclyAvailable === "function" && item.type === "digital" && !ebookIsPubliclyAvailable(item)) {
+    alert("Ebook ini belum tersedia untuk publik (menunggu penyimpanan berlapis aktif).");
+    return;
+  }
   currentPublicStoreProduct = item;
 
   var titleEl = document.getElementById("storeProductTitle");
@@ -372,7 +392,10 @@ function openPublicStoreProduct(docId) {
       if (isbnLabel) infoParts.push(isbnLabel);
       infoEl.textContent = infoParts.join(" · ");
     } else {
-      infoEl.textContent = [item.format || "Buku digital", isbnLabel].filter(Boolean).join(" · ");
+      var digitalParts = [item.format || "Buku digital", isbnLabel];
+      var digitalFileUrl = safeExternalUrl(item.fileUrl);
+      if (digitalFileUrl || item.r2Key) digitalParts.push("Tersedia dibaca");
+      infoEl.textContent = digitalParts.filter(Boolean).join(" · ");
     }
   }
   if (descEl) descEl.textContent = item.description || "Belum ada deskripsi produk.";
@@ -388,6 +411,7 @@ function openPublicStoreProduct(docId) {
     }
   }
 
+  var waBtn = document.getElementById("storeEbookWhatsAppBtn");
   if (buyBtn) {
     if (item.type === "physical") {
       var stock = Number(item.stock);
@@ -395,6 +419,13 @@ function openPublicStoreProduct(docId) {
       buyBtn.textContent = inStock ? "Beli via Transfer Bank" : "Stok Habis";
       buyBtn.disabled = !inStock;
       buyBtn.style.opacity = inStock ? "" : "0.65";
+      if (waBtn) waBtn.style.display = "none";
+    } else if (typeof renderEbookDetailActions === "function") {
+      renderEbookDetailActions(item);
+    } else if (safeExternalUrl(item.fileUrl)) {
+      buyBtn.textContent = "Baca Buku Digital";
+      buyBtn.disabled = false;
+      buyBtn.style.opacity = "";
     } else {
       buyBtn.textContent = "Pembayaran Belum Tersedia";
       buyBtn.disabled = true;
@@ -403,18 +434,34 @@ function openPublicStoreProduct(docId) {
   }
 
   var buyNote = document.getElementById("storeBuyNote");
-  if (buyNote) {
-    buyNote.textContent = item.type === "physical"
-      ? "Pembayaran melalui transfer bank BTN. Ongkos kirim flat per buku; bukti transfer diverifikasi Main Admin."
-      : "Pembayaran buku digital belum dibuka pada tahap ini.";
+  if (buyNote && (item.type === "physical" || typeof renderEbookDetailActions !== "function")) {
+    if (item.type === "physical") {
+      buyNote.textContent = "Pembayaran melalui transfer bank BTN. Ongkos kirim flat per buku; bukti transfer diverifikasi Main Admin.";
+    } else if (safeExternalUrl(item.fileUrl)) {
+      buyNote.textContent = "File buku digital dikelola Main Admin. Klik \"Baca Buku Digital\" untuk membuka file di tab baru.";
+    } else {
+      buyNote.textContent = "Pembayaran buku digital belum dibuka pada tahap ini.";
+    }
   }
 
   renderStoreProductShare(item);
   openModal("storeProductModal");
+  if (typeof syncEbookDetailButtons === "function") syncEbookDetailButtons();
 }
 
 function buyCurrentStoreProduct() {
   if (!currentPublicStoreProduct) return;
+  if (currentPublicStoreProduct.type === "digital") {
+    if (typeof handleEbookPrimaryAction === "function") {
+      handleEbookPrimaryAction(currentPublicStoreProduct.docId);
+      return;
+    }
+    var ebookFileUrl = safeExternalUrl(currentPublicStoreProduct.fileUrl);
+    if (ebookFileUrl) {
+      window.open(ebookFileUrl, "_blank", "noopener,noreferrer");
+      return;
+    }
+  }
   if (typeof openStoreCheckout === "function") {
     openStoreCheckout();
     return;
