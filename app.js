@@ -13,6 +13,9 @@ var auth = firebase.auth();
 var selCat = "Semua", curBook = null, curChapIdx = 0, fSize = 17, currentUser = null, books = [];
 var booksLoaded = false;
 var autoOpenedFromUrl = false;
+var bkNavRestoring = false;
+var bkAuthLoginInProgress = false;
+var bkAuthRedirectStarted = false;
 auth.onAuthStateChanged(function(user) {
   currentUser = user;
 
@@ -67,6 +70,7 @@ function updateAuthUI() {
   if (typeof refreshAdminIdentity === "function") refreshAdminIdentity();
   if (typeof onAuthUserChanged === "function") onAuthUserChanged(currentUser);
   if (typeof refreshCommunityAuthUI === "function") refreshCommunityAuthUI();
+  if (typeof ugcRefreshForAuth === "function") ugcRefreshForAuth();
 }
 
 function syncBookActionButtons() {
@@ -118,16 +122,68 @@ function renderSayaProfile() {
   }
 }
 
+function authPopupRedirectFallbackCodes(code) {
+  return code === "auth/popup-blocked"
+    || code === "auth/operation-not-supported-in-this-environment"
+    || code === "auth/web-storage-unsupported"
+    || code === "auth/unsupported-persistence-type";
+}
+
+function handleLoginRedirectResult(result) {
+  if (!result || !result.user) return;
+  closeModal("authModal");
+  var nama = result.user.displayName || result.user.email;
+  alert("Selamat datang, " + nama + "!");
+}
+
+function processAuthRedirectResult(result, error) {
+  try {
+    if (typeof accountDeletionHandleRedirectResult === "function"
+        && accountDeletionHandleRedirectResult(result, error)) {
+      return;
+    }
+  } catch (e) {
+    console.error("Gagal memproses hasil verifikasi hapus akun:", e);
+  }
+  if (error) {
+    console.warn("Gagal memproses hasil login redirect:", error);
+    return;
+  }
+  handleLoginRedirectResult(result);
+}
+
+function startAuthRedirectResultHandling() {
+  if (bkAuthRedirectStarted) return;
+  bkAuthRedirectStarted = true;
+  if (!auth || typeof auth.getRedirectResult !== "function") return;
+  auth.getRedirectResult().then(function(result) {
+    processAuthRedirectResult(result, null);
+  }).catch(function(err) {
+    processAuthRedirectResult(null, err);
+  });
+}
+
 function loginWithGoogle() {
+  if (bkAuthLoginInProgress) return;
+  bkAuthLoginInProgress = true;
   var provider = new firebase.auth.GoogleAuthProvider();
   auth.signInWithPopup(provider)
     .then(function(result) {
-      closeModal("authModal");
-      var nama = result.user.displayName || result.user.email;
-      alert("Selamat datang, " + nama + "!");
+      bkAuthLoginInProgress = false;
+      handleLoginRedirectResult(result);
     })
     .catch(function(err) {
-      alert("Gagal masuk dengan Google: " + err.message);
+      var code = err && err.code ? err.code : "";
+      if (authPopupRedirectFallbackCodes(code)) {
+        return auth.signInWithRedirect(provider).then(function() {
+          bkAuthLoginInProgress = false;
+        }).catch(function(redirectErr) {
+          bkAuthLoginInProgress = false;
+          alert("Gagal masuk dengan Google: " + (redirectErr && redirectErr.message ? redirectErr.message : "Terjadi kesalahan."));
+        });
+      }
+      bkAuthLoginInProgress = false;
+      alert("Gagal masuk dengan Google: " + (err && err.message ? err.message : "Terjadi kesalahan."));
     });
 }
 
@@ -216,14 +272,7 @@ function buildBookCard(b) {
   coverWrap.className = "card-cover";
   coverWrap.style.cssText = "background:linear-gradient(160deg,#1e293b,#0f172a);position:relative;";
 
-  var coverSrc = safeImageSrc(b.cover);
-  if (coverSrc) {
-    var img = document.createElement("img");
-    img.src = coverSrc;
-    img.alt = "Cover " + (b.title || "");
-    img.style.cssText = "width:100%;height:100%;object-fit:cover;";
-    coverWrap.appendChild(img);
-  } else {
+  function buildBookCoverFallback() {
     var fallback = document.createElement("div");
     fallback.style.cssText = "position:absolute;inset:0;padding:10px;display:flex;flex-direction:column;justify-content:space-between;color:#fff;";
     var fbTitle = document.createElement("div");
@@ -234,6 +283,27 @@ function buildBookCard(b) {
     fbAuthor.textContent = b.author || "";
     fallback.appendChild(fbTitle);
     fallback.appendChild(fbAuthor);
+    return fallback;
+  }
+  var coverSrc = safeImageSrc(b.cover);
+  if (coverSrc) {
+    var img = document.createElement("img");
+    img.alt = "Cover " + (b.title || "");
+    img.style.cssText = "width:100%;height:100%;object-fit:cover;";
+    img.addEventListener("error", function() {
+      if (img.parentNode === coverWrap) coverWrap.removeChild(img);
+      if (!coverWrap.querySelector(".book-cover-fallback")) {
+        var fb = buildBookCoverFallback();
+        fb.className = "book-cover-fallback";
+        if (badge && badge.parentNode === coverWrap) coverWrap.insertBefore(fb, badge);
+        else coverWrap.appendChild(fb);
+      }
+    });
+    img.src = coverSrc;
+    coverWrap.appendChild(img);
+  } else {
+    var fallback = buildBookCoverFallback();
+    fallback.className = "book-cover-fallback";
     coverWrap.appendChild(fallback);
   }
 
@@ -281,7 +351,11 @@ function drawBooks() {
   var gridEl = document.getElementById("booksGrid");
   if (!gridEl) return;
   var categoryNames = getCategoryNames();
-  var shelfBooks = books.filter(function(b) { return !isNewsCategoryName(b.category); });
+  var shelfBooks = books.filter(function(b) {
+    if (isNewsCategoryName(b.category)) return false;
+    if (typeof ugcIsBlocked === "function" && ugcIsBlocked(b.authorUid)) return false;
+    return true;
+  });
 
   var list = shelfBooks.filter(function(b) {
     return (selCat === "Semua" || (b.category || "").toLowerCase() === selCat.toLowerCase()) &&
@@ -379,6 +453,79 @@ function showView(v) {
   if (typeof onViewShown === "function") onViewShown(v);
   if (typeof onCommunityViewShown === "function") onCommunityViewShown(v);
   if (typeof onReadingViewShown === "function") onReadingViewShown(v);
+  bkRecordViewHistory(v);
+}
+
+function bkCanUseHistory() {
+  return typeof window !== "undefined" && window.history
+    && typeof window.history.pushState === "function"
+    && typeof window.history.replaceState === "function";
+}
+
+function bkHistoryStateForView(view) {
+  var state = { bkView: view };
+  if ((view === "detail" || view === "reader") && typeof curBook !== "undefined" && curBook && curBook.docId) {
+    state.bkBookId = curBook.docId;
+    if (view === "reader") state.bkChapter = curChapIdx;
+  }
+  return state;
+}
+
+function bkSameHistoryState(a, b) {
+  if (!a || !b) return false;
+  return a.bkView === b.bkView
+    && (a.bkBookId || "") === (b.bkBookId || "")
+    && (a.bkChapter == null ? -1 : a.bkChapter) === (b.bkChapter == null ? -1 : b.bkChapter);
+}
+
+function bkRecordViewHistory(view) {
+  if (!bkCanUseHistory() || bkNavRestoring) return;
+  var state = bkHistoryStateForView(view);
+  try {
+    if (bkSameHistoryState(window.history.state, state)) {
+      window.history.replaceState(state, "");
+    } else {
+      window.history.pushState(state, "");
+    }
+  } catch (e) {
+    console.warn("Riwayat navigasi tidak dapat diperbarui:", e);
+  }
+}
+
+function bkHandlePopState(ev) {
+  var state = (ev && ev.state) || { bkView: "home" };
+  var view = state.bkView || "home";
+  bkNavRestoring = true;
+  try {
+    if (view === "detail" || view === "reader") {
+      var bookId = state.bkBookId || "";
+      var book = bookId && typeof books !== "undefined"
+        ? books.find(function(b) { return b.docId === bookId; })
+        : null;
+      if (!book) {
+        showView("home");
+      } else {
+        openDetail(bookId, { skipViewCount: true });
+        if (view === "reader") openReader(Number(state.bkChapter) || 0);
+      }
+    } else {
+      showView(view);
+    }
+  } finally {
+    bkNavRestoring = false;
+  }
+}
+
+function bkInitHistory() {
+  if (!bkCanUseHistory()) return;
+  window.addEventListener("popstate", bkHandlePopState);
+  try {
+    if (!window.history.state || !window.history.state.bkView) {
+      window.history.replaceState({ bkView: "home" }, "");
+    }
+  } catch (e) {
+    console.warn("Riwayat navigasi awal tidak dapat disiapkan:", e);
+  }
 }
 function renderChapterList() {
   var listEl = document.getElementById("chapterList");
@@ -431,11 +578,16 @@ function bottomNavigate(v) {
 function openDetail(docId, opts) {
   curBook = books.find(function(b) { return b.docId === docId; });
   if (!curBook) return;
+  if (typeof ugcIsBlocked === "function" && ugcIsBlocked(curBook.authorUid)) {
+    alert("Novel ini berasal dari pengguna yang telah Anda blokir. Buka blokir melalui Saya → Pengaturan untuk melihatnya kembali.");
+    showView("home");
+    return;
+  }
   opts = opts || {};
 
   syncBookActionButtons();
 
-  if (!opts.skipViewCount) {
+  if (!opts.skipViewCount && !bkNavRestoring) {
     var newViews = (curBook.views || 0) + 1;
     db.collection("books").doc(docId).update({
       views: firebase.firestore.FieldValue.increment(1)
@@ -449,8 +601,33 @@ function openDetail(docId, opts) {
   }
 
   var coverEl = document.getElementById("dCover");
+  var coverFallback = document.getElementById("dCoverFallback");
+  function showDetailCoverFallback() {
+    coverEl.onerror = null;
+    coverEl.removeAttribute("src");
+    coverEl.style.display = "none";
+    if (coverFallback) {
+      coverFallback.innerHTML = "";
+      var fbTitle = document.createElement("span");
+      fbTitle.className = "detail-cover-fallback-title";
+      fbTitle.textContent = curBook.title || "BabKita";
+      var fbAuthor = document.createElement("span");
+      fbAuthor.className = "detail-cover-fallback-author";
+      fbAuthor.textContent = curBook.author || "";
+      coverFallback.appendChild(fbTitle);
+      coverFallback.appendChild(fbAuthor);
+      coverFallback.style.display = "flex";
+    }
+  }
+  if (coverFallback) coverFallback.style.display = "none";
   var coverSrc = safeImageSrc(curBook.cover);
-  if (coverSrc) { coverEl.src = coverSrc; coverEl.style.display = "block"; } else { coverEl.removeAttribute("src"); coverEl.style.display = "none"; }
+  if (coverSrc) {
+    coverEl.onerror = showDetailCoverFallback;
+    coverEl.src = coverSrc;
+    coverEl.style.display = "block";
+  } else {
+    showDetailCoverFallback();
+  }
   document.getElementById("dCat").textContent = curBook.category || "";
   document.getElementById("dTitle").textContent = curBook.title || "";
   document.getElementById("dAuthor").textContent = curBook.author || "";
@@ -462,8 +639,9 @@ function openDetail(docId, opts) {
     detailDonationBtn.style.display = curBook.donationEnabled === true ? "inline-block" : "none";
   }
   renderNovelShareBar();
+  if (typeof ugcRenderNovelSafetyActions === "function") ugcRenderNovelSafetyActions();
   renderChapterList();
-  if (typeof recordBookOpened === "function") recordBookOpened(curBook);
+  if (!bkNavRestoring && typeof recordBookOpened === "function") recordBookOpened(curBook);
   showView("detail");
 }
 
@@ -501,7 +679,7 @@ if (readerDonation) {
   if (prevBtn) prevBtn.style.visibility = curChapIdx > 0 ? "visible" : "hidden";
   if (nextBtn) nextBtn.style.visibility = curChapIdx < chaps.length - 1 ? "visible" : "hidden";
   drawComs();
-  if (typeof recordChapterRead === "function") recordChapterRead(curBook, curChapIdx, activeChap, chaps);
+  if (!bkNavRestoring && typeof recordChapterRead === "function") recordChapterRead(curBook, curChapIdx, activeChap, chaps);
   showView("reader");
 }
 
@@ -776,20 +954,31 @@ function drawComs() {
   if (!listEl || !curBook) return;
   var coms = curBook.comments || [];
   listEl.innerHTML = "";
-  if (!coms.length) {
+  var visibleComs = [];
+  coms.forEach(function(comment, idx) {
+    if (typeof ugcIsBlocked === "function" && comment && ugcIsBlocked(comment.authorUid)) return;
+    visibleComs.push({ comment: comment, index: idx });
+  });
+  if (!visibleComs.length) {
     var p = document.createElement("p");
     p.style.cssText = "font-size:12px;color:#64748b;";
-    p.textContent = "Belum ada komentar.";
+    p.textContent = coms.length
+      ? "Semua komentar berasal dari pengguna yang Anda blokir."
+      : "Belum ada komentar.";
     listEl.appendChild(p);
     return;
   }
-  coms.forEach(function(comment) {
+  visibleComs.forEach(function(entry) {
+    var comment = entry.comment || {};
     var item = document.createElement("div");
     item.style.cssText = "background:#fffbeb;padding:10px;border-radius:10px;font-size:13px;";
     var userEl = document.createElement("strong");
     userEl.textContent = comment.user || "Pembaca";
     item.appendChild(userEl);
     item.appendChild(document.createTextNode(": " + (comment.text || "")));
+    if (typeof ugcAppendNovelCommentActions === "function") {
+      ugcAppendNovelCommentActions(item, curBook, comment, entry.index);
+    }
     listEl.appendChild(item);
   });
 }
@@ -816,7 +1005,7 @@ function postComment() {
     return tx.get(ref).then(function(snap) {
       var data = snap.data() || {};
       var coms = data.comments || [];
-      var updated = [{ user: namaKomentator, text: text }].concat(coms);
+      var updated = [{ user: namaKomentator, authorUid: currentUser.uid, text: text, createdAt: Date.now() }].concat(coms);
       tx.update(ref, { comments: updated });
       return updated;
     });
@@ -1349,6 +1538,7 @@ function renderAccountSettings() {
 
   // Always load income for signed-in users (fixed: previously skipped when photoURL existed)
   loadAuthorIncome();
+  if (typeof ugcRenderBlockedUsersPanel === "function") ugcRenderBlockedUsersPanel();
 }
 
 function loadAuthorIncome() {
@@ -1442,5 +1632,11 @@ function loadAuthorIncome() {
 
 /* Category management (listener, CRUD, sync) lives in categories.js. */
 
+bkInitHistory();
 startApp();
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", startAuthRedirectResultHandling);
+} else {
+  startAuthRedirectResultHandling();
+}
 

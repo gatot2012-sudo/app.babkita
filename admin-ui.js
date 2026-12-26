@@ -7,6 +7,7 @@ var ADMIN_NAV = [
   { view: "adminNews", label: "Berita", icon: "newspaper" },
   { view: "adminPages", label: "Halaman Statis", icon: "file-text" },
   { view: "adminUsers", label: "Pengguna & Penulis", icon: "users" },
+  { view: "adminReports", label: "Laporan Konten", icon: "flag" },
   { view: "adminDonations", label: "Donasi", icon: "hand-coins" },
   { view: "adminStore", label: "Toko Buku", icon: "store" },
   { view: "adminEbook", label: "Ebook", icon: "book-marked" },

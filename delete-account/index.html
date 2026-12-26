@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hapus Akun – BabKita</title>
+  <meta name="description" content="Cara menghapus akun BabKita App beserta data yang dihapus dan data yang tetap disimpan." />
+  <link rel="canonical" href="https://app.babkita.com/delete-account/" />
+  <link rel="icon" href="/favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <meta name="theme-color" content="#f59e0b" />
+  <style>
+    :root {
+      --amber: #f59e0b;
+      --amber-dark: #d97706;
+      --amber-light: #fef3c7;
+      --bg: #fdfbf7;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #fde68a;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+      overflow-x: clip;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      border-bottom: 2px solid var(--border);
+    }
+    .nav-top {
+      max-width: 900px;
+      margin: auto;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 20px;
+      color: var(--text);
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .logo img { width: 38px; height: 38px; border-radius: 10px; object-fit: cover; }
+    .logo span { color: var(--amber-dark); }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .btn:hover { border-color: var(--amber); background: var(--amber-light); }
+    main { max-width: 900px; margin: 0 auto; padding: 22px 16px 40px; }
+    .back-link { margin-bottom: 14px; }
+    .panel {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px 20px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, .04);
+    }
+    h1 { font-size: 24px; line-height: 1.3; margin: 0 0 6px; }
+    .meta { font-size: 12px; color: var(--muted); margin-bottom: 18px; }
+    .content { font-size: 15px; line-height: 1.75; overflow-wrap: anywhere; }
+    .content h2 { font-size: 20px; margin: 24px 0 10px; line-height: 1.35; }
+    .content h3 { font-size: 17px; margin: 20px 0 8px; line-height: 1.4; }
+    .content p { margin: 0 0 12px; }
+    .content ul, .content ol { margin: 0 0 14px 22px; }
+    .content li { margin-bottom: 6px; }
+    .content a { color: var(--amber-dark); font-weight: 600; }
+    .notice {
+      background: #fffbeb;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 18px;
+      font-size: 14px;
+    }
+    .danger-note {
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 18px;
+      font-size: 14px;
+      color: #991b1b;
+    }
+    .site-footer {
+      margin: 18px auto 0;
+      padding: 22px 16px 28px;
+      border-top: 1px solid #e2e8f0;
+      text-align: center;
+      color: var(--muted);
+    }
+    .site-footer-tagline { margin: 0 0 12px; font-size: 13px; font-weight: 700; color: #475569; }
+    .site-footer-nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 18px; font-size: 12px; line-height: 1.4; }
+    .site-footer-link { color: #b45309; text-decoration: none; font-weight: 600; padding: 3px 2px; border-radius: 6px; }
+    .site-footer-link:hover { color: #92400e; background: var(--amber-light); }
+    .site-footer-copyright {
+      max-width: 560px;
+      margin: 16px auto 0;
+      padding-top: 12px;
+      border-top: 1px solid #e2e8f0;
+      font-size: 11px;
+      line-height: 1.5;
+      color: #64748b;
+    }
+    .site-footer-copyright strong { color: #475569; font-weight: 700; }
+    @media (max-width: 600px) {
+      .panel { padding: 18px 14px; }
+      h1 { font-size: 21px; }
+      .content { font-size: 14.5px; }
+      .site-footer { padding: 18px 12px 28px; }
+      .site-footer-nav { gap: 6px 14px; font-size: 11.5px; }
+      .site-footer-copyright { font-size: 10.5px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav-top">
+      <a class="logo" href="/"><img src="/icon-192.png" alt="Logo BabKita" /><div>Bab<span>Kita</span></div></a>
+      <a class="btn" href="/">Buka Aplikasi</a>
+    </div>
+  </header>
+  <main>
+    <a class="btn back-link" href="/">← Kembali ke Beranda</a>
+    <article class="panel">
+      <h1>Hapus Akun BabKita</h1>
+      <div class="meta">Terakhir diperbarui: 26 Desember 2026</div>
+
+      <div class="notice">
+        Halaman ini menjelaskan cara menghapus akun <strong>BabKita App</strong> (https://app.babkita.com) beserta data yang terkait, serta data yang tetap disimpan karena kewajiban hukum.
+      </div>
+
+      <div class="content">
+        <h2>1. Hapus Akun Langsung dari Aplikasi</h2>
+        <p>Anda dapat menghapus akun secara permanen tanpa perlu menghubungi kami:</p>
+        <ol>
+          <li>Buka <a href="https://app.babkita.com/">https://app.babkita.com/</a> atau aplikasi BabKita.</li>
+          <li>Masuk menggunakan akun Google Anda.</li>
+          <li>Buka menu <strong>Saya</strong>, lalu pilih bagian <strong>Pengaturan</strong>.</li>
+          <li>Pada bagian <strong>Hapus Akun</strong>, ketuk tombol <strong>Hapus Akun</strong>.</li>
+          <li>Baca ringkasan data yang akan dihapus, lalu konfirmasi. Jika diminta, verifikasi ulang akun Google Anda.</li>
+          <li>Akun dan data terkait akan dihapus. Anda otomatis keluar dari aplikasi.</li>
+        </ol>
+
+        <h2>2. Data yang Dihapus</h2>
+        <ul>
+          <li>Akun login Firebase Authentication yang terhubung dengan akun Google Anda di BabKita. Akun Google Anda sendiri tidak dihapus.</li>
+          <li>Riwayat bacaan di menu Bacaan/Riwayat Bacaan.</li>
+          <li>Postingan dan komentar yang Anda buat di menu Komunitas.</li>
+          <li>Catatan akses e-book (E-Perpus) yang terkait dengan akun Anda.</li>
+          <li>Novel/cerita yang Anda terbitkan melalui akun tersebut.</li>
+          <li>Data riwayat bacaan yang tersimpan di penyimpanan lokal perangkat Anda untuk akun tersebut.</li>
+        </ul>
+
+        <h2>3. Data yang Tetap Disimpan</h2>
+        <p>Setelah akun dihapus, beberapa data transaksi tetap kami simpan untuk memenuhi kewajiban hukum, perpajakan, akuntansi, dan penyelesaian sengketa, yaitu:</p>
+        <ul>
+          <li>Riwayat pesanan Toko Buku (termasuk nama, alamat pengiriman, dan kontak yang tercantum pada pesanan).</li>
+          <li>Riwayat transaksi donasi penulis yang terkait dengan kewajiban pencatatan keuangan.</li>
+        </ul>
+        <p>Data tersebut tidak lagi digunakan untuk login dan hanya disimpan selama diperlukan sesuai ketentuan hukum yang berlaku. Anda dapat meminta informasi atau penghapusan lebih lanjut dengan menghubungi kontak di bawah.</p>
+
+        <h2>4. Permintaan Penghapusan Tanpa Aplikasi</h2>
+        <p>Jika Anda tidak dapat mengakses aplikasi, kirimkan permintaan penghapusan akun dari alamat email Google yang digunakan untuk masuk ke BabKita ke:</p>
+        <ul>
+          <li>Email: <a href="mailto:babkita666@gmail.com?subject=Permintaan%20Penghapusan%20Akun%20BabKita">babkita666@gmail.com</a> atau <a href="mailto:admin@babkita.com?subject=Permintaan%20Penghapusan%20Akun%20BabKita">admin@babkita.com</a></li>
+          <li>WhatsApp: 081331304892</li>
+        </ul>
+        <p>Gunakan subjek <strong>“Permintaan Penghapusan Akun BabKita”</strong> dan sertakan alamat email akun yang ingin dihapus. Kami akan memverifikasi kepemilikan akun lalu memproses permintaan paling lambat 14 hari kerja.</p>
+
+        <div class="danger-note">
+          Penghapusan akun bersifat permanen dan tidak dapat dibatalkan. Pastikan Anda telah menyimpan salinan karya atau data yang masih dibutuhkan sebelum melanjutkan.
+        </div>
+
+        <h2>5. Kontak</h2>
+        <p>Pertanyaan mengenai penghapusan akun dapat dikirim ke <a href="mailto:babkita666@gmail.com">babkita666@gmail.com</a> atau <a href="mailto:admin@babkita.com">admin@babkita.com</a>. Lihat juga <a href="/privacy-policy/">Kebijakan Privasi</a> dan <a href="/terms-conditions/">Syarat dan Ketentuan</a>.</p>
+      </div>
+    </article>
+  </main>
+  <footer class="site-footer">
+    <div class="site-footer-tagline">BabKita – Satu Bab, Sejuta Cerita</div>
+    <nav class="site-footer-nav" aria-label="Tautan footer">
+      <a href="/about/" class="site-footer-link">Tentang Kami</a>
+      <a href="/privacy-policy/" class="site-footer-link">Kebijakan Privasi</a>
+      <a href="/terms-conditions/" class="site-footer-link">Syarat dan Ketentuan</a>
+      <a href="/delete-account/" class="site-footer-link">Hapus Akun</a>
+      <a href="/author-guidelines/" class="site-footer-link">Panduan Penulis</a>
+      <a href="/contact-us/" class="site-footer-link">Hubungi Kami</a>
+    </nav>
+    <p class="site-footer-copyright">© <strong>BabKita App</strong>. All Rights Reserved.</p>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kebijakan Privasi – BabKita</title>
+  <meta name="description" content="Kebijakan Privasi BabKita App." />
+  <link rel="canonical" href="https://app.babkita.com/privacy-policy/" />
+  <link rel="icon" href="/favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <meta name="theme-color" content="#f59e0b" />
+  <style>
+    :root {
+      --amber: #f59e0b;
+      --amber-dark: #d97706;
+      --amber-light: #fef3c7;
+      --bg: #fdfbf7;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #fde68a;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+      overflow-x: clip;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      border-bottom: 2px solid var(--border);
+    }
+    .nav-top {
+      max-width: 900px;
+      margin: auto;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 20px;
+      color: var(--text);
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .logo img { width: 38px; height: 38px; border-radius: 10px; object-fit: cover; }
+    .logo span { color: var(--amber-dark); }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .btn:hover { border-color: var(--amber); background: var(--amber-light); }
+    main { max-width: 900px; margin: 0 auto; padding: 22px 16px 40px; }
+    .back-link { margin-bottom: 14px; }
+    .panel {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px 20px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, .04);
+    }
+    h1 { font-size: 24px; line-height: 1.3; margin: 0 0 6px; }
+    .meta { font-size: 12px; color: var(--muted); margin-bottom: 18px; }
+    .content { font-size: 15px; line-height: 1.75; overflow-wrap: anywhere; }
+    .content p { margin: 0 0 12px; }
+    .content h2 { font-size: 20px; margin: 24px 0 10px; line-height: 1.35; }
+    .content h3 { font-size: 17px; margin: 20px 0 8px; line-height: 1.4; }
+    .content ul, .content ol { margin: 0 0 14px 22px; }
+    .content li { margin-bottom: 6px; }
+    .content strong { font-weight: 800; }
+    .content hr { border: none; border-top: 1px solid #e2e8f0; margin: 22px 0; }
+    .content a { color: var(--amber-dark); font-weight: 600; }
+    .notice {
+      background: #fffbeb;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 18px;
+      font-size: 14px;
+    }
+    .site-footer {
+      margin: 18px auto 0;
+      padding: 22px 16px 28px;
+      border-top: 1px solid #e2e8f0;
+      text-align: center;
+      color: var(--muted);
+    }
+    .site-footer-tagline { margin: 0 0 12px; font-size: 13px; font-weight: 700; color: #475569; }
+    .site-footer-nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 18px; font-size: 12px; line-height: 1.4; }
+    .site-footer-link { color: #b45309; text-decoration: none; font-weight: 600; padding: 3px 2px; border-radius: 6px; }
+    .site-footer-link:hover { color: #92400e; background: var(--amber-light); }
+    .site-footer-copyright {
+      max-width: 560px;
+      margin: 16px auto 0;
+      padding-top: 12px;
+      border-top: 1px solid #e2e8f0;
+      font-size: 11px;
+      line-height: 1.5;
+      color: #64748b;
+    }
+    .site-footer-copyright strong { color: #475569; font-weight: 700; }
+    @media (max-width: 600px) {
+      .panel { padding: 18px 14px; }
+      h1 { font-size: 21px; }
+      .content { font-size: 14.5px; }
+      .site-footer { padding: 18px 12px 28px; }
+      .site-footer-nav { gap: 6px 14px; font-size: 11.5px; }
+      .site-footer-copyright { font-size: 10.5px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav-top">
+      <a class="logo" href="/"><img src="/icon-192.png" alt="Logo BabKita" /><div>Bab<span>Kita</span></div></a>
+      <a class="btn" href="/">Buka Aplikasi</a>
+    </div>
+  </header>
+  <main>
+    <a class="btn back-link" href="/">← Kembali ke Beranda</a>
+    <article class="panel">
+      <h1>Kebijakan Privasi</h1>
+      <div class="meta">Terakhir diperbarui: 24 Desember 2026</div>
+      
+      <div class="content">
+<p><strong>PRIVACY POLICY / KEBIJAKAN PRIVASI</strong></p>
+<p><strong>BABKITA</strong></p>
+<p>Website: <a href="https://babkita.com">https://babkita.com</a></p>
+<p>Application: <a href="https://app.babkita.com">https://app.babkita.com</a></p>
+<p>Tanggal Berlaku / Effective Date: 24 Desember 2026</p>
+<p><strong>BAGIAN I – BAHASA INDONESIA</strong></p>
+<p><strong>1. Pendahuluan</strong></p>
+<p>Selamat datang di BabKita.</p>
+<p>BabKita merupakan platform literasi digital yang menyediakan layanan membaca, menulis, menerbitkan, dan mengembangkan karya sastra, khususnya novel, cerita bersambung, buku digital, serta berbagai karya tulis lainnya.</p>
+<p>BabKita juga menyediakan layanan Toko Buku, Perpustakaan Elektronik (E-Perpus), fitur donasi penulis, dan berbagai fasilitas komunitas literasi.</p>
+<p>Kebijakan Privasi ini menjelaskan bagaimana BabKita mengumpulkan, menggunakan, menyimpan, mengelola, dan melindungi informasi pribadi pengguna ketika mengakses situs <a href="https://babkita.com,">https://babkita.com,</a> aplikasi <a href="https://app.babkita.com,">https://app.babkita.com,</a> serta layanan lain yang terhubung dengan BabKita.</p>
+<p>Dengan menggunakan layanan BabKita, pengguna dianggap telah membaca dan memahami kebijakan ini.</p>
+<p><strong>2. Informasi yang Kami Kumpulkan</strong></p>
+<p>Untuk menjalankan layanan, BabKita dapat mengumpulkan beberapa informasi berikut:</p>
+<p><strong>A. Informasi akun</strong></p>
+<p>Nama atau nama pengguna.</p>
+<p>Alamat email.</p>
+<p>Foto profil.</p>
+<p>Identitas akun.</p>
+<p>Informasi yang diberikan ketika mendaftar atau masuk menggunakan Google.</p>
+<p><strong>B. Informasi profil dan penulis</strong></p>
+<p>Biografi penulis.</p>
+<p>Informasi profil.</p>
+<p>Karya tulis yang diterbitkan.</p>
+<p>Informasi lain yang secara sukarela ditambahkan pengguna.</p>
+<p><strong>C. Konten pengguna</strong></p>
+<p>Novel dan bab cerita.</p>
+<p>Buku digital.</p>
+<p>Komentar dan ulasan.</p>
+<p>Deskripsi buku.</p>
+<p>Gambar sampul.</p>
+<p>Materi lain yang diunggah atau diterbitkan pengguna.</p>
+<p><strong>D. Informasi transaksi</strong></p>
+<p>Data pesanan buku.</p>
+<p>Produk yang dibeli.</p>
+<p>Jumlah transaksi dan donasi.</p>
+<p>Status pembayaran.</p>
+<p>Bukti transfer apabila diperlukan.</p>
+<p>Informasi pengiriman buku.</p>
+<p>BabKita tidak bermaksud mengumpulkan atau menyimpan informasi lengkap kartu pembayaran pengguna.</p>
+<p><strong>E. Informasi teknis</strong></p>
+<p>Alamat IP.</p>
+<p>Jenis perangkat.</p>
+<p>Sistem operasi.</p>
+<p>Jenis peramban.</p>
+<p>Data aktivitas penggunaan layanan sepanjang tersedia melalui sistem yang digunakan.</p>
+<p><strong>F. Informasi komunikasi</strong></p>
+<p>Informasi yang disampaikan pengguna ketika menghubungi BabKita melalui email, WhatsApp, atau saluran komunikasi lainnya.</p>
+<p><strong>3. Tujuan Penggunaan Informasi</strong></p>
+<p>Informasi pengguna digunakan untuk:</p>
+<p>Membuat dan mengelola akun pengguna.</p>
+<p>Menjalankan sistem login dan autentikasi.</p>
+<p>Menyediakan layanan membaca dan menulis.</p>
+<p>Mengelola novel, bab, buku digital, dan karya penulis.</p>
+<p>Menyediakan layanan Toko Buku dan E-Perpus.</p>
+<p>Memproses pesanan, donasi, dan transaksi.</p>
+<p>Mengelola pembagian hasil donasi penulis.</p>
+<p>Memberikan informasi dan pemberitahuan layanan.</p>
+<p>Menangani pertanyaan dan keluhan pengguna.</p>
+<p>Mencegah penipuan, penyalahgunaan, dan gangguan keamanan.</p>
+<p>Mengembangkan dan meningkatkan kualitas layanan BabKita.</p>
+<p>Memenuhi kewajiban hukum yang berlaku.</p>
+<p><strong>4. Publikasi Konten Pengguna</strong></p>
+<p>BabKita memberikan kesempatan kepada pengguna untuk menerbitkan karya tulis, novel, bab cerita, komentar, dan informasi profil.</p>
+<p>Konten yang diterbitkan secara publik dapat dilihat oleh pengguna lain dan berpotensi dibagikan atau ditemukan melalui mesin pencari.</p>
+<p>Pengguna bertanggung jawab atas konten yang diunggah dan wajib memastikan bahwa konten tersebut tidak melanggar hak cipta, hak pribadi, maupun peraturan perundang-undangan.</p>
+<p>Informasi akun yang bersifat pribadi tidak dimaksudkan untuk ditampilkan kepada publik, kecuali diperlukan untuk menjalankan layanan atau diizinkan oleh pengguna maupun hukum.</p>
+<p><strong>5. Login Google dan Layanan Pihak Ketiga</strong></p>
+<p>BabKita menyediakan atau dapat menyediakan fasilitas masuk menggunakan akun Google.</p>
+<p>Melalui proses tersebut, BabKita dapat menerima informasi seperti nama, alamat email, foto profil, dan identitas akun sesuai izin yang diberikan pengguna.</p>
+<p>BabKita juga dapat menggunakan layanan pihak ketiga untuk mendukung operasional, termasuk:</p>
+<p>Google dan Firebase untuk autentikasi serta pengelolaan data.</p>
+<p>Cloudflare untuk infrastruktur dan penyimpanan berkas.</p>
+<p>Penyedia layanan pembayaran apabila tersedia.</p>
+<p>Penyedia layanan pengiriman buku.</p>
+<p>Layanan komunikasi dan teknologi lainnya.</p>
+<p>Penggunaan layanan pihak ketiga tunduk pada kebijakan privasi masing-masing penyedia.</p>
+<p><strong>6. Cookie dan Teknologi Penyimpanan</strong></p>
+<p>BabKita dapat menggunakan cookie, local storage, session, atau teknologi sejenis untuk:</p>
+<p>Menjaga status login pengguna.</p>
+<p>Mengingat pengaturan dan preferensi.</p>
+<p>Menjaga keamanan akun.</p>
+<p>Mendukung fungsi aplikasi.</p>
+<p>Meningkatkan pengalaman penggunaan.</p>
+<p>Pengguna dapat mengatur cookie melalui pengaturan peramban masing-masing. Namun, penonaktifan teknologi tertentu dapat menyebabkan sebagian fitur tidak berfungsi optimal.</p>
+<p><strong>7. Pembagian Informasi kepada Pihak Ketiga</strong></p>
+<p>BabKita tidak bermaksud menjual informasi pribadi pengguna kepada pihak ketiga.</p>
+<p>Informasi dapat dibagikan apabila diperlukan untuk:</p>
+<p>Menjalankan layanan dan infrastruktur BabKita.</p>
+<p>Memproses pembelian dan pengiriman buku.</p>
+<p>Mengelola transaksi dan donasi.</p>
+<p>Menyediakan layanan teknis melalui mitra.</p>
+<p>Memenuhi kewajiban hukum.</p>
+<p>Melindungi keamanan pengguna dan BabKita.</p>
+<p>Menindaklanjuti dugaan penipuan atau penyalahgunaan layanan.</p>
+<p>Informasi yang dibagikan dibatasi sesuai kebutuhan dan tujuan layanan terkait.</p>
+<p><strong>8. Donasi Penulis</strong></p>
+<p>BabKita menyediakan fitur donasi sebagai bentuk apresiasi pembaca kepada penulis.</p>
+<p>Dalam skema pembagian donasi yang berlaku pada fitur terkait, alokasi pendapatan adalah:</p>
+<p>70% untuk penulis.</p>
+<p>30% untuk BabKita.</p>
+<p>Informasi transaksi donasi dapat digunakan untuk melakukan verifikasi, pencatatan, penghitungan, dan pengelolaan hak pendapatan penulis.</p>
+<p>Ketentuan pembagian mengikuti informasi yang ditampilkan pada fitur donasi BabKita.</p>
+<p><strong>9. Toko Buku dan E-Perpus</strong></p>
+<p>BabKita menyediakan layanan pembelian buku fisik dan buku digital melalui Toko Buku dan E-Perpus.</p>
+<p>Dalam proses transaksi, informasi seperti nama penerima, nomor telepon, alamat pengiriman, rincian pesanan, dan status pembayaran dapat digunakan untuk menyelesaikan transaksi.</p>
+<p>Buku digital dapat disimpan melalui layanan penyimpanan digital yang digunakan BabKita.</p>
+<p>Informasi pembelian dapat disimpan untuk kebutuhan administrasi, riwayat transaksi, pelayanan pengguna, dan kewajiban hukum.</p>
+<p><strong>10. Keamanan dan Penyimpanan Data</strong></p>
+<p>BabKita berupaya menerapkan langkah teknis dan organisatoris yang wajar untuk melindungi informasi pengguna dari akses, perubahan, pengungkapan, atau penghapusan tanpa izin.</p>
+<p>Meskipun demikian, tidak ada sistem penyimpanan atau transmisi data melalui internet yang dapat dijamin sepenuhnya aman.</p>
+<p>Pengguna bertanggung jawab menjaga kerahasiaan informasi login dan segera menghubungi BabKita apabila menemukan aktivitas akun yang mencurigakan.</p>
+<p>Informasi dapat diproses atau disimpan di Indonesia maupun negara lain tempat penyedia layanan BabKita beroperasi, dengan memperhatikan ketentuan hukum yang berlaku.</p>
+<p><strong>11. Masa Penyimpanan Data</strong></p>
+<p>BabKita menyimpan informasi selama diperlukan untuk:</p>
+<p>Menjalankan layanan.</p>
+<p>Memelihara akun pengguna.</p>
+<p>Mengelola karya yang diterbitkan.</p>
+<p>Menyelesaikan transaksi.</p>
+<p>Menangani pengaduan dan sengketa.</p>
+<p>Memenuhi kewajiban hukum dan administrasi.</p>
+<p>Apabila informasi tidak lagi diperlukan, BabKita akan melakukan penghapusan, anonimisasi, atau pemusnahan secara aman sepanjang memungkinkan dan sesuai hukum.</p>
+<p><strong>12. Hak Pengguna atas Data Pribadi</strong></p>
+<p>Sesuai ketentuan peraturan perundang-undangan yang berlaku, pengguna dapat mengajukan permintaan untuk:</p>
+<p>Memperoleh informasi mengenai data pribadi yang dikelola BabKita.</p>
+<p>Meminta perbaikan data yang tidak akurat.</p>
+<p>Meminta pembaruan informasi.</p>
+<p>Meminta penghapusan data pribadi apabila memenuhi ketentuan hukum.</p>
+<p>Menarik persetujuan pemrosesan data apabila pemrosesan didasarkan pada persetujuan.</p>
+<p>Mengajukan keberatan terhadap pemrosesan tertentu sesuai hak yang diberikan hukum.</p>
+<p>Mengajukan pengaduan kepada otoritas yang berwenang.</p>
+<p>Permintaan dapat memerlukan verifikasi identitas. Beberapa informasi mungkin tetap harus disimpan untuk memenuhi kewajiban hukum, keamanan, atau penyelesaian transaksi.</p>
+<p>Penghapusan akun tidak selalu menghapus konten publik yang sebelumnya telah dibagikan, disalin, atau diterbitkan ulang oleh pihak lain.</p>
+<p><strong>13. Privasi Anak</strong></p>
+<p>BabKita tidak bermaksud mengumpulkan informasi pribadi anak-anak dengan cara yang melanggar peraturan yang berlaku.</p>
+<p>Orang tua atau wali yang mengetahui adanya pengumpulan informasi pribadi anak tanpa persetujuan yang semestinya dapat menghubungi BabKita untuk meminta peninjauan dan tindak lanjut.</p>
+<p><strong>14. Perubahan Kebijakan Privasi</strong></p>
+<p>BabKita dapat memperbarui Kebijakan Privasi ini apabila terdapat perubahan layanan, teknologi, sistem pengelolaan data, atau ketentuan hukum.</p>
+<p>Perubahan akan diumumkan melalui situs atau aplikasi BabKita dengan mencantumkan tanggal pembaruan.</p>
+<p>Pengguna disarankan membaca kebijakan ini secara berkala.</p>
+<p><strong>15. Hubungi BabKita</strong></p>
+<p>Apabila memiliki pertanyaan, permintaan, atau pengaduan mengenai privasi dan pengelolaan data pribadi, silakan menghubungi:</p>
+<p><strong>BabKita – Tim Privasi</strong></p>
+<p>Website: <a href="https://babkita.com">https://babkita.com</a></p>
+<p>Aplikasi: <a href="https://app.babkita.com">https://app.babkita.com</a></p>
+<p>Email: <a href="mailto:babkita666@gmail.com">babkita666@gmail.com</a> atau <a href="mailto:admin@babkita.com">admin@babkita.com</a></p>
+<p><strong>PART II – ENGLISH VERSION</strong></p>
+<p><strong>1. Introduction</strong></p>
+<p>Welcome to BabKita.</p>
+<p>BabKita is a digital literacy platform that provides services for reading, writing, publishing, and developing literary works, particularly novels, serialized stories, digital books, and other written works.</p>
+<p>BabKita also provides a Bookstore, an Electronic Library (E-Perpus), author donation features, and various literacy community services.</p>
+<p>This Privacy Policy explains how BabKita collects, uses, stores, manages, and protects users' personal information when accessing <a href="https://babkita.com,">https://babkita.com,</a> <a href="https://app.babkita.com,">https://app.babkita.com,</a> and other services connected to BabKita.</p>
+<p>By using BabKita services, users acknowledge that they have read and understood this Policy.</p>
+<p><strong>2. Information We Collect</strong></p>
+<p>To operate its services, BabKita may collect the following information:</p>
+<p><strong>A. Account Information</strong></p>
+<p>Name or username.</p>
+<p>Email address.</p>
+<p>Profile picture.</p>
+<p>Account identifier.</p>
+<p>Information provided during registration or Google sign-in.</p>
+<p><strong>B. Profile and Author Information</strong></p>
+<p>Author biography.</p>
+<p>Profile information.</p>
+<p>Published works.</p>
+<p>Other information voluntarily added by users.</p>
+<p><strong>C. User Content</strong></p>
+<p>Novels and story chapters.</p>
+<p>Digital books.</p>
+<p>Comments and reviews.</p>
+<p>Book descriptions.</p>
+<p>Cover images.</p>
+<p>Other materials uploaded or published by users.</p>
+<p><strong>D. Transaction Information</strong></p>
+<p>Book order details.</p>
+<p>Purchased products.</p>
+<p>Transaction and donation amounts.</p>
+<p>Payment status.</p>
+<p>Payment receipts when required.</p>
+<p>Book delivery information.</p>
+<p>BabKita does not intend to collect or store users' full payment-card information.</p>
+<p><strong>E. Technical Information</strong></p>
+<p>IP address.</p>
+<p>Device type.</p>
+<p>Operating system.</p>
+<p>Browser type.</p>
+<p>Service usage activity data, where available through the systems used.</p>
+<p><strong>F. Communication Information</strong></p>
+<p>Information provided by users when contacting BabKita through email, WhatsApp, or other communication channels.</p>
+<p><strong>3. How We Use Information</strong></p>
+<p>User information may be used to:</p>
+<p>Create and manage user accounts.</p>
+<p>Operate login and authentication systems.</p>
+<p>Provide reading and writing services.</p>
+<p>Manage novels, chapters, digital books, and authors' works.</p>
+<p>Operate the Bookstore and E-Perpus.</p>
+<p>Process orders, donations, and transactions.</p>
+<p>Manage author donation allocations.</p>
+<p>Provide service announcements and notifications.</p>
+<p>Respond to user enquiries and complaints.</p>
+<p>Prevent fraud, misuse, and security incidents.</p>
+<p>Improve and develop BabKita services.</p>
+<p>Comply with applicable legal obligations.</p>
+<p><strong>4. User Content and Public Publishing</strong></p>
+<p>BabKita allows users to publish written works, novels, story chapters, comments, and profile information.</p>
+<p>Content published publicly may be viewed by other users and may be shared or discovered through search engines.</p>
+<p>Users are responsible for the content they upload and must ensure that such content does not violate copyright, privacy rights, or applicable laws.</p>
+<p>Private account information is not intended for public display, except where necessary to provide the services, authorised by the user, or permitted by law.</p>
+<p><strong>5. Google Sign-In and Third-Party Services</strong></p>
+<p>BabKita provides or may provide sign-in through Google accounts.</p>
+<p>Through this process, BabKita may receive information such as a user's name, email address, profile picture, and account identifier, depending on the permissions granted by the user.</p>
+<p>BabKita may also use third-party services to support its operations, including:</p>
+<p>Google and Firebase for authentication and data management.</p>
+<p>Cloudflare for infrastructure and file storage.</p>
+<p>Payment service providers, where available.</p>
+<p>Book delivery service providers.</p>
+<p>Other communication and technology services.</p>
+<p>The use of third-party services is subject to the respective providers' privacy policies.</p>
+<p><strong>6. Cookies and Storage Technologies</strong></p>
+<p>BabKita may use cookies, local storage, sessions, or similar technologies to:</p>
+<p>Maintain user login sessions.</p>
+<p>Remember settings and preferences.</p>
+<p>Protect account security.</p>
+<p>Support application functions.</p>
+<p>Improve the user experience.</p>
+<p>Users can manage cookies through their browser settings. However, disabling certain technologies may affect the functionality of some services.</p>
+<p><strong>7. Sharing Information with Third Parties</strong></p>
+<p>BabKita does not intend to sell users' personal information to third parties.</p>
+<p>Information may be shared when necessary to:</p>
+<p>Operate BabKita services and infrastructure.</p>
+<p>Process book purchases and deliveries.</p>
+<p>Manage transactions and donations.</p>
+<p>Provide technical services through partners.</p>
+<p>Comply with legal obligations.</p>
+<p>Protect users and BabKita.</p>
+<p>Address suspected fraud or misuse of services.</p>
+<p>Information shared will be limited to what is reasonably necessary for the relevant purpose.</p>
+<p><strong>8. Author Donations</strong></p>
+<p>BabKita provides a donation feature as a way for readers to show appreciation to authors.</p>
+<p>Under the donation allocation currently stated for the relevant feature, the distribution is:</p>
+<p>70% for the author.</p>
+<p>30% for BabKita.</p>
+<p>Donation transaction information may be used for verification, record-keeping, calculation, and administration of authors' earnings.</p>
+<p>The applicable allocation terms are those displayed in the BabKita donation feature.</p>
+<p><strong>9. Bookstore and E-Perpus</strong></p>
+<p>BabKita provides physical book purchases and digital book services through its Bookstore and E-Perpus.</p>
+<p>During transactions, information such as recipient name, phone number, shipping address, order details, and payment status may be used to complete the transaction.</p>
+<p>Digital books may be stored through digital storage services used by BabKita.</p>
+<p>Purchase information may be retained for administration, transaction history, customer service, and legal compliance.</p>
+<p><strong>10. Data Security and Storage</strong></p>
+<p>BabKita seeks to implement reasonable technical and organisational measures to protect user information against unauthorised access, alteration, disclosure, or destruction.</p>
+<p>However, no internet transmission or data storage system can be guaranteed to be completely secure.</p>
+<p>Users are responsible for keeping their login credentials confidential and should contact BabKita immediately if they notice suspicious account activity.</p>
+<p>Information may be processed or stored in Indonesia or other countries where BabKita's service providers operate, subject to applicable legal requirements.</p>
+<p><strong>11. Data Retention</strong></p>
+<p>BabKita retains information for as long as necessary to:</p>
+<p>Provide its services.</p>
+<p>Maintain user accounts.</p>
+<p>Manage published works.</p>
+<p>Complete transactions.</p>
+<p>Handle complaints and disputes.</p>
+<p>Meet legal and administrative obligations.</p>
+<p>When information is no longer required, BabKita will delete, anonymise, or securely dispose of it where reasonably practicable and legally permitted.</p>
+<p><strong>12. Users' Rights Regarding Personal Data</strong></p>
+<p>Subject to applicable laws, users may request to:</p>
+<p>Obtain information about personal data managed by BabKita.</p>
+<p>Correct inaccurate data.</p>
+<p>Update personal information.</p>
+<p>Request deletion of personal data where legally applicable.</p>
+<p>Withdraw consent where processing is based on consent.</p>
+<p>Object to certain processing activities where such rights are provided by law.</p>
+<p>Submit complaints to the competent authority.</p>
+<p>Requests may require identity verification. Certain information may need to be retained for legal, security, or transaction-related purposes.</p>
+<p>Deleting an account does not necessarily remove public content that has already been shared, copied, or republished by others.</p>
+<p><strong>13. Children's Privacy</strong></p>
+<p>BabKita does not intend to collect children's personal information in a manner that violates applicable laws.</p>
+<p>Parents or legal guardians who believe that a child's personal information has been collected without appropriate authorisation may contact BabKita to request a review and appropriate action.</p>
+<p><strong>14. Changes to This Privacy Policy</strong></p>
+<p>BabKita may update this Privacy Policy when there are changes to its services, technology, data management systems, or legal requirements.</p>
+<p>Updates will be announced through the BabKita website or application, together with the revised effective date.</p>
+<p>Users are encouraged to review this Policy periodically.</p>
+<p><strong>15. Contact BabKita</strong></p>
+<p>For questions, requests, or complaints concerning privacy and personal data management, please contact:</p>
+<p><strong>BabKita – Privacy Team</strong></p>
+<p>Website: <a href="https://babkita.com">https://babkita.com</a></p>
+<p>Application: <a href="https://app.babkita.com">https://app.babkita.com</a></p>
+<p>Email: <a href="mailto:babkita666@gmail.com">babkita666@gmail.com</a> atau <a href="mailto:admin@babkita.com">admin@babkita.com</a></p>
+<p>© 2026 BabKita. All Rights Reserved.</p>
+      </div>
+    </article>
+  </main>
+  <footer class="site-footer">
+    <div class="site-footer-tagline">BabKita – Satu Bab, Sejuta Cerita</div>
+    <nav class="site-footer-nav" aria-label="Tautan footer">
+      <a href="/about/" class="site-footer-link">Tentang Kami</a>
+      <a href="/privacy-policy/" class="site-footer-link">Kebijakan Privasi</a>
+      <a href="/terms-conditions/" class="site-footer-link">Syarat dan Ketentuan</a>
+      <a href="/delete-account/" class="site-footer-link">Hapus Akun</a>
+      <a href="/author-guidelines/" class="site-footer-link">Panduan Penulis</a>
+      <a href="/contact-us/" class="site-footer-link">Hubungi Kami</a>
+    </nav>
+    <p class="site-footer-copyright">© <strong>BabKita App</strong>. All Rights Reserved.</p>
+  </footer>
+</body>
+</html>

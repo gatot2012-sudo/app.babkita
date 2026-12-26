@@ -444,7 +444,7 @@
   }
 
   /* ===== SECTION & GRID BUKU RESPONSIF ===== */
- 
+
 .section-title {
     font-size: 19px;
     font-weight: 800;
@@ -676,6 +676,34 @@
   box-shadow: 0 6px 16px rgba(0,0,0,.12);
 }
 
+.detail-cover-fallback {
+  display: none;
+  width: 160px;
+  max-width: 38%;
+  aspect-ratio: 2 / 3;
+  border-radius: 12px;
+  background: linear-gradient(160deg,#1e293b,#0f172a);
+  color: #fff;
+  padding: 12px;
+  box-sizing: border-box;
+  flex-direction: column;
+  justify-content: space-between;
+  box-shadow: 0 6px 16px rgba(0,0,0,.12);
+}
+
+.detail-cover-fallback-title {
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.detail-cover-fallback-author {
+  font-size: 11px;
+  color: #fcd34d;
+  overflow-wrap: anywhere;
+}
+
 .reader-box {
   max-width: 760px;
   margin: auto;
@@ -713,7 +741,8 @@
     gap: 14px;
   }
 
-  #dCover {
+  #dCover,
+  .detail-cover-fallback {
     width: 130px;
     max-width: 55%;
   }
@@ -1858,6 +1887,13 @@
 .community-comment-toggle { border: 1px solid #e2e8f0; background: #f8fafc; color: #334155; border-radius: 99px; padding: 6px 12px; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
 .community-comment-toggle:hover { border-color: #fde68a; background: #fffbeb; }
 .community-delete-btn { border: 1px solid #fecaca; background: #fee2e2; color: #b91c1c; border-radius: 99px; padding: 6px 12px; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
+.community-report-btn, .community-block-btn { border: 1px solid #e2e8f0; background: #fff; color: #475569; border-radius: 99px; padding: 6px 12px; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
+.community-report-btn:hover { border-color: #fecaca; background: #fef2f2; color: #b91c1c; }
+.community-block-btn:hover { border-color: #fde68a; background: #fffbeb; color: #92400e; }
+.community-comment-actions { display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap; margin-left: auto; }
+.community-comment-actions .community-delete-btn,
+.community-comment-actions .community-report-btn,
+.community-comment-actions .community-block-btn { padding: 3px 9px; font-size: 11px; margin-left: 0; }
 .community-comments { margin-top: 12px; border-top: 1px dashed #e2e8f0; padding-top: 12px; display: flex; flex-direction: column; gap: 12px; }
 .community-comment-state { margin: 0; font-size: 12px; color: #64748b; }
 .community-comment-state.is-error { color: #b91c1c; }
@@ -1909,9 +1945,16 @@
   .reading-title { font-size: 14px; }
 }
 </style>
-    <link rel="manifest" href="manifest.json" />
+    <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" href="/favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
   <meta name="theme-color" content="#f59e0b" />
+  <meta name="description" content="BabKita App – Satu Bab, Sejuta Cerita. Platform literasi digital untuk membaca, menulis, menerbitkan, dan berbagi cerita." />
   <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="BabKita" />
 </head>
 <script>
   if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js'); }
@@ -1919,10 +1962,10 @@
 <body>
   <header>
     <div class="nav-top">
-      <div class="logo" onclick="showView('home')"><img src="icon.png" alt="Logo BabKita" style="width:38px;height:38px;border-radius:10px;object-fit:cover;" />
+      <div class="logo" onclick="showView('home')"><img src="icon-192.png" alt="Logo BabKita" style="width:38px;height:38px;border-radius:10px;object-fit:cover;" />
       <div>Bab<span>Kita</span></div></div>
       <div class="header-center">
-        <div class="search-box"><input type="text" id="searchInput" onkeyup="drawBooks()" placeholder="Cari judul buku atau penulis..." /></div>
+        <div class="search-box"><input type="text" id="searchInput" onkeyup="drawBooks()" placeholder="Cari judul buku atau penulis..." aria-label="Cari judul buku atau penulis" /></div>
         <div class="header-store-links">
           <button class="btn btn-store-promo" id="storeNavBtn" onclick="showView('store')" aria-label="Toko Buku - Buku Fisik">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9 4.5 4h15L21 9"/><path d="M4 9v11h16V9"/><path d="M9 20v-6h6v6"/></svg>
@@ -1985,6 +2028,7 @@
       <div class="panel">
         <div class="detail-head">
           <img id="dCover" src="" alt="Cover" />
+          <div id="dCoverFallback" class="detail-cover-fallback" aria-hidden="true"></div>
           <div style="flex:1;min-width:240px;">
             <span id="dCat" style="background:var(--amber-light);color:#92400e;font-size:11px;font-weight:700;padding:4px 10px;border-radius:99px;"></span>
             <h1 id="dTitle" style="font-size:24px;margin:10px 0 4px;"></h1>
@@ -2005,6 +2049,7 @@
 <button class="btn btn-dark" id="addChapterBtn" onclick="openModal('chapModal')">+ Tambah Bab</button>
             </div>
             <div id="novelShareBar" class="share-bar" aria-label="Bagikan novel ini"></div>
+            <div id="novelSafetyActions" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;"></div>
           </div>
         </div>
         <div style="margin-top:24px;border-top:1px solid var(--border);padding-top:18px;">
@@ -2038,7 +2083,7 @@
       <div class="panel" style="max-width:760px;margin:20px auto 0;">
         <h3 style="margin-bottom:12px;font-size:16px;">Komentar Pembaca</h3>
         <div style="display:flex;gap:8px;margin-bottom:16px;">
-          <input type="text" id="commInput" placeholder="Tulis komentar..." style="flex:1;padding:9px 14px;border:1px solid #cbd5e1;border-radius:99px;" />
+          <input type="text" id="commInput" placeholder="Tulis komentar..." style="flex:1;padding:9px 14px;border:1px solid #cbd5e1;border-radius:99px;" aria-label="Tulis komentar" />
           <button class="btn btn-amber" onclick="postComment()">Kirim</button>
         </div>
         <div id="commList" style="display:flex;flex-direction:column;gap:8px;"></div>
@@ -2139,7 +2184,7 @@
     </button>
   </div>
 
- 
+
 <div style="margin-top:20px;background:#fff;border:1px solid #e2e8f0;border-radius:14px;overflow:hidden;">
   <div style="padding:15px;border-bottom:1px solid #e2e8f0;font-weight:700;">📚 Aktivitas Saya</div>
 
@@ -2192,10 +2237,10 @@
     </div>
 
     <label>Nama akun</label>
-    <input id="settingsNama" type="text" readonly style="width:100%;padding:11px;border:1px solid #e2e8f0;border-radius:8px;margin:6px 0 12px;">
+    <input id="settingsNama" type="text" readonly style="width:100%;padding:11px;border:1px solid #e2e8f0;border-radius:8px;margin:6px 0 12px;" aria-label="Nama akun">
 
     <label>Email Google</label>
-    <input id="settingsEmail" type="email" readonly style="width:100%;padding:11px;border:1px solid #e2e8f0;border-radius:8px;margin:6px 0 0;">
+    <input id="settingsEmail" type="email" readonly style="width:100%;padding:11px;border:1px solid #e2e8f0;border-radius:8px;margin:6px 0 0;" aria-label="Email Google">
   </div>
 
   <div style="background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:16px;margin-bottom:15px;">
@@ -2212,9 +2257,9 @@
 <div id="incomeHistory" style="font-size:13px;color:#64748b;">
   Memuat riwayat donasi...
 </div>
- 
-    
-    
+
+
+
     </p>
   </div>
 
@@ -2228,10 +2273,30 @@
       Keluar dari Akun
     </button>
   </div>
+
+  <div id="blockedUsersPanel" style="display:none;background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:16px;margin-top:15px;">
+    <h4 style="font-weight:800;margin-bottom:10px;">🚫 Pengguna yang Diblokir</h4>
+    <p style="font-size:12.5px;color:#64748b;line-height:1.55;margin-bottom:10px;">Postingan, komentar, dan novel dari pengguna berikut disembunyikan di perangkat ini.</p>
+    <div id="blockedUsersList"></div>
+  </div>
+
+  <div style="background:#fff;border:1px solid #fecaca;border-radius:14px;padding:16px;margin-top:15px;">
+    <h4 style="font-weight:800;margin-bottom:10px;color:#b91c1c;">🗑️ Hapus Akun</h4>
+    <p style="font-size:13px;color:#64748b;line-height:1.6;margin-bottom:14px;">
+      Menghapus akun akan menghapus akun login, riwayat bacaan, postingan dan komentar komunitas, akses e-book, serta novel yang Anda terbitkan. Riwayat pesanan Toko Buku dan transaksi donasi tetap disimpan untuk kewajiban hukum/akuntansi.
+    </p>
+    <button id="deleteAccountBtn" type="button" onclick="deleteBabKitaAccount()" class="btn" style="width:100%;background:#dc2626;color:#fff;border:1px solid #dc2626;">
+      Hapus Akun
+    </button>
+    <div id="deleteAccountStatus" role="status" aria-live="polite" style="display:none;font-size:12px;color:#92400e;background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:10px;margin-top:10px;line-height:1.5;"></div>
+    <p style="font-size:12px;color:#64748b;line-height:1.5;margin-top:12px;">
+      <a href="/delete-account/" style="color:#b45309;font-weight:600;">Pelajari kebijakan penghapusan akun</a>
+    </p>
+  </div>
 </div>
 
-  
- 
+
+
 </section>
 
 <!-- ===================== HALAMAN PUBLIK: BERITA & PENGUMUMAN ===================== -->
@@ -2301,6 +2366,7 @@
     <symbol id="ic-tags" viewBox="0 0 24 24"><path d="M20.59 13.41 13.42 20.58a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><circle cx="7" cy="7" r="1.2"/></symbol>
     <symbol id="ic-newspaper" viewBox="0 0 24 24"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M10 6h8M10 10h8M10 14h5"/></symbol>
     <symbol id="ic-file-text" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h8M8 9h2"/></symbol>
+    <symbol id="ic-flag" viewBox="0 0 24 24"><path d="M4 22V4"/><path d="M4 4h13l-2 4 2 4H4"/></symbol>
     <symbol id="ic-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
     <symbol id="ic-hand-coins" viewBox="0 0 24 24"><circle cx="15" cy="6" r="3"/><path d="M2 21v-5a2 2 0 0 1 2-2h4l4 4"/><path d="M9 14l4-2 6 1a2 2 0 0 1 2 2v6"/><path d="M3 21h18"/></symbol>
     <symbol id="ic-book-marked" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M10 2v8l3-2 3 2V2"/></symbol>
@@ -2413,6 +2479,15 @@
           <span class="adm-menu-arrow">›</span>
         </button>
 
+        <button type="button" class="adm-menu-card" data-admin-view="adminReports" onclick="showView('adminReports')">
+          <span class="adm-menu-icon"><svg class="adm-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#ic-flag"></use></svg></span>
+          <span class="adm-menu-body">
+            <span class="adm-menu-title">Laporan Konten</span>
+            <span class="adm-menu-desc">Tinjau laporan pengguna dan hapus konten melanggar</span>
+          </span>
+          <span class="adm-menu-arrow">›</span>
+        </button>
+
         <button type="button" class="adm-menu-card" data-admin-view="adminDonations" onclick="showView('adminDonations')">
           <span class="adm-menu-icon"><svg class="adm-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#ic-hand-coins"></use></svg></span>
           <span class="adm-menu-body">
@@ -2486,8 +2561,8 @@
       </div>
 
       <div class="adm-toolbar">
-        <input type="text" id="adminNovelSearch" class="adm-input" oninput="onAdminNovelSearch()" placeholder="Cari judul, penulis, atau kategori..." style="flex:1;min-width:180px;" />
-        <select id="adminNovelCategoryFilter" class="adm-select" onchange="onAdminNovelFilterChange()">
+        <input type="text" id="adminNovelSearch" class="adm-input" oninput="onAdminNovelSearch()" placeholder="Cari judul, penulis, atau kategori..." style="flex:1;min-width:180px;" aria-label="Cari novel, penulis, atau kategori" />
+        <select id="adminNovelCategoryFilter" class="adm-select" onchange="onAdminNovelFilterChange()" aria-label="Filter kategori novel">
           <option value="Semua">Semua Kategori</option>
         </select>
       </div>
@@ -2511,7 +2586,7 @@
       </div>
 
       <div class="adm-toolbar">
-        <input id="newCategoryName" type="text" class="adm-input" maxlength="60" placeholder="Nama kategori baru, contoh: Puisi" style="flex:1;min-width:180px;" />
+        <input id="newCategoryName" type="text" class="adm-input" maxlength="60" placeholder="Nama kategori baru, contoh: Puisi" style="flex:1;min-width:180px;" aria-label="Nama kategori baru" />
         <button type="button" onclick="addAdminCategory()" class="btn btn-amber">+ Tambah Kategori</button>
       </div>
 
@@ -2573,6 +2648,23 @@
         <strong>Mode baca-saja.</strong> Total pengguna terdaftar belum tersedia karena belum ada sumber data akun yang dapat dibaca dengan aman. Tabel di bawah hanya merangkum penulis yang memiliki novel.
       </div>
       <div id="adminUsersList"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== ADMIN: LAPORAN KONTEN ===================== -->
+<section id="adminReportsView" class="hidden adm-section">
+  <div class="adm-shell">
+    <div data-admin-chrome></div>
+    <div class="adm-content">
+      <div class="adm-page-head">
+        <div>
+          <h2 class="adm-page-title">Laporan Konten</h2>
+          <p class="adm-page-desc">Tinjau laporan dari pengguna untuk postingan komunitas, komentar, dan novel. Anda dapat menghapus konten yang melanggar atau menandai laporan selesai/diabaikan.</p>
+        </div>
+        <button type="button" class="btn btn-outline" onclick="showView('admin')">← Dashboard</button>
+      </div>
+      <div id="adminReportsList"></div>
     </div>
   </div>
 </section>
@@ -2707,7 +2799,7 @@
       </div>
 
       <div class="adm-toolbar">
-        <input type="text" id="adminEbookSearch" class="adm-input" oninput="onAdminEbookSearch()" placeholder="Cari judul, penulis, penerbit, atau kategori..." style="flex:1;min-width:180px;" />
+        <input type="text" id="adminEbookSearch" class="adm-input" oninput="onAdminEbookSearch()" placeholder="Cari judul, penulis, penerbit, atau kategori..." style="flex:1;min-width:180px;" aria-label="Cari ebook" />
         <select id="adminEbookStatusFilter" class="adm-select" onchange="onAdminEbookStatusFilterChange()" aria-label="Filter status ebook">
           <option value="semua">Semua Status</option>
           <option value="active">Aktif</option>
@@ -2780,11 +2872,12 @@
   <footer class="site-footer" id="siteFooter">
     <div class="site-footer-tagline">BabKita – Satu Bab, Sejuta Cerita</div>
     <nav class="site-footer-nav" aria-label="Tautan footer">
-      <a href="javascript:void(0)" class="site-footer-link" onclick="openPublicPage('about')">Tentang Kami</a>
-      <a href="javascript:void(0)" class="site-footer-link" onclick="openPublicPage('privacy-policy')">Kebijakan Privasi</a>
-      <a href="javascript:void(0)" class="site-footer-link" onclick="openPublicPage('terms-conditions')">Syarat dan Ketentuan</a>
-      <a href="javascript:void(0)" class="site-footer-link" onclick="openPublicPage('author-guidelines')">Panduan Penulis</a>
-      <a href="javascript:void(0)" class="site-footer-link" onclick="openPublicPage('contact-us')">Hubungi Kami</a>
+      <a href="/about/" class="site-footer-link">Tentang Kami</a>
+      <a href="/privacy-policy/" class="site-footer-link">Kebijakan Privasi</a>
+      <a href="/terms-conditions/" class="site-footer-link">Syarat dan Ketentuan</a>
+      <a href="/delete-account/" class="site-footer-link">Hapus Akun</a>
+      <a href="/author-guidelines/" class="site-footer-link">Panduan Penulis</a>
+      <a href="/contact-us/" class="site-footer-link">Hubungi Kami</a>
       <a href="javascript:void(0)" class="site-footer-link" onclick="openNewsList('semua')">Berita &amp; Pengumuman</a>
     </nav>
     <p class="site-footer-copyright">© <strong>BabKita App</strong>. All Rights Reserved.</p>
@@ -2836,12 +2929,12 @@
     <div class="modal-box">
       <div style="display:flex;justify-content:space-between;margin-bottom:14px;"><h3 id="writeModalTitle">Terbitkan Buku Baru</h3><button onclick="closeModal('writeModal')" style="border:none;background:none;font-size:18px;cursor:pointer;">X</button></div>
       <form onsubmit="addNewBook(event)">
-        <div class="form-group"><label>Judul Buku</label><input type="text" id="nTitle" required /></div>
+        <div class="form-group"><label>Judul Buku</label><input type="text" id="nTitle" required aria-label="Judul Buku" /></div>
                 <div class="form-group"><label>Kategori</label>
-          <select id="nCat"></select>
+          <select id="nCat" aria-label="Kategori"></select>
         </div>
-  <div class="form-group"><label>Penulis</label><input type="text" id="nAuthor" required /></div>
-        <div class="form-group"><label>Foto Cover Buku (Opsional)</label><input type="file" id="nCoverFile" accept="image/*" /></div>     
+  <div class="form-group"><label>Penulis</label><input type="text" id="nAuthor" required aria-label="Penulis" /></div>
+        <div class="form-group"><label>Foto Cover Buku (Opsional)</label><input type="file" id="nCoverFile" accept="image/*" aria-label="Foto Cover Buku" /></div>
         <div class="form-group"> <label>Isi Cerita (Bab 1)</label>
   <div class="editor-toolbar">
     <button type="button" onclick="editorCommand('nContent','bold')"><b>B</b></button>
@@ -2857,14 +2950,14 @@
 </div>
 <div class="form-group" style="margin:15px 0;padding:12px;background:#fff8e7;border-radius:10px;">
   <label style="display:flex;align-items:center;gap:8px;font-weight:bold;">
-    <input type="checkbox" id="nDonationEnabled">
+    <input type="checkbox" id="nDonationEnabled" aria-label="Aktifkan Donasi untuk Novel Ini">
     Aktifkan Donasi untuk Novel Ini
   </label>
   <small style="display:block;margin-top:6px;color:#666;">
     Pembaca dapat memberikan donasi sukarela. Penulis menerima 70% dan BabKita 30%.
   </small>
 </div>
-       <button type="submit" id="nSubmitBtn" class="btn btn-amber" style="width:100%;">Terbitkan Sekarang</button> 
+       <button type="submit" id="nSubmitBtn" class="btn btn-amber" style="width:100%;">Terbitkan Sekarang</button>
       </form>
     </div>
   </div>
@@ -2873,8 +2966,8 @@
     <div class="modal-box">
       <div style="display:flex;justify-content:space-between;margin-bottom:14px;"><h3>Tambah Bab Baru</h3><button onclick="closeModal('chapModal')" style="border:none;background:none;font-size:18px;cursor:pointer;">X</button></div>
       <form onsubmit="addChapter(event)">
-        <div class="form-group"><label>Judul Bab</label><input type="text" id="cTitle" required /></div>
-        
+        <div class="form-group"><label>Judul Bab</label><input type="text" id="cTitle" required aria-label="Judul Bab" /></div>
+
 <div class="form-group">
   <label>Isi Cerita</label>
   <div class="editor-toolbar">
@@ -2920,7 +3013,7 @@
       <div class="form-group">
         <label>Atau Masukkan Nominal Bebas (Minimal Rp5.000)</label>
         <input type="number" id="donationAmount" min="5000" step="1000"
-          placeholder="Contoh: 15000" oninput="updateDonationBreakdown()">
+          placeholder="Contoh: 15000" oninput="updateDonationBreakdown()" aria-label="Nominal donasi bebas">
       </div>
 
       <div style="background:#fff8e7;padding:12px;border-radius:10px;margin-bottom:15px;font-size:13px;">
@@ -3017,13 +3110,13 @@
       <div class="form-group">
         <label>Nama pengirim transfer</label>
         <input type="text" id="donationSenderName"
-          placeholder="Nama sesuai rekening pengirim">
+          placeholder="Nama sesuai rekening pengirim" aria-label="Nama pengirim transfer">
       </div>
 
       <div class="form-group">
         <label>Unggah bukti transfer</label>
         <input type="file" id="donationProof"
-          accept="image/jpeg,image/png,image/webp">
+          accept="image/jpeg,image/png,image/webp" aria-label="Unggah bukti transfer">
         <small style="color:#777;">
           Format JPG, PNG, atau WebP. Maksimal 2 MB.
         </small>
@@ -3059,7 +3152,7 @@
         <input type="hidden" id="editChapIndex" />
         <div class="form-group">
           <label>Judul Bab</label>
-          <input type="text" id="editChapTitle" required />
+          <input type="text" id="editChapTitle" required aria-label="Judul Bab" />
         </div>
         <div class="form-group">
           <label>Isi Cerita</label>
@@ -3089,7 +3182,7 @@
       <form onsubmit="saveEditCategory(event)">
         <div class="form-group">
           <label>Nama Kategori</label>
-          <input type="text" id="editCategoryName" maxlength="60" required />
+          <input type="text" id="editCategoryName" maxlength="60" required aria-label="Nama Kategori" />
         </div>
         <p id="editCategoryUsageNote" style="font-size:12px;color:#64748b;line-height:1.6;margin-bottom:14px;"></p>
         <button type="submit" class="btn btn-amber" style="width:100%;">Simpan Perubahan</button>
@@ -3107,11 +3200,11 @@
       <form onsubmit="saveNews(event)">
         <div class="form-group">
           <label>Judul</label>
-          <input type="text" id="newsTitle" required />
+          <input type="text" id="newsTitle" required aria-label="Judul berita atau pengumuman" />
         </div>
         <div class="form-group">
           <label>Jenis</label>
-          <select id="newsType">
+          <select id="newsType" aria-label="Jenis berita">
             <option value="berita">Berita</option>
             <option value="pengumuman">Pengumuman</option>
             <option value="promosi">Promosi</option>
@@ -3119,7 +3212,7 @@
         </div>
         <div class="form-group">
           <label>Ringkasan (Opsional)</label>
-          <input type="text" id="newsSummary" />
+          <input type="text" id="newsSummary" aria-label="Ringkasan berita" />
         </div>
         <div class="form-group">
           <label>Isi</label>
@@ -3137,11 +3230,11 @@
         </div>
         <div class="form-group">
           <label>URL Gambar Cover (Opsional, http/https)</label>
-          <input type="text" id="newsCoverUrl" placeholder="https://..." />
+          <input type="text" id="newsCoverUrl" placeholder="https://..." aria-label="URL gambar cover berita" />
         </div>
         <div class="form-group">
           <label>Status</label>
-          <select id="newsStatus">
+          <select id="newsStatus" aria-label="Status berita">
             <option value="draft">Draft</option>
             <option value="published">Publikasikan</option>
           </select>
@@ -3161,7 +3254,7 @@
       <form onsubmit="savePage(event)">
         <div class="form-group">
           <label>Judul Halaman</label>
-          <input type="text" id="pageTitle" required />
+          <input type="text" id="pageTitle" required aria-label="Judul halaman" />
         </div>
         <div class="form-group">
           <label>Isi Halaman</label>
@@ -3179,7 +3272,7 @@
         </div>
         <div class="form-group">
           <label>Status</label>
-          <select id="pageStatus">
+          <select id="pageStatus" aria-label="Status halaman">
             <option value="draft">Draft</option>
             <option value="published">Publikasikan</option>
           </select>
@@ -3291,38 +3384,38 @@
         <div class="store-form-grid">
           <div class="form-group">
             <label>Judul Produk</label>
-            <input type="text" id="storeTitle" required />
+            <input type="text" id="storeTitle" required aria-label="Judul produk" />
           </div>
           <div class="form-group">
             <label>Jenis Produk</label>
-            <select id="storeType" onchange="onStoreTypeChange()">
+            <select id="storeType" onchange="onStoreTypeChange()" aria-label="Jenis produk">
               <option value="digital">Buku Digital</option>
               <option value="physical">Buku Fisik</option>
             </select>
           </div>
           <div class="form-group">
             <label>Penulis</label>
-            <input type="text" id="storeAuthor" />
+            <input type="text" id="storeAuthor" aria-label="Penulis" />
           </div>
           <div class="form-group">
             <label>Penerbit</label>
-            <input type="text" id="storePublisher" />
+            <input type="text" id="storePublisher" aria-label="Penerbit" />
           </div>
           <div class="form-group">
             <label>Kategori</label>
-            <input type="text" id="storeCategory" />
+            <input type="text" id="storeCategory" aria-label="Kategori" />
           </div>
           <div class="form-group">
             <label>Harga (Rp)</label>
-            <input type="number" id="storePrice" min="0" step="500" required />
+            <input type="number" id="storePrice" min="0" step="500" required aria-label="Harga" />
           </div>
           <div class="form-group">
             <label>Format / Keterangan</label>
-            <input type="text" id="storeFormat" placeholder="Contoh: PDF / EPUB atau 15x23 cm" />
+            <input type="text" id="storeFormat" placeholder="Contoh: PDF / EPUB atau 15x23 cm" aria-label="Format atau keterangan" />
           </div>
           <div class="form-group">
             <label>Status</label>
-            <select id="storeStatus">
+            <select id="storeStatus" aria-label="Status produk">
               <option value="draft">Draft</option>
               <option value="active">Aktif</option>
             </select>
@@ -3330,18 +3423,18 @@
         </div>
         <div id="storeDigitalFields" class="form-group">
           <label>e-ISBN (Buku Digital)</label>
-          <input type="text" id="storeEisbn" maxlength="32" placeholder="Contoh: 978-623-1234-56-7 (opsional)" />
+          <input type="text" id="storeEisbn" maxlength="32" placeholder="Contoh: 978-623-1234-56-7 (opsional)" aria-label="e-ISBN buku digital" />
         </div>
         <div id="storePhysicalFields" style="display:none;border-top:1px solid #e2e8f0;margin-top:4px;padding-top:12px;">
           <div style="font-size:12px;font-weight:800;color:#78350f;margin-bottom:10px;">Data Buku Fisik &amp; Pengiriman</div>
           <div class="form-group">
             <label>ISBN (Buku Cetak)</label>
-            <input type="text" id="storeIsbn" maxlength="32" placeholder="Contoh: 978-623-1234-56-7 (opsional)" />
+            <input type="text" id="storeIsbn" maxlength="32" placeholder="Contoh: 978-623-1234-56-7 (opsional)" aria-label="ISBN buku cetak" />
           </div>
           <div class="store-form-grid">
             <div class="form-group">
               <label>Pihak Pengirim *</label>
-              <select id="storeShipperType" onchange="onStoreShipperChange()">
+              <select id="storeShipperType" onchange="onStoreShipperChange()" aria-label="Pihak pengirim">
                 <option value="publisher">Penerbit</option>
                 <option value="author">Penulis</option>
                 <option value="babkita">BabKita</option>
@@ -3349,41 +3442,41 @@
             </div>
             <div class="form-group">
               <label>Nama Pengirim *</label>
-              <input type="text" id="storeShipperName" placeholder="Nama penerbit / penulis / BabKita" />
+              <input type="text" id="storeShipperName" placeholder="Nama penerbit / penulis / BabKita" aria-label="Nama pengirim" />
             </div>
             <div class="form-group">
               <label>Kota Asal Pengiriman *</label>
-              <input type="text" id="storeOriginCity" placeholder="Contoh: Bandung" />
+              <input type="text" id="storeOriginCity" placeholder="Contoh: Bandung" aria-label="Kota asal pengiriman" />
             </div>
             <div class="form-group">
               <label>Provinsi Asal</label>
-              <input type="text" id="storeOriginProvince" placeholder="Contoh: Jawa Barat" />
+              <input type="text" id="storeOriginProvince" placeholder="Contoh: Jawa Barat" aria-label="Provinsi asal pengiriman" />
             </div>
             <div class="form-group">
               <label>Berat Buku (gram) *</label>
-              <input type="number" id="storeWeightGram" min="1" step="1" placeholder="Contoh: 300" />
+              <input type="number" id="storeWeightGram" min="1" step="1" placeholder="Contoh: 300" aria-label="Berat buku dalam gram" />
             </div>
             <div class="form-group">
               <label>Stok Buku Fisik *</label>
-              <input type="number" id="storeStock" min="0" step="1" placeholder="Jumlah stok tersedia" />
+              <input type="number" id="storeStock" min="0" step="1" placeholder="Jumlah stok tersedia" aria-label="Stok buku fisik" />
             </div>
           </div>
           <div class="form-group">
             <label>Alamat Asal Pengiriman *</label>
-            <textarea id="storeOriginAddress" rows="2" style="width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:10px;font-family:inherit;font-size:13px;" placeholder="Alamat lengkap asal pengiriman"></textarea>
+            <textarea id="storeOriginAddress" rows="2" style="width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:10px;font-family:inherit;font-size:13px;" placeholder="Alamat lengkap asal pengiriman" aria-label="Alamat asal pengiriman"></textarea>
           </div>
         </div>
         <div class="form-group">
           <label>Link Pembelian (opsional, belum diaktifkan pada tahap pertama)</label>
-          <input type="text" id="storeBuyUrl" placeholder="https://..." />
+          <input type="text" id="storeBuyUrl" placeholder="https://..." aria-label="Link pembelian" />
         </div>
         <div class="form-group">
           <label>URL Cover (http/https, opsional)</label>
-          <input type="text" id="storeCoverUrl" placeholder="https://..." />
+          <input type="text" id="storeCoverUrl" placeholder="https://..." aria-label="URL cover produk" />
         </div>
         <div class="form-group">
           <label>Deskripsi Produk</label>
-          <textarea id="storeDescription" rows="3" style="width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:10px;font-family:inherit;font-size:13px;"></textarea>
+          <textarea id="storeDescription" rows="3" style="width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:10px;font-family:inherit;font-size:13px;" aria-label="Deskripsi produk"></textarea>
         </div>
         <button type="submit" id="storeSubmitBtn" class="btn btn-amber" style="width:100%;">Simpan</button>
       </form>
@@ -3401,35 +3494,35 @@
         <div class="store-form-grid">
           <div class="form-group">
             <label>Judul Ebook *</label>
-            <input type="text" id="ebookTitle" required />
+            <input type="text" id="ebookTitle" required aria-label="Judul ebook" />
           </div>
           <div class="form-group">
             <label>Penulis</label>
-            <input type="text" id="ebookAuthor" />
+            <input type="text" id="ebookAuthor" aria-label="Penulis ebook" />
           </div>
           <div class="form-group">
             <label>Penerbit</label>
-            <input type="text" id="ebookPublisher" />
+            <input type="text" id="ebookPublisher" aria-label="Penerbit ebook" />
           </div>
           <div class="form-group">
             <label>Kategori</label>
-            <input type="text" id="ebookCategory" />
+            <input type="text" id="ebookCategory" aria-label="Kategori ebook" />
           </div>
           <div class="form-group">
             <label>Harga (Rp) *</label>
-            <input type="number" id="ebookPrice" min="0" step="500" required placeholder="Isi 0 untuk gratis" />
+            <input type="number" id="ebookPrice" min="0" step="500" required placeholder="Isi 0 untuk gratis" aria-label="Harga ebook" />
           </div>
           <div class="form-group">
             <label>Format *</label>
-            <input type="text" id="ebookFormat" placeholder="Contoh: PDF / EPUB" required />
+            <input type="text" id="ebookFormat" placeholder="Contoh: PDF / EPUB" required aria-label="Format ebook" />
           </div>
           <div class="form-group">
             <label>e-ISBN (opsional)</label>
-            <input type="text" id="ebookEisbn" maxlength="32" placeholder="Contoh: 978-623-1234-56-7" />
+            <input type="text" id="ebookEisbn" maxlength="32" placeholder="Contoh: 978-623-1234-56-7" aria-label="e-ISBN ebook" />
           </div>
           <div class="form-group">
             <label>Status</label>
-            <select id="ebookStatus">
+            <select id="ebookStatus" aria-label="Status ebook">
               <option value="draft">Draft</option>
               <option value="active">Aktif</option>
             </select>
@@ -3437,7 +3530,7 @@
         </div>
         <div class="form-group">
           <label>URL File Buku (Google Drive / PDF / EPUB, opsional)</label>
-          <input type="text" id="ebookFileUrl" placeholder="https://drive.google.com/file/d/ID_FILE/view" />
+          <input type="text" id="ebookFileUrl" placeholder="https://drive.google.com/file/d/ID_FILE/view" aria-label="URL file ebook" />
           <span style="font-size:11px;color:#64748b;">Gunakan tautan file Google Drive (bukan folder) atau tautan PDF/EPUB. File tidak disimpan di Firestore.</span>
           <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:4px;">
             <button type="button" class="btn btn-outline" onclick="testEbookFileForm()">Uji File</button>
@@ -3451,11 +3544,11 @@
         </div>
         <div class="form-group">
           <label>URL Cover (http/https, opsional)</label>
-          <input type="text" id="ebookCoverUrl" placeholder="https://..." />
+          <input type="text" id="ebookCoverUrl" placeholder="https://..." aria-label="URL cover ebook" />
         </div>
         <div class="form-group">
           <label>Deskripsi Ebook</label>
-          <textarea id="ebookDescription" rows="3" style="width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:10px;font-family:inherit;font-size:13px;"></textarea>
+          <textarea id="ebookDescription" rows="3" style="width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:10px;font-family:inherit;font-size:13px;" aria-label="Deskripsi ebook"></textarea>
         </div>
         <button type="submit" id="ebookSubmitBtn" class="btn btn-amber" style="width:100%;">Simpan</button>
       </form>
@@ -3535,19 +3628,21 @@
   document.write('<scr' + 'ipt src="' + u + 'firebase-firestore-compat.js"></scr' + 'ipt>');
   document.write('<scr' + 'ipt src="' + u + 'firebase-auth-compat.js"></scr' + 'ipt>');
 </script>
-<script src="shared.js?v=20261226b"></script>
-<script src="categories.js?v=20261226b"></script>
-<script src="news.js?v=20261226b"></script>
-<script src="pages.js?v=20261226b"></script>
-<script src="store.js?v=20261226b"></script>
-<script src="ebook.js?v=20261226b"></script>
-<script src="eperpus.js?v=20261226b"></script>
-<script src="store-orders.js?v=20261226b"></script>
-<script src="admin-ui.js?v=20261226b"></script>
-<script src="admin-dashboard.js?v=20261226b"></script>
-<script src="reading-history.js?v=20261226b"></script>
-<script src="community.js?v=20261226b"></script>
-<script src="app.js?v=20261226b"></script>
+<script src="shared.js?v=20261226c"></script>
+<script src="categories.js?v=20261226c"></script>
+<script src="news.js?v=20261226c"></script>
+<script src="pages.js?v=20261226c"></script>
+<script src="store.js?v=20261226c"></script>
+<script src="ebook.js?v=20261226c"></script>
+<script src="eperpus.js?v=20261226c"></script>
+<script src="store-orders.js?v=20261226c"></script>
+<script src="admin-ui.js?v=20261226c"></script>
+<script src="admin-dashboard.js?v=20261226c"></script>
+<script src="reading-history.js?v=20261226c"></script>
+<script src="community.js?v=20261226c"></script>
+<script src="app.js?v=20261226c"></script>
+<script src="account-deletion.js?v=20261226c"></script>
+<script src="ugc-safety.js?v=20261226c"></script>
   <script>
 (function () {
   let bannerTimer = null;

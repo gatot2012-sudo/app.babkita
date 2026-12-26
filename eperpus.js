@@ -575,8 +575,17 @@ function buildMyEbookCard(item) {
   var coverSrc = safeImageSrc(item.coverUrl);
   if (coverSrc) {
     var img = document.createElement("img");
-    img.src = coverSrc;
     img.alt = "Cover " + (item.title || "ebook");
+    img.addEventListener("error", function() {
+      if (img.parentNode === coverWrap) coverWrap.removeChild(img);
+      if (!coverWrap.querySelector(".store-cover-fallback")) {
+        var fb = document.createElement("div");
+        fb.className = "store-cover-fallback";
+        fb.textContent = item.title || "Ebook";
+        coverWrap.appendChild(fb);
+      }
+    });
+    img.src = coverSrc;
     coverWrap.appendChild(img);
   } else {
     var fallback = document.createElement("div");

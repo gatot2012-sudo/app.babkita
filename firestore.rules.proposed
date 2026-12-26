@@ -91,6 +91,28 @@ service cloud.firestore {
       return v == 'opened' || v == 'reading' || v == 'finished';
     }
 
+    function bkIsContentReportTargetType(v) {
+      return v in ['post', 'comment', 'book', 'book_comment'];
+    }
+
+    function bkIsContentReportReason(v) {
+      return v in ['spam', 'harassment', 'hate', 'sexual', 'violence', 'copyright', 'other'];
+    }
+
+    function bkIsContentReportStatus(v) {
+      return v == 'resolved' || v == 'dismissed';
+    }
+
+    function bkContentReportTargetOk(d) {
+      return (d.targetType == 'post' && d.targetParentId == '' && d.targetCommentIndex == -1)
+        || (d.targetType == 'comment' && bkIsNonEmptyString(d.targetParentId, 300) && d.targetCommentIndex == -1)
+        || (d.targetType == 'book' && d.targetParentId == '' && d.targetCommentIndex == -1)
+        || (d.targetType == 'book_comment'
+          && d.targetParentId == d.targetId
+          && bkIsNumberValue(d.targetCommentIndex)
+          && d.targetCommentIndex >= 0);
+    }
+
     function bkPostPath(postId) {
       return /databases/$(database)/documents/communityPosts/$(postId);
     }
@@ -147,6 +169,71 @@ service cloud.firestore {
             && data.lastChapterNumber >= 1
             && data.lastChapterId.size() > 0)
         );
+    }
+
+    /* ===================== Laporan Konten (UGC) ===================== */
+
+    match /contentReports/{reportId} {
+      // Admin dapat membaca semua laporan; pelapor hanya dapat membaca
+      // laporannya sendiri.
+      allow read: if bkIsMainAdmin()
+        || (bkIsSignedIn() && resource.data.reporterUid == request.auth.uid);
+
+      // Pengguna masuk dapat membuat laporan dengan field yang dibatasi.
+      allow create: if bkIsSignedIn()
+        && request.resource.data.keys().hasAll([
+          'reporterUid', 'reporterName', 'targetType', 'targetId',
+          'targetParentId', 'targetCommentIndex', 'targetAuthorUid',
+          'targetAuthorName', 'targetPreview', 'reason', 'details',
+          'status', 'createdAt', 'updatedAt'
+        ])
+        && request.resource.data.keys().hasOnly([
+          'reporterUid', 'reporterName', 'targetType', 'targetId',
+          'targetParentId', 'targetCommentIndex', 'targetAuthorUid',
+          'targetAuthorName', 'targetPreview', 'reason', 'details',
+          'status', 'createdAt', 'updatedAt'
+        ])
+        && request.resource.data.reporterUid == request.auth.uid
+        && bkIsNonEmptyString(request.resource.data.reporterName, 200)
+        && bkIsContentReportTargetType(request.resource.data.targetType)
+        && bkIsNonEmptyString(request.resource.data.targetId, 300)
+        && bkIsOptionalString(request.resource.data.targetParentId, 300)
+        && bkContentReportTargetOk(request.resource.data)
+        && bkIsOptionalString(request.resource.data.targetAuthorUid, 128)
+        && bkIsOptionalString(request.resource.data.targetAuthorName, 200)
+        && bkIsOptionalString(request.resource.data.targetPreview, 500)
+        && bkIsContentReportReason(request.resource.data.reason)
+        && bkIsOptionalString(request.resource.data.details, 500)
+        && request.resource.data.status == 'open'
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time;
+
+      // Hanya Main Admin yang dapat meninjau laporan (status + catatan review).
+      allow update: if bkIsMainAdmin()
+        && resource.data.status == 'open'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'status', 'reviewedByUid', 'reviewedByName', 'reviewedAt', 'resolutionNote'
+        ])
+        && bkIsContentReportStatus(request.resource.data.status)
+        && request.resource.data.reviewedByUid == request.auth.uid
+        && bkIsNonEmptyString(request.resource.data.reviewedByName, 200)
+        && request.resource.data.reviewedAt == request.time
+        && bkIsOptionalString(request.resource.data.resolutionNote, 500);
+
+      allow delete: if bkIsMainAdmin();
+    }
+
+    /* ===================== Komentar (collection group) =====================
+     * Dipakai untuk penghapusan akun: pengguna dapat membaca dan menghapus
+     * komentar miliknya sendiri di seluruh koleksi komentar (termasuk
+     * komentar pada postingan orang lain). Aturan komentar biasa di bawah
+     * tetap berlaku dan digabung (OR) dengan aturan collection group ini.
+     */
+    match /{path=**}/comments/{commentId} {
+      allow read: if bkIsSignedIn()
+        && resource.data.authorUid == request.auth.uid;
+      allow delete: if bkIsSignedIn()
+        && resource.data.authorUid == request.auth.uid;
     }
 
     /* ===================== Komunitas ===================== */

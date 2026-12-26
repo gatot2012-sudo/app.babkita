@@ -134,18 +134,23 @@ function buildHomeNewsCard(item) {
 
   var thumb = document.createElement("div");
   thumb.className = "home-news-thumb";
+  function homeNewsThumbFallback() {
+    thumb.innerHTML = "";
+    var label = document.createElement("span");
+    label.className = "home-news-thumb-label";
+    label.textContent = "Berita";
+    thumb.appendChild(label);
+  }
   var src = homeNewsImageSrc(item);
   if (src) {
     var img = document.createElement("img");
     img.src = src;
     img.alt = item.title || "Gambar berita";
     img.loading = "lazy";
+    img.addEventListener("error", homeNewsThumbFallback);
     thumb.appendChild(img);
   } else {
-    var label = document.createElement("span");
-    label.className = "home-news-thumb-label";
-    label.textContent = "Berita";
-    thumb.appendChild(label);
+    homeNewsThumbFallback();
   }
 
   var body = document.createElement("div");
@@ -249,9 +254,13 @@ function renderHomeAnnouncementCarousel(items) {
       slide.classList.add("has-image");
       var bg = document.createElement("img");
       bg.className = "home-ann-bg";
-      bg.src = src;
       bg.alt = item.title || "Gambar pengumuman";
       bg.loading = "lazy";
+      bg.addEventListener("error", function() {
+        if (bg.parentNode) bg.parentNode.removeChild(bg);
+        slide.classList.remove("has-image");
+      });
+      bg.src = src;
       slide.appendChild(bg);
     }
 
@@ -551,9 +560,15 @@ function openNewsDetail(docId) {
   if (coverEl) {
     var src = safeImageSrc(item.coverUrl);
     if (src) {
+      coverEl.onerror = function() {
+        coverEl.onerror = null;
+        coverEl.removeAttribute("src");
+        coverEl.style.display = "none";
+      };
       coverEl.src = src;
       coverEl.style.display = "block";
     } else {
+      coverEl.onerror = null;
       coverEl.removeAttribute("src");
       coverEl.style.display = "none";
     }

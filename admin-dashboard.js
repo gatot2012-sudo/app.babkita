@@ -10,6 +10,9 @@ function onViewShown(v) {
   else if (v === "adminNews") loadAdminNews();
   else if (v === "adminPages") loadAdminPages();
   else if (v === "adminUsers") renderAdminUsers();
+  else if (v === "adminReports") {
+    if (typeof loadAdminReports === "function") loadAdminReports();
+  }
   else if (v === "adminDonations") loadAdminDonations();
   else if (v === "adminStore") {
     if (typeof loadAdminStoreProducts === "function") loadAdminStoreProducts();

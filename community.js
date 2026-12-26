@@ -260,6 +260,9 @@ function buildCommunityInfoCard(item) {
     img.src = src;
     img.alt = item.title || "Gambar informasi";
     img.loading = "lazy";
+    img.addEventListener("error", function() {
+      if (thumb.parentNode) thumb.parentNode.removeChild(thumb);
+    });
     thumb.appendChild(img);
     card.appendChild(thumb);
   }
@@ -478,17 +481,22 @@ function renderCommunityPosts() {
     container.appendChild(warn);
   }
 
-  if (!communityPosts.length) {
+  var visiblePosts = communityPosts.filter(function(post) {
+    return typeof ugcIsBlocked !== "function" || !ugcIsBlocked(post.authorUid);
+  });
+
+  if (!visiblePosts.length) {
     var empty = document.createElement("p");
     empty.className = "community-state";
-    empty.textContent = "Belum ada diskusi. Jadilah pembuka diskusi pertama di komunitas BabKita.";
+    empty.textContent = communityPosts.length
+      ? "Semua diskusi yang termuat berasal dari pengguna yang Anda blokir. Buka blokir melalui Saya → Pengaturan atau muat lebih banyak diskusi."
+      : "Belum ada diskusi. Jadilah pembuka diskusi pertama di komunitas BabKita.";
     container.appendChild(empty);
-    return;
+  } else {
+    visiblePosts.forEach(function(post) {
+      container.appendChild(buildCommunityPostCard(post));
+    });
   }
-
-  communityPosts.forEach(function(post) {
-    container.appendChild(buildCommunityPostCard(post));
-  });
 
   if (loadMoreWrap && communityHasMore) {
     var moreBtn = document.createElement("button");
@@ -585,6 +593,9 @@ function buildCommunityPostCard(post) {
     });
     footer.appendChild(deleteBtn);
   }
+  if (typeof ugcAppendCommunityPostActions === "function") {
+    ugcAppendCommunityPostActions(footer, post);
+  }
   card.appendChild(footer);
 
   var state = communityGetCommentState(post.postId);
@@ -665,7 +676,16 @@ function buildCommunityCommentPanel(post, panel) {
     empty.textContent = "Belum ada komentar.";
     panel.appendChild(empty);
   } else {
-    state.items.forEach(function(comment) {
+    var visibleComments = state.items.filter(function(comment) {
+      return typeof ugcIsBlocked !== "function" || !ugcIsBlocked(comment.authorUid);
+    });
+    if (visibleComments.length < state.items.length) {
+      var hiddenNote = document.createElement("p");
+      hiddenNote.className = "community-comment-state";
+      hiddenNote.textContent = (state.items.length - visibleComments.length) + " komentar dari pengguna yang Anda blokir disembunyikan.";
+      panel.appendChild(hiddenNote);
+    }
+    visibleComments.forEach(function(comment) {
       panel.appendChild(buildCommunityCommentRow(post, comment));
     });
   }
@@ -748,6 +768,8 @@ function buildCommunityCommentRow(post, comment) {
   time.textContent = communityFormatTime(comment.createdAt);
   top.appendChild(time);
 
+  var commentActions = document.createElement("div");
+  commentActions.className = "community-comment-actions";
   if (typeof currentUser !== "undefined" && currentUser &&
       (currentUser.uid === comment.authorUid || isMainAdmin(currentUser))) {
     var del = document.createElement("button");
@@ -757,7 +779,13 @@ function buildCommunityCommentRow(post, comment) {
     del.addEventListener("click", function() {
       communityDeleteComment(post.postId, comment.commentId);
     });
-    top.appendChild(del);
+    commentActions.appendChild(del);
+  }
+  if (typeof ugcAppendCommunityCommentActions === "function") {
+    ugcAppendCommunityCommentActions(commentActions, post, comment);
+  }
+  if (commentActions.childNodes.length) {
+    top.appendChild(commentActions);
   }
 
   var textEl = document.createElement("div");
@@ -1232,6 +1260,10 @@ function openCommunityProfile(info) {
     role.textContent = "Anggota Komunitas BabKita";
   }
   content.appendChild(role);
+
+  if (typeof ugcAppendProfileBlockButton === "function") {
+    ugcAppendProfileBlockButton(content, info);
+  }
 
   if (typeof openModal === "function") openModal("communityProfileModal");
   else modal.classList.remove("hidden");

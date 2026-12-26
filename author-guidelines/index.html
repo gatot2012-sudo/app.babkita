@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Panduan Resmi BabKita – BabKita</title>
+  <meta name="description" content="Panduan Resmi BabKita BabKita App." />
+  <link rel="canonical" href="https://app.babkita.com/author-guidelines/" />
+  <link rel="icon" href="/favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <meta name="theme-color" content="#f59e0b" />
+  <style>
+    :root {
+      --amber: #f59e0b;
+      --amber-dark: #d97706;
+      --amber-light: #fef3c7;
+      --bg: #fdfbf7;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #fde68a;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+      overflow-x: clip;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      border-bottom: 2px solid var(--border);
+    }
+    .nav-top {
+      max-width: 900px;
+      margin: auto;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 20px;
+      color: var(--text);
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .logo img { width: 38px; height: 38px; border-radius: 10px; object-fit: cover; }
+    .logo span { color: var(--amber-dark); }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .btn:hover { border-color: var(--amber); background: var(--amber-light); }
+    main { max-width: 900px; margin: 0 auto; padding: 22px 16px 40px; }
+    .back-link { margin-bottom: 14px; }
+    .panel {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px 20px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, .04);
+    }
+    h1 { font-size: 24px; line-height: 1.3; margin: 0 0 6px; }
+    .meta { font-size: 12px; color: var(--muted); margin-bottom: 18px; }
+    .content { font-size: 15px; line-height: 1.75; overflow-wrap: anywhere; }
+    .content p { margin: 0 0 12px; }
+    .content h2 { font-size: 20px; margin: 24px 0 10px; line-height: 1.35; }
+    .content h3 { font-size: 17px; margin: 20px 0 8px; line-height: 1.4; }
+    .content ul, .content ol { margin: 0 0 14px 22px; }
+    .content li { margin-bottom: 6px; }
+    .content strong { font-weight: 800; }
+    .content hr { border: none; border-top: 1px solid #e2e8f0; margin: 22px 0; }
+    .content a { color: var(--amber-dark); font-weight: 600; }
+    .notice {
+      background: #fffbeb;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 18px;
+      font-size: 14px;
+    }
+    .site-footer {
+      margin: 18px auto 0;
+      padding: 22px 16px 28px;
+      border-top: 1px solid #e2e8f0;
+      text-align: center;
+      color: var(--muted);
+    }
+    .site-footer-tagline { margin: 0 0 12px; font-size: 13px; font-weight: 700; color: #475569; }
+    .site-footer-nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 18px; font-size: 12px; line-height: 1.4; }
+    .site-footer-link { color: #b45309; text-decoration: none; font-weight: 600; padding: 3px 2px; border-radius: 6px; }
+    .site-footer-link:hover { color: #92400e; background: var(--amber-light); }
+    .site-footer-copyright {
+      max-width: 560px;
+      margin: 16px auto 0;
+      padding-top: 12px;
+      border-top: 1px solid #e2e8f0;
+      font-size: 11px;
+      line-height: 1.5;
+      color: #64748b;
+    }
+    .site-footer-copyright strong { color: #475569; font-weight: 700; }
+    @media (max-width: 600px) {
+      .panel { padding: 18px 14px; }
+      h1 { font-size: 21px; }
+      .content { font-size: 14.5px; }
+      .site-footer { padding: 18px 12px 28px; }
+      .site-footer-nav { gap: 6px 14px; font-size: 11.5px; }
+      .site-footer-copyright { font-size: 10.5px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav-top">
+      <a class="logo" href="/"><img src="/icon-192.png" alt="Logo BabKita" /><div>Bab<span>Kita</span></div></a>
+      <a class="btn" href="/">Buka Aplikasi</a>
+    </div>
+  </header>
+  <main>
+    <a class="btn back-link" href="/">← Kembali ke Beranda</a>
+    <article class="panel">
+      <h1>Panduan Resmi BabKita</h1>
+      <div class="meta">Terakhir diperbarui: 24 Desember 2026</div>
+      
+      <div class="content">
+<p><strong>Panduan instal aplikasi dan mulai menulis cerita</strong></p>
+<p><strong>YUK, MULAI MENULIS DI BABKITA!</strong></p>
+<p><strong>Satu Aplikasi, Sejuta Cerita, Banyak Inspirasi.</strong></p>
+<p>Punya cerita menarik? Pengalaman hidup yang menginspirasi? Ide novel yang selama ini hanya tersimpan di kepala?</p>
+<p>Sekarang saatnya menuangkannya menjadi karya!</p>
+<p>BabKita hadir sebagai ruang kreatif bagi siapa saja yang ingin menulis, berbagi cerita, mendapatkan apresiasi, dan memperoleh dukungan dari pembaca.</p>
+<p>Tidak perlu menjadi penulis profesional untuk memulai. Cukup punya ide, kemauan, dan keberanian untuk menulis.</p>
+<p>Berikut panduan mudah instal aplikasi dan mulai menulis di BabKita.</p>
+<p><strong>BAGIAN 1. CARA INSTAL APLIKASI BABKITA</strong></p>
+<p>Aplikasi BabKita dapat diakses melalui alamat:</p>
+<p><a href="https://app.babkita.com">https://app.babkita.com</a></p>
+<p>Ikuti langkah-langkah berikut:</p>
+<p><strong>LANGKAH 1 — Buka BabKita</strong></p>
+<p>Buka Google Chrome di ponsel Anda. Ketik alamat app.babkita.com pada kolom pencarian atau alamat website.</p>
+<p>Tunggu sampai halaman utama BabKita terbuka.</p>
+<p><strong>LANGKAH 2 — Instal Aplikasi</strong></p>
+<p>Setelah halaman terbuka, perhatikan bagian kanan atas Google Chrome.</p>
+<ol><li>Klik ikon tiga titik yang tersusun vertikal.</li><li>Gulir menu ke bawah.</li><li>Cari pilihan Instal aplikasi, Install app, atau Tambahkan ke layar utama. Nama menu bisa berbeda sesuai perangkat.</li><li>Klik pilihan tersebut dan ikuti petunjuk instalasi.</li></ol>
+<p><strong>LANGKAH 3 — Sematkan di Layar Utama</strong></p>
+<p>Jika muncul pilihan untuk menambahkan atau menyematkan aplikasi ke layar utama, pilih konfirmasi.</p>
+<p>Tunggu sampai proses selesai.</p>
+<p><strong>LANGKAH 4 — Buka Aplikasi BabKita</strong></p>
+<p>Cari ikon BabKita berwarna kuning dengan gambar buku terbuka dan pena di layar ponsel Anda.</p>
+<p>Klik ikon tersebut.</p>
+<p>Selamat! BabKita kini siap menemani perjalanan kreatif Anda.</p>
+<hr>
+<p><strong>BAGIAN 2. CARA DAFTAR DAN MASUK</strong></p>
+<p>Setelah aplikasi terbuka:</p>
+<ol><li>Klik tombol Masuk/Daftar</li><li>Pilih masuk menggunakan akun Google.</li><li>Gunakan alamat Gmail yang masih aktif.</li><li>Ikuti proses autentikasi sampai berhasil masuk.</li></ol>
+<p>Tidak perlu bingung membuat akun dengan proses yang rumit. Gunakan akun Google Anda untuk memulai.</p>
+<p>Setelah berhasil masuk, Anda sudah bisa menjelajahi BabKita dan mulai menulis.</p>
+<hr>
+<p><strong>BAGIAN 3. CARA MENULIS CERITA DI BABKITA</strong></p>
+<p>Inilah bagian yang paling ditunggu!</p>
+<p><strong>LANGKAH 1 — Klik MENU MENULIS</strong></p>
+<p>Pada halaman utama aplikasi, klik tombol Menulis.</p>
+<p>Anda akan diarahkan ke formulir untuk membuat cerita atau novel baru.</p>
+<p><strong>LANGKAH 2 — Isi Identitas Cerita</strong></p>
+<p>Lengkapi formulir yang tersedia:</p>
+<ul><li>Judul:  Tuliskan judul novel atau cerita yang menarik.</li><li>Kategori:  Pilih kategori yang sesuai, misalnya romantis, religi, sejarah, rumah tangga, remaja, fantasi, horor, atau kategori lainnya.</li><li>Cover: Unggah gambar sampul yang mewakili cerita Anda. Ukuran sekitar 200 kb modem vertikal.</li><li>Isi Cerita: Mulailah menulis cerita pada kolom yang disediakan.</li></ul>
+<p>Buat judul yang memancing rasa penasaran. Gunakan cover yang menarik agar pembaca tertarik membuka karya Anda.</p>
+<p>Dan untuk menambah Bab, klik tambah Bab dan lanjutkan seperti langkah sebelumnya.</p>
+<p><strong>LANGKAH 3 — Aktifkan Fitur Donasi (Opsional)</strong></p>
+<p>Ingin mendapatkan dukungan dari pembaca?</p>
+<p>Anda bisa mengaktifkan fitur donasi.</p>
+<p>Melalui fitur ini, pembaca yang menyukai karya Anda dapat memberikan dukungan berupa donasi seikhlasnya.</p>
+<p>Pembagian donasi reguler:</p>
+<ul><li>70% untuk penulis.</li><li>30% untuk pengembangan dan operasional aplikasi BabKita.</li></ul>
+<p>Khusus karya atau kegiatan amal dan sosial, penulis dapat mengajukan skema donasi 100% untuk kegiatan tersebut sesuai ketentuan BabKita.</p>
+<p>Fitur donasi bersifat pilihan. Anda tetap bisa berkarya tanpa mengaktifkannya.</p>
+<p><strong>LANGKAH 4 — Terbitkan Karya</strong></p>
+<p>Periksa kembali judul, kategori, cover, dan isi cerita.</p>
+<p>Jika semuanya sudah sesuai, ikuti petunjuk penyimpanan atau penerbitan yang tersedia di bagian bawah halaman ada aplikasi.</p>
+<p>Selamat! Karya pertama Anda kini siap menjadi bagian dari keluarga besar BabKita.</p>
+<hr>
+<p><strong>BAGIAN 4. MENGAPA HARUS MENULIS DI BABKITA?</strong></p>
+<p>Menulis bukan sekadar merangkai kata. Menulis adalah cara mengabadikan gagasan, pengalaman, ilmu, dan perasaan agar bermanfaat bagi orang lain.</p>
+<p><strong>Dengan BabKita, Anda berkesempatan:</strong></p>
+<ol><li>Berbagi cerita: Sampaikan pengalaman dan imajinasi kepada pembaca.</li><li>Menyebarkan inspirasi: Jadikan tulisan sebagai sumber motivasi dan pembelajaran.</li><li>Mendapatkan pembaca: Perkenalkan karya dan bangun komunitas pembaca.</li><li>Mendapatkan apresiasi: Pembaca dapat memberikan subscribe dan dukungan donasi sesuai fitur yang tersedia.</li><li>Menghasilkan pendapatan: Dapatkan bagian 70% dari donasi yang disetujui sesuai ketentuan.</li><li>Berbagi untuk sesama: Manfaatkan karya dan donasi untuk kegiatan sosial serta amal.</li></ol>
+<p>Ingat, setiap penulis hebat selalu memulai dari satu tulisan pertama.</p>
+<hr>
+<p><strong>BAGIAN 5. PESAN UNTUK CALON PENULIS</strong></p>
+<p>Ada sebuah nasihat yang sering dikaitkan dengan Sayyidina Ali bin Abi Thalib:</p>
+<p>&quot;Ikatlah ilmu dengan menuliskannya.&quot;</p>
+<p>Jangan biarkan ide hebat hilang begitu saja. Jangan biarkan pengalaman berharga hanya menjadi kenangan. Dan jangan menunggu menjadi penulis terkenal untuk mulai berkarya.</p>
+<p>Mulailah sekarang. Satu cerita, satu bab, satu inspirasi.</p>
+<p>Tulis di BabKita. Ceritamu Berharga, Karyamu Bermakna!</p>
+<p>Ayo bergabung bersama keluarga besar BabKita.</p>
+<p>🌐 <strong><a href="https://app.babkita.com">https://app.babkita.com</a></strong></p>
+<p><strong>Salam kreatif,</strong></p>
+<p><strong>ADMIN BABKITA</strong></p>
+      </div>
+    </article>
+  </main>
+  <footer class="site-footer">
+    <div class="site-footer-tagline">BabKita – Satu Bab, Sejuta Cerita</div>
+    <nav class="site-footer-nav" aria-label="Tautan footer">
+      <a href="/about/" class="site-footer-link">Tentang Kami</a>
+      <a href="/privacy-policy/" class="site-footer-link">Kebijakan Privasi</a>
+      <a href="/terms-conditions/" class="site-footer-link">Syarat dan Ketentuan</a>
+      <a href="/delete-account/" class="site-footer-link">Hapus Akun</a>
+      <a href="/author-guidelines/" class="site-footer-link">Panduan Penulis</a>
+      <a href="/contact-us/" class="site-footer-link">Hubungi Kami</a>
+    </nav>
+    <p class="site-footer-copyright">© <strong>BabKita App</strong>. All Rights Reserved.</p>
+  </footer>
+</body>
+</html>
