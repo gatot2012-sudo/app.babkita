@@ -65,6 +65,8 @@ function updateAuthUI() {
   renderSayaProfile();
   if (typeof refreshEbookAccess === "function") refreshEbookAccess(true);
   if (typeof refreshAdminIdentity === "function") refreshAdminIdentity();
+  if (typeof onAuthUserChanged === "function") onAuthUserChanged(currentUser);
+  if (typeof refreshCommunityAuthUI === "function") refreshCommunityAuthUI();
 }
 
 function syncBookActionButtons() {
@@ -176,6 +178,7 @@ function startApp() {
       if (updated) { curBook = updated; renderChapterList(); }
     }
     if (typeof onBooksUpdated === "function") onBooksUpdated();
+    if (typeof refreshCommunityAuthorBadges === "function") refreshCommunityAuthorBadges();
   }, function(err) {
     document.getElementById("statusMsg").textContent = "Error database: " + err.message;
   });
@@ -374,6 +377,8 @@ function showView(v) {
   window.scrollTo(0, 0);
 
   if (typeof onViewShown === "function") onViewShown(v);
+  if (typeof onCommunityViewShown === "function") onCommunityViewShown(v);
+  if (typeof onReadingViewShown === "function") onReadingViewShown(v);
 }
 function renderChapterList() {
   var listEl = document.getElementById("chapterList");
@@ -458,6 +463,7 @@ function openDetail(docId, opts) {
   }
   renderNovelShareBar();
   renderChapterList();
+  if (typeof recordBookOpened === "function") recordBookOpened(curBook);
   showView("detail");
 }
 
@@ -495,6 +501,7 @@ if (readerDonation) {
   if (prevBtn) prevBtn.style.visibility = curChapIdx > 0 ? "visible" : "hidden";
   if (nextBtn) nextBtn.style.visibility = curChapIdx < chaps.length - 1 ? "visible" : "hidden";
   drawComs();
+  if (typeof recordChapterRead === "function") recordChapterRead(curBook, curChapIdx, activeChap, chaps);
   showView("reader");
 }
 
@@ -1257,6 +1264,7 @@ function showSayaSection(section) {
 
   if (section === "riwayat") {
     document.getElementById("historyPanel").style.display = "block";
+    if (typeof onProfileHistoryShown === "function") onProfileHistoryShown();
   }
 
   if (section === "pesanan") {

@@ -22,7 +22,9 @@ function newsSortDesc(a, b) {
 }
 
 function newsTypeLabel(type) {
-  return type === "berita" ? "Berita" : "Pengumuman";
+  if (type === "pengumuman") return "Pengumuman";
+  if (type === "promosi") return "Promosi";
+  return "Berita";
 }
 
 function newsStatusLabel(status) {
@@ -436,6 +438,7 @@ function scrollToHomeAnnouncements() {
 }
 
 function renderPublicNews() {
+  if (typeof renderCommunityNewsBoard === "function") renderCommunityNewsBoard();
   renderHomeNewsSections();
   var container = document.getElementById("newsList");
   var filterBar = document.getElementById("newsFilterBar");
@@ -528,7 +531,19 @@ function openNewsDetail(docId) {
   var contentEl = document.getElementById("ndContent");
   var coverEl = document.getElementById("ndCover");
 
-  if (typeEl) typeEl.textContent = newsTypeLabel(item.type);
+  if (typeEl) {
+    typeEl.textContent = newsTypeLabel(item.type);
+    if (item.type === "promosi") {
+      typeEl.style.background = "#dcfce7";
+      typeEl.style.color = "#15803d";
+    } else if (item.type === "pengumuman") {
+      typeEl.style.background = "#fef3c7";
+      typeEl.style.color = "#92400e";
+    } else {
+      typeEl.style.background = "#e0f2fe";
+      typeEl.style.color = "#0369a1";
+    }
+  }
   if (titleEl) titleEl.textContent = item.title || "(Tanpa judul)";
   if (metaEl) metaEl.textContent = formatDateTime(newsDateNumber(item)) + (item.authorName ? " · " + item.authorName : "");
   if (contentEl) contentEl.innerHTML = sanitizeHtml(item.content || "");
@@ -653,7 +668,9 @@ function openNewsEditor(docId) {
   var statusInput = document.getElementById("newsStatus");
 
   if (titleInput) titleInput.value = item ? (item.title || "") : "";
-  if (typeInput) typeInput.value = item ? (item.type === "pengumuman" ? "pengumuman" : "berita") : "berita";
+  if (typeInput) {
+    typeInput.value = (item && (item.type === "pengumuman" || item.type === "promosi")) ? item.type : "berita";
+  }
   if (summaryInput) summaryInput.value = item ? (item.summary || "") : "";
   if (contentInput) contentInput.innerHTML = item ? sanitizeHtml(item.content || "") : "";
   if (coverInput) coverInput.value = item ? (item.coverUrl || "") : "";
@@ -696,10 +713,13 @@ function saveNews(e) {
   }
 
   var status = (statusInput && statusInput.value === "published") ? "published" : "draft";
+  var newsType = (typeInput && (typeInput.value === "pengumuman" || typeInput.value === "promosi"))
+    ? typeInput.value
+    : "berita";
   var now = Date.now();
   var payload = {
     title: title,
-    type: (typeInput && typeInput.value === "pengumuman") ? "pengumuman" : "berita",
+    type: newsType,
     summary: summaryInput ? summaryInput.value.trim() : "",
     content: contentHtml,
     coverUrl: coverUrl,
