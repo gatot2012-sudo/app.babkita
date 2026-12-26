@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.babkita.app.twa",
+      "sha256_cert_fingerprints": [
+        "5E:88:E0:14:54:91:79:F4:5E:4C:DF:9F:88:A7:8E:D7:B1:9C:C5:56:98:36:F2:85:38:54:E5:F0:53:81:B0:C3"
+      ]
+    }
+  }
+]
