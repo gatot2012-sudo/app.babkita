@@ -915,6 +915,96 @@
   }
 }
 
+/* ===== FOOTER APLIKASI ===== */
+.site-footer {
+  margin: 18px auto 0;
+  padding: 22px 16px 28px;
+  border-top: 1px solid #e2e8f0;
+  text-align: center;
+  color: var(--muted);
+}
+
+.site-footer-tagline {
+  margin: 0 0 12px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #475569;
+  letter-spacing: .01em;
+  overflow-wrap: anywhere;
+}
+
+.site-footer-nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 18px;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.site-footer-link {
+  color: #b45309;
+  text-decoration: none;
+  font-weight: 600;
+  padding: 3px 2px;
+  border-radius: 6px;
+  overflow-wrap: anywhere;
+  transition: color .18s ease, background-color .18s ease;
+}
+
+.site-footer-link:hover {
+  color: #92400e;
+  background: var(--amber-light);
+}
+
+.site-footer-link:focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: 2px;
+}
+
+.site-footer-copyright {
+  max-width: 560px;
+  margin: 16px auto 0;
+  padding-top: 12px;
+  border-top: 1px solid #e2e8f0;
+  font-size: 11px;
+  line-height: 1.5;
+  letter-spacing: .01em;
+  color: #64748b;
+  overflow-wrap: anywhere;
+}
+
+.site-footer-copyright strong {
+  color: #475569;
+  font-weight: 700;
+}
+
+@media (max-width: 600px) {
+  .site-footer {
+    padding: 18px 12px 28px;
+  }
+
+  .site-footer-tagline {
+    margin-bottom: 10px;
+    font-size: 12px;
+  }
+
+  .site-footer-nav {
+    gap: 6px 14px;
+    font-size: 11.5px;
+  }
+
+  .site-footer-link {
+    padding: 5px 3px;
+  }
+
+  .site-footer-copyright {
+    margin-top: 14px;
+    padding-top: 11px;
+    font-size: 10.5px;
+  }
+}
+
 /* ===== KARTU NOVEL DI HALAMAN SAYA ===== */
 #myBooksList {
   display: grid;
@@ -2687,16 +2777,17 @@
 <!-- AKHIR DASHBOARD ADMIN -->
 
   <!-- FOOTER: HALAMAN STATIS -->
-  <footer style="padding:20px 15px 100px;text-align:center;border-top:1px solid #e2e8f0;margin-top:10px;">
-    <div style="font-size:12px;color:#64748b;margin-bottom:10px;">BabKita – Satu Bab, Sejuta Cerita</div>
-    <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:8px 16px;font-size:12px;">
-      <a href="javascript:void(0)" onclick="openPublicPage('about')" style="color:#b45309;text-decoration:none;">Tentang Kami</a>
-      <a href="javascript:void(0)" onclick="openPublicPage('privacy-policy')" style="color:#b45309;text-decoration:none;">Kebijakan Privasi</a>
-      <a href="javascript:void(0)" onclick="openPublicPage('terms-conditions')" style="color:#b45309;text-decoration:none;">Syarat dan Ketentuan</a>
-      <a href="javascript:void(0)" onclick="openPublicPage('author-guidelines')" style="color:#b45309;text-decoration:none;">Panduan Penulis</a>
-      <a href="javascript:void(0)" onclick="openPublicPage('contact-us')" style="color:#b45309;text-decoration:none;">Hubungi Kami</a>
-      <a href="javascript:void(0)" onclick="openNewsList('semua')" style="color:#b45309;text-decoration:none;">Berita &amp; Pengumuman</a>
-    </div>
+  <footer class="site-footer" id="siteFooter">
+    <div class="site-footer-tagline">BabKita – Satu Bab, Sejuta Cerita</div>
+    <nav class="site-footer-nav" aria-label="Tautan footer">
+      <a href="javascript:void(0)" class="site-footer-link" onclick="openPublicPage('about')">Tentang Kami</a>
+      <a href="javascript:void(0)" class="site-footer-link" onclick="openPublicPage('privacy-policy')">Kebijakan Privasi</a>
+      <a href="javascript:void(0)" class="site-footer-link" onclick="openPublicPage('terms-conditions')">Syarat dan Ketentuan</a>
+      <a href="javascript:void(0)" class="site-footer-link" onclick="openPublicPage('author-guidelines')">Panduan Penulis</a>
+      <a href="javascript:void(0)" class="site-footer-link" onclick="openPublicPage('contact-us')">Hubungi Kami</a>
+      <a href="javascript:void(0)" class="site-footer-link" onclick="openNewsList('semua')">Berita &amp; Pengumuman</a>
+    </nav>
+    <p class="site-footer-copyright">© <strong>BabKita App</strong>. All Rights Reserved.</p>
   </footer>
 </main>
 
