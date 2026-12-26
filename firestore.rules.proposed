@@ -1,27 +1,36 @@
 rules_version = '2';
 
 /*
- * USULAN ATURAN KEAMANAN FIRESTORE — BABKITA
+ * USULAN ATURAN KEAMANAN FIRESTORE — BABKITA (TANPA CLOUD FUNCTIONS / PAKET SPARK)
  * Fitur: Komunitas (communityPosts + comments) dan Riwayat Bacaan (readingHistory)
  *
  * PENTING:
  * - File ini adalah USULAN dan TIDAK diterapkan otomatis ke Firebase.
- * - Jangan menimpa seluruh rules produksi dengan file ini. Salin blok
- *   `match /communityPosts/...` dan `match /users/{uid}/readingHistory/...`
- *   (beserta fungsi helper yang dirujuk) ke dalam blok
- *   `match /databases/{database}/documents { ... }` yang sudah ada di
- *   Firebase Console, lalu sesuaikan nama fungsi bila bentrok.
- * - Aturan untuk koleksi lama (books, news, categories, pages, store*, dll.)
- *   sengaja tidak disertakan karena tidak boleh diubah dari sini.
+ * - JANGAN menimpa rules produksi dengan file ini. Aturan untuk koleksi legacy
+ *   (books, news, categories, pages, store*, ebookAccess, donationTransactions,
+ *   storeOrders, dll.) TIDAK disertakan di sini dan harus dipertahankan dari
+ *   rules produksi yang aktif.
+ * - Salin fungsi berawalan `bk` dan blok match `communityPosts` serta
+ *   `users/{uid}/readingHistory` ke dalam rules produksi yang sudah ada.
+ * - Semua helper memakai awalan `bk` agar tidak bentrok dengan fungsi milik
+ *   rules produksi lama.
  *
- * Cara menerapkan (manual, setelah pemilik menyetujui):
- * 1. Buka Firebase Console > project babkita-app > Firestore Database > Rules.
- * 2. Tambahkan fungsi helper dan match block dari file ini ke rules yang aktif.
- *    Pastikan `isMainAdmin()` memakai UID Main Admin yang sama dengan
- *    MAIN_ADMIN_UID di shared.js: gB05pcFDETPHtgFM4mQ0ndkAhiy1
- * 3. Klik "Publish". Uji dulu di Firebase Console > Rules Playground atau di
- *    project staging/emulator sebelum publikasi ke produksi.
- * 4. Simpan salinan rules lama untuk rollback.
+ * Model tanpa Cloud Functions (paket Spark):
+ * - `commentCount` TIDAK disimpan di dokumen postingan dan TIDAK dapat diubah
+ *   klien. Jumlah komentar dihitung langsung dari dokumen komentar yang ada
+ *   menggunakan query agregasi Firestore (`count()`).
+ * - Hapus postingan memakai soft-delete: pemilik/Admin mengubah `status`
+ *   dari `active` menjadi `deleting` (hanya field itu yang boleh berubah).
+ * - Setelah `status = deleting`, klien berwenang (pemilik/Admin) menghapus
+ *   komentar secara bertahap (batch 400) lalu menghapus dokumen postingan.
+ *   Klien melanjutkan pembersihan yang tertunda saat login ulang/perangkat
+ *   lain membuka aplikasi, saat koneksi kembali, dan dengan retry backoff.
+ * - Postingan `deleting` tidak pernah tampil di daftar publik (query hanya
+ *   `status == 'active'`). Komentar pada postingan yang sedang/telah dihapus
+ *   tidak dapat dibaca pengguna lain; hanya pemilik/Admin yang berwenang
+ *   membersihkannya.
+ * - Koleksi internal (mis. `_communityFunctionEvents` lama) tidak diberi
+ *   aturan => default deny untuk klien.
  *
  * Keamanan identitas:
  * - authorUid wajib sama dengan UID login.
@@ -29,99 +38,85 @@ rules_version = '2';
  * - authorPhoto wajib sama dengan klaim `picture` bila ada; bila tidak ada
  *   klaim foto, nilainya wajib string kosong. URL foto wajib https.
  * - Identitas postingan/komentar tidak dapat diubah setelah dibuat.
- *
- * Alur hapus postingan:
- * - Pemilik/Admin harus mengubah status postingan menjadi `deleting` lebih dulu
- *   (hanya field `status` yang boleh berubah).
- * - Setelah status `deleting`, pemilik postingan boleh menghapus komentar pada
- *   postingan tersebut, lalu menghapus dokumen postingan.
- * - Postingan berstatus `active` tidak dapat langsung dihapus dan komentarnya
- *   tidak dapat dihapus oleh pemilik postingan.
- *
- * Penghitungan komentar & pembersihan:
- * - `commentCount` di communityPosts TIDAK dapat diubah oleh klien sama sekali.
- *   Nilainya dibuat 0 saat postingan dibuat, lalu diperbarui hanya oleh Cloud
- *   Functions (`functions/index.js`, Admin SDK) berdasarkan trigger pada
- *   subkoleksi comments. Klien cukup menulis/menghapus dokumen komentar.
- * - Saat postingan diubah menjadi `deleting`, Cloud Function `onCommunityPostDeleting`
- *   menghapus seluruh komentar secara bertahap lalu menghapus postingan, dan
- *   dijalankan ulang bila gagal/terputus (retry + idempotent).
- * - `onCommunityPostDeleted` membersihkan komentar yatim bila dokumen postingan
- *   sudah terhapus lebih dulu.
- * - Marker deduplikasi event disimpan di koleksi `_communityFunctionEvents`
- *   (tidak memiliki aturan akses klien => default deny) dan dapat dibersihkan
- *   dengan TTL policy pada field `expireAt`.
- * - Aturan tidak memvalidasi apakah `authorUid` pada komentar sama dengan
- *   penulis postingan; badge Penulis/Admin dihitung di klien dari data `books`
- *   dan MAIN_ADMIN_UID, bukan disimpan di dokumen.
- * - Badge/komentar tetap publik dibaca; data `users/{uid}/readingHistory`
- *   hanya dapat dibaca/ditulis/dihapus oleh pemilik akun.
  */
 
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    /* ===================== Helper ===================== */
+    /* ===================== Helper (awalan bk) ===================== */
 
-    function isSignedIn() {
+    function bkIsSignedIn() {
       return request.auth != null;
     }
 
-    function isMainAdmin() {
-      return isSignedIn() && request.auth.uid == 'gB05pcFDETPHtgFM4mQ0ndkAhiy1';
+    function bkIsMainAdmin() {
+      return bkIsSignedIn() && request.auth.uid == 'gB05pcFDETPHtgFM4mQ0ndkAhiy1';
     }
 
-    function isOwner(uid) {
-      return isSignedIn() && request.auth.uid == uid;
+    function bkIsOwner(uid) {
+      return bkIsSignedIn() && request.auth.uid == uid;
     }
 
-    function isNumberValue(v) {
+    function bkIsNumberValue(v) {
       return v is int || v is float;
     }
 
-    function isNonEmptyString(v, maxLen) {
+    function bkIsNonEmptyString(v, maxLen) {
       return v is string && v.size() > 0 && v.size() <= maxLen;
     }
 
-    function isOptionalString(v, maxLen) {
+    function bkIsOptionalString(v, maxLen) {
       return v is string && v.size() <= maxLen;
     }
 
-    function isAuthorNameAllowed(name) {
-      return isNonEmptyString(name, 200)
+    function bkIsAuthorNameAllowed(name) {
+      return bkIsNonEmptyString(name, 200)
         && name == request.auth.token.get('name', '');
     }
 
-    function isAuthorPhotoAllowed(photo) {
-      return isOptionalString(photo, 2000)
+    function bkIsAuthorPhotoAllowed(photo) {
+      return bkIsOptionalString(photo, 2000)
         && photo == request.auth.token.get('picture', '')
         && (photo == '' || photo.matches('^https://.*'));
     }
 
-    function isCommunityCategory(v) {
+    function bkIsCommunityCategory(v) {
       return v == 'Diskusi Buku'
         || v == 'Rekomendasi Bacaan'
         || v == 'Sapa Penulis'
         || v == 'Tanya Jawab';
     }
 
-    function isReadingStatus(v) {
+    function bkIsReadingStatus(v) {
       return v == 'opened' || v == 'reading' || v == 'finished';
     }
 
-    function isCommunityPostActive(postId) {
-      return exists(/databases/$(database)/documents/communityPosts/$(postId))
-        && get(/databases/$(database)/documents/communityPosts/$(postId)).data.status == 'active';
+    function bkPostPath(postId) {
+      return /databases/$(database)/documents/communityPosts/$(postId);
     }
 
-    function isCommunityPostOwnerDeleting(postId) {
-      return isSignedIn()
-        && exists(/databases/$(database)/documents/communityPosts/$(postId))
-        && get(/databases/$(database)/documents/communityPosts/$(postId)).data.status == 'deleting'
-        && get(/databases/$(database)/documents/communityPosts/$(postId)).data.authorUid == request.auth.uid;
+    function bkIsCommunityPostActive(postId) {
+      return exists(bkPostPath(postId))
+        && get(bkPostPath(postId)).data.status == 'active';
     }
 
-    function isReadingHistoryPayload(data, bookId) {
+    function bkIsCommunityPostDeleting(postId) {
+      return exists(bkPostPath(postId))
+        && get(bkPostPath(postId)).data.status == 'deleting';
+    }
+
+    function bkIsCommunityPostOwnerDeleting(postId) {
+      return bkIsSignedIn()
+        && exists(bkPostPath(postId))
+        && get(bkPostPath(postId)).data.status == 'deleting'
+        && get(bkPostPath(postId)).data.authorUid == request.auth.uid;
+    }
+
+    function bkIsCommunityPostAdminDeleting(postId) {
+      return bkIsMainAdmin() && bkIsCommunityPostDeleting(postId);
+    }
+
+    function bkIsReadingHistoryPayload(data, bookId) {
       return data.bookId == bookId
         && data.bookTitle is string
         && data.bookTitle.size() <= 300
@@ -132,15 +127,15 @@ service cloud.firestore {
         && data.authorName.size() <= 200
         && data.lastChapterId is string
         && data.lastChapterId.size() <= 120
-        && isNumberValue(data.lastChapterNumber)
+        && bkIsNumberValue(data.lastChapterNumber)
         && data.lastChapterNumber >= 0
         && data.lastChapterTitle is string
         && data.lastChapterTitle.size() <= 300
-        && isNumberValue(data.lastReadAt)
+        && bkIsNumberValue(data.lastReadAt)
         && data.lastReadAt >= 0
-        && isNumberValue(data.lastOpenedAt)
+        && bkIsNumberValue(data.lastOpenedAt)
         && data.lastOpenedAt > 0
-        && isReadingStatus(data.progressStatus)
+        && bkIsReadingStatus(data.progressStatus)
         && (
           (data.progressStatus == 'opened'
             && data.lastReadAt == 0
@@ -157,51 +152,58 @@ service cloud.firestore {
     /* ===================== Komunitas ===================== */
 
     match /communityPosts/{postId} {
-      // Forum bersifat publik: tamu boleh membaca tanpa login.
-      allow read: if true;
+      // Publik hanya dapat membaca postingan berstatus active.
+      // Pemilik/Admin boleh membaca postingannya yang berstatus deleting
+      // untuk keperluan pembersihan bertahap.
+      allow read: if resource.data.status == 'active'
+        || bkIsOwner(resource.data.authorUid)
+        || bkIsMainAdmin();
 
-      allow create: if isSignedIn()
+      allow create: if bkIsSignedIn()
         && request.resource.data.keys().hasAll([
           'postId', 'authorUid', 'authorName', 'authorPhoto',
-          'category', 'content', 'createdAt', 'updatedAt',
-          'commentCount', 'status'
+          'category', 'content', 'createdAt', 'updatedAt', 'status'
         ])
         && request.resource.data.keys().hasOnly([
           'postId', 'authorUid', 'authorName', 'authorPhoto',
-          'category', 'content', 'createdAt', 'updatedAt',
-          'commentCount', 'status'
+          'category', 'content', 'createdAt', 'updatedAt', 'status'
         ])
         && request.resource.data.postId == postId
         && request.resource.data.authorUid == request.auth.uid
-        && isAuthorNameAllowed(request.resource.data.authorName)
-        && isAuthorPhotoAllowed(request.resource.data.authorPhoto)
-        && isCommunityCategory(request.resource.data.category)
-        && isNonEmptyString(request.resource.data.content, 3000)
+        && bkIsAuthorNameAllowed(request.resource.data.authorName)
+        && bkIsAuthorPhotoAllowed(request.resource.data.authorPhoto)
+        && bkIsCommunityCategory(request.resource.data.category)
+        && bkIsNonEmptyString(request.resource.data.content, 3000)
         && request.resource.data.createdAt == request.time
         && request.resource.data.updatedAt == request.time
-        && request.resource.data.commentCount == 0
         && request.resource.data.status == 'active';
 
-      // Klien tidak boleh mengubah konten atau commentCount. Satu-satunya
-      // update yang diizinkan: pemilik/Admin menandai postingan `deleting`
-      // agar Cloud Function menyelesaikan pembersihan komentar + postingan.
+      // Satu-satunya update yang diizinkan: pemilik/Admin menandai postingan
+      // `deleting` (soft-delete). Konten, identitas, dan commentCount (bila
+      // ada pada data lama) tidak dapat diubah oleh klien.
       allow update: if resource != null
-        && isSignedIn()
-        && (isOwner(resource.data.authorUid) || isMainAdmin())
+        && bkIsSignedIn()
+        && (bkIsOwner(resource.data.authorUid) || bkIsMainAdmin())
         && resource.data.status == 'active'
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
         && request.resource.data.status == 'deleting';
 
-      // Hapus hanya dari status `deleting`, oleh pemilik atau Main Admin.
-      allow delete: if isSignedIn()
+      // Hapus hanya setelah berstatus `deleting`, oleh pemilik atau Main Admin.
+      allow delete: if bkIsSignedIn()
         && resource.data.status == 'deleting'
-        && (isOwner(resource.data.authorUid) || isMainAdmin());
+        && (bkIsOwner(resource.data.authorUid) || bkIsMainAdmin());
 
       match /comments/{commentId} {
-        allow read: if true;
+        // Komentar publik hanya boleh dibaca selama postingan induk `active`.
+        // Pemilik/Admin yang sedang menghapus postingan boleh membaca daftar
+        // komentar untuk membersihkannya. Komentar pada postingan yang sudah
+        // terhapus (dokumen induk tidak ada) ditolak.
+        allow read: if bkIsCommunityPostActive(postId)
+          || bkIsCommunityPostOwnerDeleting(postId)
+          || bkIsCommunityPostAdminDeleting(postId);
 
-        allow create: if isSignedIn()
-          && isCommunityPostActive(postId)
+        allow create: if bkIsSignedIn()
+          && bkIsCommunityPostActive(postId)
           && request.resource.data.keys().hasAll([
             'authorUid', 'authorName', 'authorPhoto', 'content', 'createdAt'
           ])
@@ -209,9 +211,9 @@ service cloud.firestore {
             'authorUid', 'authorName', 'authorPhoto', 'content', 'createdAt'
           ])
           && request.resource.data.authorUid == request.auth.uid
-          && isAuthorNameAllowed(request.resource.data.authorName)
-          && isAuthorPhotoAllowed(request.resource.data.authorPhoto)
-          && isNonEmptyString(request.resource.data.content, 1000)
+          && bkIsAuthorNameAllowed(request.resource.data.authorName)
+          && bkIsAuthorPhotoAllowed(request.resource.data.authorPhoto)
+          && bkIsNonEmptyString(request.resource.data.content, 1000)
           && request.resource.data.createdAt == request.time;
 
         // Komentar tidak dapat diedit.
@@ -220,11 +222,11 @@ service cloud.firestore {
         // Penulis komentar atau Main Admin dapat menghapus kapan saja.
         // Pemilik postingan hanya dapat menghapus komentar setelah postingan
         // ditandai `deleting` (mekanisme hapus postingan keseluruhan).
-        allow delete: if isSignedIn()
+        allow delete: if bkIsSignedIn()
           && (
-            isOwner(resource.data.authorUid)
-            || isMainAdmin()
-            || isCommunityPostOwnerDeleting(postId)
+            bkIsOwner(resource.data.authorUid)
+            || bkIsMainAdmin()
+            || bkIsCommunityPostOwnerDeleting(postId)
           );
       }
     }
@@ -232,9 +234,9 @@ service cloud.firestore {
     /* ===================== Riwayat Bacaan ===================== */
 
     match /users/{uid}/readingHistory/{bookId} {
-      allow read: if isOwner(uid);
+      allow read: if bkIsOwner(uid);
 
-      allow create, update: if isOwner(uid)
+      allow create, update: if bkIsOwner(uid)
         && request.resource.data.keys().hasAll([
           'bookId', 'bookTitle', 'bookCover', 'authorName',
           'lastChapterId', 'lastChapterNumber', 'lastChapterTitle',
@@ -245,9 +247,9 @@ service cloud.firestore {
           'lastChapterId', 'lastChapterNumber', 'lastChapterTitle',
           'lastReadAt', 'lastOpenedAt', 'progressStatus'
         ])
-        && isReadingHistoryPayload(request.resource.data, bookId);
+        && bkIsReadingHistoryPayload(request.resource.data, bookId);
 
-      allow delete: if isOwner(uid);
+      allow delete: if bkIsOwner(uid);
     }
   }
 }

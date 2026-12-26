@@ -22,6 +22,13 @@ var communityDeletingComment = {};
 var communityDeletingPost = {};
 var communityNewsExpanded = false;
 var communityProfileModalReady = false;
+var communityCommentCounts = {};
+var communityCleanupInFlight = {};
+var communityCleanupRetry = {};
+var communityCleanupListenersBound = false;
+var communityResumeTimer = null;
+var communityResumeInFlight = null;
+var COMMUNITY_CLEANUP_BATCH_SIZE = 400;
 
 /* ===== Helpers ===== */
 
@@ -37,6 +44,45 @@ function communityTimestampMs(value) {
     return isNaN(d.getTime()) ? 0 : d.getTime();
   }
   return 0;
+}
+
+function communityCommentCount(postId) {
+  var value = communityCommentCounts[postId];
+  return (typeof value === "number" && value >= 0) ? value : null;
+}
+
+/* Comment counts are always derived from real comment documents using a
+ * Firestore aggregation query, never from a mutable field on the post. */
+function communityFetchCommentCount(postId) {
+  return db.collection("communityPosts").doc(postId).collection("comments")
+    .count()
+    .get()
+    .then(function(snap) {
+      return Math.max(0, Number(snap.data().count) || 0);
+    });
+}
+
+function communityRefreshCommentCount(postId) {
+  return communityFetchCommentCount(postId).then(function(count) {
+    communityCommentCounts[postId] = count;
+    if (communityPostsLoaded || communityLoading) renderCommunityPosts();
+    return count;
+  }).catch(function() {
+    return null;
+  });
+}
+
+function communityLoadCommentCounts(posts) {
+  var list = posts || [];
+  var tasks = list.map(function(post) {
+    return communityFetchCommentCount(post.postId).then(function(count) {
+      communityCommentCounts[post.postId] = count;
+    }).catch(function() {
+      // Count is best-effort; the post stays readable even if the
+      // aggregation query is temporarily denied/offline.
+    });
+  });
+  return Promise.all(tasks);
 }
 
 function communityFormatTime(value) {
@@ -298,6 +344,14 @@ function refreshCommunityAuthUI() {
   var submitBtn = document.getElementById("communityPostSubmitBtn");
   var loggedIn = !!(typeof currentUser !== "undefined" && currentUser);
 
+  communityBindCleanupListeners();
+  if (loggedIn) {
+    // Resume any unfinished soft-delete cleanup after login / device switch.
+    communityScheduleResumeCleanup(150);
+  } else {
+    communityCancelCleanupTimers();
+  }
+
   if (textarea) {
     textarea.placeholder = loggedIn
       ? "Tulis topik diskusi Anda di sini..."
@@ -331,24 +385,34 @@ function communityLoadPosts(reset) {
   communityLoading = true;
   renderCommunityPosts();
 
-  var ref = db.collection("communityPosts").orderBy("createdAt", "desc").limit(COMMUNITY_PAGE_SIZE);
+  // Only active posts are publicly readable; `deleting` posts are excluded by
+  // both the query and the security rules.
+  var ref = db.collection("communityPosts")
+    .where("status", "==", "active")
+    .orderBy("createdAt", "desc")
+    .limit(COMMUNITY_PAGE_SIZE);
   if (!reset && communityLastDoc) ref = ref.startAfter(communityLastDoc);
 
   ref.get().then(function(snap) {
-    communityLoading = false;
     var docs = snap.docs || [];
+    var added = [];
     if (reset) communityPosts = [];
     docs.forEach(function(doc) {
       var data = doc.data() || {};
       if (data.status && data.status !== "active") return;
       data.postId = doc.id;
       communityPosts.push(data);
+      added.push(data);
     });
     if (docs.length) communityLastDoc = docs[docs.length - 1];
     communityHasMore = docs.length >= COMMUNITY_PAGE_SIZE;
-    communityPostsLoaded = true;
     communityListError = null;
-    renderCommunityPosts();
+    // Resolve real comment counts from comment documents before showing list.
+    return communityLoadCommentCounts(added).then(function() {
+      communityLoading = false;
+      communityPostsLoaded = true;
+      renderCommunityPosts();
+    });
   }).catch(function(err) {
     communityLoading = false;
     communityPostsLoaded = true;
@@ -497,11 +561,11 @@ function buildCommunityPostCard(post) {
   var footer = document.createElement("div");
   footer.className = "community-post-footer";
 
-  var count = Math.max(0, Number(post.commentCount) || 0);
+  var count = communityCommentCount(post.postId);
   var commentBtn = document.createElement("button");
   commentBtn.type = "button";
   commentBtn.className = "community-comment-toggle";
-  commentBtn.textContent = count > 0 ? (count + " Komentar") : "Komentar";
+  commentBtn.textContent = (typeof count === "number" && count > 0) ? (count + " Komentar") : "Komentar";
   commentBtn.addEventListener("click", function() {
     toggleCommunityComments(post.postId);
   });
@@ -563,6 +627,7 @@ function communityLoadComments(postId) {
         data.postId = postId;
         return data;
       });
+      communityCommentCounts[postId] = state.items.length;
       state.loaded = true;
       state.loading = false;
       state.error = null;
@@ -725,7 +790,6 @@ function submitCommunityComment(postId) {
     return;
   }
 
-  var post = communityFindPost(postId);
   var postRef = db.collection("communityPosts").doc(postId);
   var commentRef = postRef.collection("comments").doc();
   var user = currentUser;
@@ -740,24 +804,11 @@ function submitCommunityComment(postId) {
   communitySubmittingComment[postId] = true;
   renderCommunityPosts();
 
-  // Client only creates the comment document. commentCount is owned by the
-  // server-side Cloud Function trigger so clients cannot manipulate it.
-  db.runTransaction(function(transaction) {
-    return transaction.get(postRef).then(function(postSnap) {
-      if (!postSnap.exists) throw new Error("Postingan sudah dihapus.");
-      var postData = postSnap.data() || {};
-      if (postData.status && postData.status !== "active") {
-        throw new Error("Postingan sedang dihapus.");
-      }
-      var currentCount = Number(postData.commentCount) || 0;
-      transaction.set(commentRef, payload);
-      return { commentCount: currentCount + 1 };
-    });
-  }).then(function(result) {
+  // Client creates only the comment document. The displayed comment count is
+  // obtained from the actual comment documents via count(), so no client can
+  // manipulate a stored counter.
+  commentRef.set(payload).then(function() {
     communitySubmittingComment[postId] = false;
-    if (post) post.commentCount = result && typeof result.commentCount === "number"
-      ? Math.max(0, result.commentCount)
-      : Math.max(0, (Number(post.commentCount) || 0) + 1);
     var state = communityGetCommentState(postId);
     state.open = true;
     state.loaded = true;
@@ -773,7 +824,10 @@ function submitCommunityComment(postId) {
       content: payload.content,
       createdAt: Date.now()
     });
+    communityCommentCounts[postId] = state.items.length;
     renderCommunityPosts();
+    // Confirm against the real server-side comment documents.
+    communityRefreshCommentCount(postId);
   }).catch(function(err) {
     communitySubmittingComment[postId] = false;
     renderCommunityPosts();
@@ -803,23 +857,15 @@ function communityDeleteComment(postId, commentId) {
     if (!ok) return;
     if (communityDeletingComment[commentId]) return;
     communityDeletingComment[commentId] = true;
-    var post = communityFindPost(postId);
     var postRef = db.collection("communityPosts").doc(postId);
     var commentRef = postRef.collection("comments").doc(commentId);
-    db.runTransaction(function(transaction) {
-      return transaction.get(commentRef).then(function(commentSnap) {
-        if (!commentSnap.exists) return { missing: true };
-        transaction.delete(commentRef);
-        return { missing: false };
-      });
-    }).then(function(result) {
+    commentRef.delete().then(function() {
       communityDeletingComment[commentId] = false;
       var state = communityGetCommentState(postId);
       state.items = (state.items || []).filter(function(c) { return c.commentId !== commentId; });
-      if (post && !(result && result.missing)) {
-        post.commentCount = Math.max(0, (Number(post.commentCount) || 0) - 1);
-      }
+      communityCommentCounts[postId] = state.items.length;
       renderCommunityPosts();
+      communityRefreshCommentCount(postId);
     }).catch(function(err) {
       communityDeletingComment[commentId] = false;
       alert("Gagal menghapus komentar: " + firestoreErrorMessage(err));
@@ -881,11 +927,11 @@ function submitCommunityPost(event) {
     content: content,
     createdAt: firebase.firestore.FieldValue.serverTimestamp(),
     updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
-    commentCount: 0,
     status: "active"
   };
 
   ref.set(payload).then(function() {
+    communityCommentCounts[ref.id] = 0;
     communitySubmittingPost = false;
     if (submitBtn) {
       submitBtn.disabled = false;
@@ -901,6 +947,179 @@ function submitCommunityPost(event) {
       submitBtn.textContent = "Kirim Diskusi";
     }
     alert("Gagal mengirim diskusi: " + firestoreErrorMessage(err));
+  });
+}
+
+function communityCanCleanupPostData(data) {
+  var user = (typeof currentUser !== "undefined") ? currentUser : null;
+  if (!user || !data) return false;
+  return data.authorUid === user.uid || isMainAdmin(user);
+}
+
+/* Remove every comment of a `deleting` post in batches of 400, then delete the
+ * post document. Safe to retry: already-deleted comments are skipped and the
+ * post is only removed after the comments subcollection is empty. */
+function communityCleanupDeletingPost(postId, uid) {
+  var postRef = db.collection("communityPosts").doc(postId);
+  var commentsRef = postRef.collection("comments");
+
+  function deletePage() {
+    return commentsRef.limit(COMMUNITY_CLEANUP_BATCH_SIZE).get().then(function(snap) {
+      var user = (typeof currentUser !== "undefined") ? currentUser : null;
+      if (!user || user.uid !== uid) return { stopped: "auth-changed" };
+      if (snap.empty) {
+        return postRef.get().then(function(postSnap) {
+          if (!postSnap.exists) return { done: true };
+          var data = postSnap.data() || {};
+          if (data.status !== "deleting") return { done: true, skipped: "not-deleting" };
+          if (!communityCanCleanupPostData(data)) return { stopped: "forbidden" };
+          return postRef.delete().then(function() {
+            return { done: true, deletedPost: true };
+          });
+        });
+      }
+      var batch = db.batch();
+      snap.docs.forEach(function(doc) { batch.delete(doc.ref); });
+      return batch.commit().then(function() {
+        return deletePage();
+      });
+    });
+  }
+
+  return postRef.get().then(function(snap) {
+    var user = (typeof currentUser !== "undefined") ? currentUser : null;
+    if (!user || user.uid !== uid) return { stopped: "auth-changed" };
+    if (!snap.exists) return { done: true };
+    var data = snap.data() || {};
+    if (data.status !== "deleting") {
+      return communityCanCleanupPostData(data)
+        ? { done: true, skipped: "not-deleting" }
+        : { stopped: "forbidden" };
+    }
+    if (!communityCanCleanupPostData(data)) return { stopped: "forbidden" };
+    return deletePage();
+  });
+}
+
+function communityScheduleCleanupRetry(postId) {
+  var info = communityCleanupRetry[postId] || { attempts: 0, timer: null };
+  if (info.timer) return;
+  info.attempts = (info.attempts || 0) + 1;
+  var delay = Math.min(30000, 1000 * Math.pow(2, Math.min(info.attempts - 1, 5)));
+  info.timer = setTimeout(function() {
+    info.timer = null;
+    communityRunCleanupForPost(postId);
+  }, delay);
+  communityCleanupRetry[postId] = info;
+}
+
+function communityRunCleanupForPost(postId) {
+  var user = (typeof currentUser !== "undefined") ? currentUser : null;
+  if (!user) return;
+  if (communityCleanupInFlight[postId]) return;
+  var uid = user.uid;
+  communityCleanupInFlight[postId] = true;
+  communityCleanupDeletingPost(postId, uid).then(function(result) {
+    delete communityCleanupInFlight[postId];
+    if (result && result.done) {
+      var info = communityCleanupRetry[postId];
+      if (info && info.timer) clearTimeout(info.timer);
+      delete communityCleanupRetry[postId];
+      communityPosts = communityPosts.filter(function(p) { return p.postId !== postId; });
+      delete communityCommentsState[postId];
+      delete communityCommentCounts[postId];
+      if (communityPostsLoaded || communityLoading) renderCommunityPosts();
+      return;
+    }
+    if (result && result.stopped) return;
+    var nowUser = (typeof currentUser !== "undefined") ? currentUser : null;
+    if (nowUser && nowUser.uid === uid) communityScheduleCleanupRetry(postId);
+  }).catch(function(err) {
+    delete communityCleanupInFlight[postId];
+    console.warn("Pembersihan postingan tertunda:", firestoreErrorMessage(err));
+    var nowUser = (typeof currentUser !== "undefined") ? currentUser : null;
+    if (nowUser && nowUser.uid === uid) communityScheduleCleanupRetry(postId);
+  });
+}
+
+function communityCancelCleanupTimers() {
+  Object.keys(communityCleanupRetry).forEach(function(postId) {
+    var info = communityCleanupRetry[postId];
+    if (info && info.timer) clearTimeout(info.timer);
+  });
+  communityCleanupRetry = {};
+  if (communityResumeTimer) {
+    clearTimeout(communityResumeTimer);
+    communityResumeTimer = null;
+  }
+}
+
+/* Find posts left in status `deleting` (e.g. after the browser closed or the
+ * connection dropped) and finish cleaning them. Runs for the post owner, or
+ * for Main Admin across all posts, so recovery works from any device. */
+function communityResumeDeletingCleanup() {
+  var user = (typeof currentUser !== "undefined") ? currentUser : null;
+  if (!user) {
+    communityCancelCleanupTimers();
+    return Promise.resolve(0);
+  }
+  if (communityResumeInFlight) return communityResumeInFlight;
+  var query;
+  if (isMainAdmin(user)) {
+    query = db.collection("communityPosts").where("status", "==", "deleting");
+  } else {
+    query = db.collection("communityPosts")
+      .where("authorUid", "==", user.uid)
+      .where("status", "==", "deleting");
+  }
+  var run = query.get().then(function(snap) {
+    snap.docs.forEach(function(doc) {
+      communityRunCleanupForPost(doc.id);
+    });
+    return snap.size;
+  }).catch(function(err) {
+    console.warn("Gagal memeriksa postingan yang tertunda dihapus:", firestoreErrorMessage(err));
+    return 0;
+  }).then(function(count) {
+    if (communityResumeInFlight === run) communityResumeInFlight = null;
+    return count;
+  });
+  communityResumeInFlight = run;
+  return run;
+}
+
+function communityRetryPendingCleanupsNow() {
+  var user = (typeof currentUser !== "undefined") ? currentUser : null;
+  if (!user) return Promise.resolve(0);
+  Object.keys(communityCleanupRetry).forEach(function(postId) {
+    var info = communityCleanupRetry[postId];
+    if (info && info.timer) {
+      clearTimeout(info.timer);
+      info.timer = null;
+    }
+  });
+  return communityResumeDeletingCleanup();
+}
+
+function communityScheduleResumeCleanup(delay) {
+  if (communityResumeTimer) return;
+  communityResumeTimer = setTimeout(function() {
+    communityResumeTimer = null;
+    if (typeof currentUser !== "undefined" && currentUser) {
+      communityResumeDeletingCleanup();
+    }
+  }, typeof delay === "number" ? delay : 0);
+}
+
+function communityBindCleanupListeners() {
+  if (communityCleanupListenersBound) return;
+  communityCleanupListenersBound = true;
+  window.addEventListener("online", function() {
+    communityRetryPendingCleanupsNow();
+  });
+  document.addEventListener("visibilitychange", function() {
+    if (document.hidden) return;
+    communityRetryPendingCleanupsNow();
   });
 }
 
@@ -926,8 +1145,8 @@ function communityDeletePost(postId) {
     if (!ok) return;
     communityDeletingPost[postId] = true;
     var postRef = db.collection("communityPosts").doc(postId);
-    // Mark the post `deleting`; the Cloud Function trigger removes all comments
-    // (in retryable batches) and then the post, even if the app/network closes.
+    // Soft-delete first: only status changes to `deleting`. The owning client
+    // (or Admin) then removes comments in batches and finally the post.
     db.runTransaction(function(transaction) {
       return transaction.get(postRef).then(function(snap) {
         if (!snap.exists) return { missing: true };
@@ -939,11 +1158,15 @@ function communityDeletePost(postId) {
         transaction.update(postRef, { status: "deleting" });
         return { updated: true };
       });
-    }).then(function() {
+    }).then(function(result) {
       communityDeletingPost[postId] = false;
       communityPosts = communityPosts.filter(function(p) { return p.postId !== postId; });
       delete communityCommentsState[postId];
+      delete communityCommentCounts[postId];
       renderCommunityPosts();
+      if (!result || !result.missing) {
+        communityRunCleanupForPost(postId);
+      }
     }).catch(function(err) {
       communityDeletingPost[postId] = false;
       renderCommunityPosts();
@@ -1022,6 +1245,10 @@ function refreshCommunityAuthorBadges() {
 
 function onCommunityViewShown(view) {
   if (view !== "community") return;
+  communityBindCleanupListeners();
+  if (typeof currentUser !== "undefined" && currentUser) {
+    communityRetryPendingCleanupsNow();
+  }
   renderCommunityNewsBoard();
   refreshCommunityAuthUI();
   if (!communityPostsLoaded && !communityLoading) {
@@ -1034,6 +1261,7 @@ function onCommunityViewShown(view) {
 /* ===== Init ===== */
 
 function communityInit() {
+  communityBindCleanupListeners();
   var textarea = document.getElementById("communityPostContent");
   if (textarea && !textarea.dataset.communityBound) {
     textarea.dataset.communityBound = "1";
