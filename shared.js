@@ -42,9 +42,30 @@ function escapeHtml(value) {
     .replace(/'/g, "&#39;");
 }
 
+function googleDriveImageSrc(url) {
+  var s = String(url || "").trim();
+  if (!/^https?:\/\//i.test(s)) return "";
+  var u;
+  try { u = new URL(s); } catch (e) { return ""; }
+  var host = String(u.hostname || "").toLowerCase();
+  if (host !== "drive.google.com") return "";
+  if (u.pathname.indexOf("/folders/") !== -1) return "";
+  var m = u.pathname.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
+  var id = m ? m[1] : "";
+  if (!id) id = u.searchParams.get("id") || "";
+  if (!id) return "";
+  var out = "https://drive.google.com/thumbnail?id=" + encodeURIComponent(id) + "&sz=w1200";
+  var resourceKey = u.searchParams.get("resourcekey");
+  if (resourceKey) out += "&resourcekey=" + encodeURIComponent(resourceKey);
+  return out;
+}
+
 function safeImageSrc(url) {
   var s = String(url || "").trim();
-  if (/^https?:\/\//i.test(s)) return s;
+  if (/^https?:\/\//i.test(s)) {
+    var drive = googleDriveImageSrc(s);
+    return drive || s;
+  }
   if (/^data:image\/(jpeg|png|webp|gif);base64,/i.test(s)) return s;
   return "";
 }
