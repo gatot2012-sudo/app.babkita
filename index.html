@@ -1907,6 +1907,21 @@
 .community-comment-input:focus { outline: none; border-color: #f59e0b; box-shadow: 0 0 0 3px #fef3c7; }
 .community-comment-actions { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
 .community-login-prompt { width: 100%; white-space: normal; line-height: 1.35; padding: 9px 12px; }
+.community-pin-badge { font-size:10px; font-weight:800; padding:2px 7px; border-radius:99px; background:#ede9fe; color:#5b21b6; border:1px solid #ddd6fe; white-space:nowrap; }
+.community-post-card.is-pinned { border-color:#ddd6fe; box-shadow:0 4px 16px rgba(91,33,182,.08); }
+.community-pin-btn { border:1px solid #ddd6fe; background:#f5f3ff; color:#5b21b6; border-radius:99px; padding:6px 12px; font:inherit; font-size:12px; font-weight:700; cursor:pointer; }
+.community-pin-btn:hover { filter:brightness(.97); }
+.community-pin-btn:disabled { opacity:.6; cursor:default; }
+.community-shared-book { display:flex; gap:12px; align-items:flex-start; background:#fffbeb; border:1px solid #fde68a; border-radius:12px; padding:10px; margin:0 0 12px; min-width:0; }
+.community-shared-book.is-placeholder { display:block; font-size:12px; color:#92400e; background:#fff7ed; }
+.community-shared-book-cover { flex:0 0 64px; width:64px; height:88px; border-radius:8px; overflow:hidden; background:linear-gradient(135deg,#fef3c7,#fde68a); color:#92400e; display:flex; align-items:center; justify-content:center; font-size:18px; font-weight:800; text-align:center; }
+.community-shared-book-cover img { width:100%; height:100%; object-fit:cover; display:block; }
+.community-shared-book-body { flex:1; min-width:0; display:flex; flex-direction:column; gap:3px; }
+.community-shared-book-kicker { font-size:10px; font-weight:800; letter-spacing:.03em; text-transform:uppercase; color:#b45309; }
+.community-shared-book-title { font-size:14px; font-weight:800; line-height:1.35; color:#1e293b; overflow-wrap:anywhere; }
+.community-shared-book-author { font-size:12px; color:#64748b; overflow-wrap:anywhere; }
+.community-shared-book-excerpt { font-size:12px; line-height:1.5; color:#475569; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+.community-shared-book-open { align-self:flex-start; padding:6px 12px; font-size:12px; margin-top:2px; }
 .community-profile-box { max-width: 420px; }
 .community-login-modal-text { font-size: 15px; font-weight: 800; color: #1e293b; line-height: 1.5; margin: 10px 0 6px; }
 .community-login-modal-sub { font-size: 13px; color: #64748b; line-height: 1.6; margin: 0 0 18px; }
@@ -2044,6 +2059,7 @@
               <button class="btn btn-amber" onclick="openReader(0)">Baca Bab 1</button>
               <button class="btn btn-outline" id="subBtn" onclick="toggleSub()">Subscribe</button>
               <button type="button" class="btn" style="background-color: #16a34a; color: white; border: none;" onclick="bagikanBuku()">Bagikan</button>
+              <button type="button" class="btn btn-outline" id="shareToCommunityBtn" onclick="openCommunityShareModal()">Bagikan ke Komunitas</button>
              <button class="btn btn-amber" id="detailDonationBtn" style="display:none;" onclick="openDonation()">♥ Donasi</button>
               <button class="btn btn-outline hidden" id="editBookBtn" onclick="startEditBook()">Edit Novel</button>
 <button class="btn btn-dark" id="addChapterBtn" onclick="openModal('chapModal')">+ Tambah Bab</button>
@@ -2099,6 +2115,11 @@
   <div class="community-section">
     <div class="section-title">Papan Informasi</div>
     <div id="communityNewsBoard"></div>
+  </div>
+
+  <div class="community-section hidden" id="communityPinnedSection">
+    <div class="section-title">Diskusi Pilihan</div>
+    <div id="communityPinnedPost"></div>
   </div>
 
   <div class="community-section">
@@ -3574,6 +3595,38 @@
     </div>
   </div>
 
+  <!-- MODAL: BAGIKAN NOVEL KE KOMUNITAS -->
+  <div id="communityShareModal" class="modal hidden">
+    <div class="modal-box" style="max-width:560px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;">
+        <h3 style="margin:0;">Bagikan Novel ke Komunitas</h3>
+        <button type="button" onclick="closeModal('communityShareModal')" style="border:none;background:none;font-size:18px;cursor:pointer;">X</button>
+      </div>
+      <p style="font-size:12px;color:#64748b;line-height:1.55;margin:0 0 12px;">Novel akan tampil sebagai bahan diskusi di halaman Komunitas. Ajak pembaca lain membahasnya.</p>
+      <div id="communityShareBookPreview" style="margin-bottom:12px;"></div>
+      <div class="community-field">
+        <label for="communityShareCategory">Kategori Diskusi</label>
+        <select id="communityShareCategory">
+          <option value="Diskusi Buku">Diskusi Buku</option>
+          <option value="Rekomendasi Bacaan">Rekomendasi Bacaan</option>
+          <option value="Sapa Penulis">Sapa Penulis</option>
+          <option value="Tanya Jawab">Tanya Jawab</option>
+        </select>
+      </div>
+      <div class="community-field">
+        <label for="communityShareText">Ajak Diskusi</label>
+        <textarea id="communityShareText" class="community-post-textarea" maxlength="3000" placeholder="Tulis pertanyaan atau pendapat untuk memulai diskusi..."></textarea>
+      </div>
+      <div class="community-composer-foot">
+        <span class="community-char-hint" id="communityShareCounter">0 / 3000</span>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-outline" onclick="closeModal('communityShareModal')">Batal</button>
+          <button type="button" id="communityShareSubmitBtn" class="btn btn-amber" onclick="communitySubmitShare(event)">Kirim ke Komunitas</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL: MASUK KOMUNITAS -->
   <div id="communityLoginModal" class="modal hidden">
     <div class="modal-box" style="max-width:420px;text-align:center;">
@@ -3639,7 +3692,7 @@
 <script src="admin-ui.js?v=20261226c"></script>
 <script src="admin-dashboard.js?v=20261226c"></script>
 <script src="reading-history.js?v=20261226c"></script>
-<script src="community.js?v=20261226c"></script>
+<script src="community.js?v=20261227b"></script>
 <script src="app.js?v=20261226c"></script>
 <script src="account-deletion.js?v=20261226c"></script>
 <script src="ugc-safety.js?v=20261226c"></script>
