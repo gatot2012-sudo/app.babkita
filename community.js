@@ -29,6 +29,18 @@ var communityCleanupListenersBound = false;
 var communityResumeTimer = null;
 var communityResumeInFlight = null;
 var COMMUNITY_CLEANUP_BATCH_SIZE = 400;
+var COMMUNITY_SHARE_MAX_LENGTH = 3000;
+var COMMUNITY_PIN_COLLECTION = "communityMeta";
+var COMMUNITY_PIN_DOC_ID = "pinnedPost";
+var communityBookCache = {};
+var communityBookLoading = {};
+var communityPinnedPostId = null;
+var communityPinnedPost = null;
+var communityPinnedLoading = false;
+var communityPinning = false;
+var communityPendingShareBookId = "";
+var communityShareBookId = "";
+var communitySubmittingShare = false;
 
 /* ===== Helpers ===== */
 
@@ -51,15 +63,21 @@ function communityCommentCount(postId) {
   return (typeof value === "number" && value >= 0) ? value : null;
 }
 
-/* Comment counts are always derived from real comment documents using a
- * Firestore aggregation query, never from a mutable field on the post. */
+/* Comment counts are always derived from real comment documents, never from a
+ * mutable field on the post. Uses the Firestore aggregation query when the
+ * loaded SDK supports it, otherwise falls back to reading the comment docs
+ * client-side (the compat SDK build used here has no Query.count()). */
 function communityFetchCommentCount(postId) {
-  return db.collection("communityPosts").doc(postId).collection("comments")
-    .count()
-    .get()
-    .then(function(snap) {
+  var query = db.collection("communityPosts").doc(postId).collection("comments");
+  if (typeof query.count === "function") {
+    return query.count().get().then(function(snap) {
       return Math.max(0, Number(snap.data().count) || 0);
     });
+  }
+  return query.get().then(function(snap) {
+    if (typeof snap.size === "number") return Math.max(0, snap.size);
+    return Math.max(0, (snap.docs || []).length);
+  });
 }
 
 function communityRefreshCommentCount(postId) {
@@ -75,11 +93,13 @@ function communityRefreshCommentCount(postId) {
 function communityLoadCommentCounts(posts) {
   var list = posts || [];
   var tasks = list.map(function(post) {
-    return communityFetchCommentCount(post.postId).then(function(count) {
+    return Promise.resolve().then(function() {
+      return communityFetchCommentCount(post.postId);
+    }).then(function(count) {
       communityCommentCounts[post.postId] = count;
     }).catch(function() {
-      // Count is best-effort; the post stays readable even if the
-      // aggregation query is temporarily denied/offline.
+      // Count is best-effort; the post stays readable even if counting
+      // fails/is temporarily denied/offline.
     });
   });
   return Promise.all(tasks);
@@ -372,6 +392,11 @@ function refreshCommunityAuthUI() {
     var modal = document.getElementById("communityLoginModal");
     if (modal) modal.classList.add("hidden");
   }
+  if (loggedIn && communityPendingShareBookId) {
+    var pendingShareBookId = communityPendingShareBookId;
+    communityPendingShareBookId = "";
+    setTimeout(function() { openCommunityShareModal(pendingShareBookId); }, 0);
+  }
   if (communityPostsLoaded || communityLoading) renderCommunityPosts();
 }
 
@@ -441,6 +466,7 @@ function communityFindPost(postId) {
   for (var i = 0; i < communityPosts.length; i++) {
     if (communityPosts[i].postId === postId) return communityPosts[i];
   }
+  if (communityPinnedPost && communityPinnedPost.postId === postId) return communityPinnedPost;
   return null;
 }
 
@@ -450,6 +476,7 @@ function renderCommunityPosts() {
   if (!container) return;
   container.innerHTML = "";
   if (loadMoreWrap) loadMoreWrap.innerHTML = "";
+  renderCommunityPinnedPost();
 
   if (!communityPostsLoaded && communityLoading) {
     var loading = document.createElement("p");
@@ -484,8 +511,12 @@ function renderCommunityPosts() {
   var visiblePosts = communityPosts.filter(function(post) {
     return typeof ugcIsBlocked !== "function" || !ugcIsBlocked(post.authorUid);
   });
+  var pinnedId = (communityPinnedPost && communityPinnedPost.postId) ? communityPinnedPost.postId : null;
+  var listPosts = visiblePosts.filter(function(post) {
+    return !pinnedId || post.postId !== pinnedId;
+  });
 
-  if (!visiblePosts.length) {
+  if (!listPosts.length && !visiblePosts.length) {
     var empty = document.createElement("p");
     empty.className = "community-state";
     empty.textContent = communityPosts.length
@@ -493,7 +524,7 @@ function renderCommunityPosts() {
       : "Belum ada diskusi. Jadilah pembuka diskusi pertama di komunitas BabKita.";
     container.appendChild(empty);
   } else {
-    visiblePosts.forEach(function(post) {
+    listPosts.forEach(function(post) {
       container.appendChild(buildCommunityPostCard(post));
     });
   }
@@ -511,9 +542,11 @@ function renderCommunityPosts() {
   }
 }
 
-function buildCommunityPostCard(post) {
+function buildCommunityPostCard(post, opts) {
+  opts = opts || {};
+  var isPinned = opts.pinned === true;
   var card = document.createElement("article");
-  card.className = "community-post-card";
+  card.className = "community-post-card" + (isPinned ? " is-pinned" : "");
   card.setAttribute("data-post-id", post.postId || "");
 
   var head = document.createElement("div");
@@ -551,6 +584,12 @@ function buildCommunityPostCard(post) {
   var timeEl = document.createElement("span");
   timeEl.className = "community-time";
   timeEl.textContent = communityFormatTime(post.createdAt);
+  if (isPinned) {
+    var pinBadge = document.createElement("span");
+    pinBadge.className = "community-pin-badge";
+    pinBadge.textContent = "Disematkan";
+    subRow.appendChild(pinBadge);
+  }
   subRow.appendChild(catBadge);
   subRow.appendChild(timeEl);
 
@@ -565,6 +604,10 @@ function buildCommunityPostCard(post) {
   contentEl.className = "community-post-content";
   contentEl.textContent = String(post.content || "");
   card.appendChild(contentEl);
+
+  if (post.sharedBookId) {
+    card.appendChild(communityBuildSharedBookAttachment(post.sharedBookId));
+  }
 
   var footer = document.createElement("div");
   footer.className = "community-post-footer";
@@ -592,6 +635,18 @@ function buildCommunityPostCard(post) {
       communityDeletePost(post.postId);
     });
     footer.appendChild(deleteBtn);
+  }
+  if (communityCanPinPosts()) {
+    var pinHere = !!(communityPinnedPost && communityPinnedPost.postId === post.postId);
+    var pinBtn = document.createElement("button");
+    pinBtn.type = "button";
+    pinBtn.className = "community-pin-btn";
+    pinBtn.disabled = communityPinning;
+    pinBtn.textContent = pinHere ? "Lepas Sematan" : "Sematkan";
+    pinBtn.addEventListener("click", function() {
+      communityTogglePin(post.postId);
+    });
+    footer.appendChild(pinBtn);
   }
   if (typeof ugcAppendCommunityPostActions === "function") {
     ugcAppendCommunityPostActions(footer, post);
@@ -1191,6 +1246,13 @@ function communityDeletePost(postId) {
       communityPosts = communityPosts.filter(function(p) { return p.postId !== postId; });
       delete communityCommentsState[postId];
       delete communityCommentCounts[postId];
+      if (communityPinnedPost && communityPinnedPost.postId === postId) {
+        communityPinnedPost = null;
+        communityPinnedPostId = null;
+        if (isMainAdmin(currentUser)) {
+          db.collection(COMMUNITY_PIN_COLLECTION).doc(COMMUNITY_PIN_DOC_ID).delete().catch(function() {});
+        }
+      }
       renderCommunityPosts();
       if (!result || !result.missing) {
         communityRunCleanupForPost(postId);
@@ -1269,6 +1331,377 @@ function openCommunityProfile(info) {
   else modal.classList.remove("hidden");
 }
 
+/* ===== Shared novel + pinned discussion ===== */
+
+function communityFindBook(bookId) {
+  if (!bookId) return null;
+  if (typeof books !== "undefined" && books && books.length) {
+    for (var i = 0; i < books.length; i++) {
+      if (books[i] && books[i].docId === bookId) return books[i];
+    }
+  }
+  var cached = communityBookCache[bookId];
+  return (cached && !cached.missing) ? cached : null;
+}
+
+function communityBookKnownMissing(bookId) {
+  var cached = communityBookCache[bookId];
+  return !!(cached && cached.missing);
+}
+
+function communityEnsureBook(bookId) {
+  if (!bookId) return;
+  if (communityFindBook(bookId)) return;
+  if (communityBookLoading[bookId] || communityBookCache[bookId]) return;
+  communityBookLoading[bookId] = true;
+  db.collection("books").doc(bookId).get().then(function(snap) {
+    communityBookLoading[bookId] = false;
+    if (snap.exists) {
+      var data = snap.data() || {};
+      data.docId = bookId;
+      communityBookCache[bookId] = data;
+    } else {
+      communityBookCache[bookId] = { docId: bookId, missing: true };
+    }
+    if (communityPostsLoaded || communityLoading || communityPinnedPost) renderCommunityPosts();
+  }).catch(function() {
+    communityBookLoading[bookId] = false;
+    communityBookCache[bookId] = { docId: bookId, missing: true };
+    if (communityPostsLoaded || communityLoading || communityPinnedPost) renderCommunityPosts();
+  });
+}
+
+function communityBuildSharedBookCard(book, opts) {
+  opts = opts || {};
+  var card = document.createElement("div");
+  card.className = "community-shared-book";
+
+  var cover = document.createElement("div");
+  cover.className = "community-shared-book-cover";
+  var coverSrc = (typeof safeImageSrc === "function") ? safeImageSrc(book.cover) : "";
+  if (coverSrc) {
+    var img = document.createElement("img");
+    img.src = coverSrc;
+    img.alt = "Sampul " + (book.title || "novel");
+    img.loading = "lazy";
+    img.addEventListener("error", function() {
+      cover.innerHTML = "";
+      cover.textContent = communityInitials(book.title || "Novel");
+    });
+    cover.appendChild(img);
+  } else {
+    cover.textContent = communityInitials(book.title || "Novel");
+  }
+  card.appendChild(cover);
+
+  var body = document.createElement("div");
+  body.className = "community-shared-book-body";
+
+  var kicker = document.createElement("div");
+  kicker.className = "community-shared-book-kicker";
+  kicker.textContent = "Novel untuk didiskusikan";
+  body.appendChild(kicker);
+
+  var title = document.createElement("div");
+  title.className = "community-shared-book-title";
+  title.textContent = book.title || "(Tanpa judul)";
+  body.appendChild(title);
+
+  var metaParts = [];
+  if (book.author) metaParts.push("Karya " + book.author);
+  if (book.category) metaParts.push(book.category);
+  if (metaParts.length) {
+    var meta = document.createElement("div");
+    meta.className = "community-shared-book-author";
+    meta.textContent = metaParts.join(" · ");
+    body.appendChild(meta);
+  }
+
+  var excerptText = String(book.excerpt || "").replace(/\s+/g, " ").trim();
+  if (excerptText) {
+    var excerpt = document.createElement("div");
+    excerpt.className = "community-shared-book-excerpt";
+    excerpt.textContent = excerptText.slice(0, 180);
+    body.appendChild(excerpt);
+  }
+
+  if (opts.showOpen !== false) {
+    var openBtn = document.createElement("button");
+    openBtn.type = "button";
+    openBtn.className = "btn btn-outline community-shared-book-open";
+    openBtn.textContent = "Baca Novel";
+    openBtn.addEventListener("click", function() {
+      communityOpenSharedBook(book.docId || "");
+    });
+    body.appendChild(openBtn);
+  }
+
+  card.appendChild(body);
+  return card;
+}
+
+function communityBuildSharedBookAttachment(bookId) {
+  var book = communityFindBook(bookId);
+  if (book) return communityBuildSharedBookCard(book, { showOpen: true });
+  var placeholder = document.createElement("div");
+  placeholder.className = "community-shared-book is-placeholder";
+  placeholder.textContent = communityBookKnownMissing(bookId)
+    ? "Novel yang dibagikan sudah tidak tersedia."
+    : "Memuat novel yang dibagikan...";
+  if (!communityBookKnownMissing(bookId)) communityEnsureBook(bookId);
+  return placeholder;
+}
+
+function communityOpenSharedBook(bookId) {
+  if (!bookId) return;
+  var book = communityFindBook(bookId);
+  if (!book) {
+    communityEnsureBook(bookId);
+    alert("Novel belum dapat dibuka. Coba lagi sebentar.");
+    return;
+  }
+  var inList = false;
+  if (typeof books !== "undefined" && books) {
+    for (var i = 0; i < books.length; i++) {
+      if (books[i] && books[i].docId === bookId) { inList = true; break; }
+    }
+  }
+  if (inList && typeof openDetail === "function") {
+    openDetail(bookId);
+    return;
+  }
+  if (typeof novelShareUrl === "function") {
+    window.location.href = novelShareUrl(book);
+  } else {
+    window.location.href = window.location.pathname + "?id=" + encodeURIComponent(bookId);
+  }
+}
+
+function communityCanPinPosts() {
+  if (typeof currentUser === "undefined" || !currentUser) return false;
+  return typeof isMainAdmin === "function" && isMainAdmin(currentUser);
+}
+
+function renderCommunityPinnedPost() {
+  var section = document.getElementById("communityPinnedSection");
+  var container = document.getElementById("communityPinnedPost");
+  if (!section || !container) return;
+  container.innerHTML = "";
+  var post = communityPinnedPost;
+  var blocked = !!(post && typeof ugcIsBlocked === "function" && ugcIsBlocked(post.authorUid));
+  if (!post || blocked) {
+    section.classList.add("hidden");
+    return;
+  }
+  section.classList.remove("hidden");
+  container.appendChild(buildCommunityPostCard(post, { pinned: true }));
+}
+
+function communityLoadPinnedPost() {
+  if (communityPinnedLoading) return;
+  communityPinnedLoading = true;
+  db.collection(COMMUNITY_PIN_COLLECTION).doc(COMMUNITY_PIN_DOC_ID).get()
+    .then(function(snap) {
+      if (!snap.exists) {
+        communityPinnedPostId = null;
+        communityPinnedPost = null;
+        return null;
+      }
+      var postId = String((snap.data() || {}).postId || "");
+      if (!postId) {
+        communityPinnedPostId = null;
+        communityPinnedPost = null;
+        return null;
+      }
+      communityPinnedPostId = postId;
+      return db.collection("communityPosts").doc(postId).get().then(function(postSnap) {
+        if (!postSnap.exists) {
+          communityPinnedPost = null;
+          return null;
+        }
+        var data = postSnap.data() || {};
+        if (data.status && data.status !== "active") {
+          communityPinnedPost = null;
+          return null;
+        }
+        data.postId = postId;
+        communityPinnedPost = data;
+        return communityFetchCommentCount(postId).then(function(count) {
+          communityCommentCounts[postId] = count;
+        }).catch(function() {});
+      });
+    })
+    .catch(function(err) {
+      communityPinnedPost = null;
+      communityPinnedPostId = null;
+      if (typeof console !== "undefined" && console.warn) {
+        console.warn("Sematan komunitas belum dapat dimuat:", firestoreErrorMessage(err));
+      }
+    })
+    .then(function() {
+      communityPinnedLoading = false;
+      if (communityPostsLoaded || communityLoading || communityPinnedPost) {
+        renderCommunityPosts();
+      } else {
+        renderCommunityPinnedPost();
+      }
+    });
+}
+
+function communityTogglePin(postId) {
+  if (!communityCanPinPosts()) return;
+  if (communityPinning) return;
+  var pinned = !!(communityPinnedPost && communityPinnedPost.postId === postId);
+  communityPinning = true;
+  renderCommunityPosts();
+  var ref = db.collection(COMMUNITY_PIN_COLLECTION).doc(COMMUNITY_PIN_DOC_ID);
+  var action = pinned
+    ? ref.delete()
+    : ref.set({
+        postId: postId,
+        pinnedAt: firebase.firestore.FieldValue.serverTimestamp(),
+        pinnedByUid: currentUser.uid
+      });
+  action.then(function() {
+    communityPinning = false;
+    if (pinned) {
+      communityPinnedPostId = null;
+      communityPinnedPost = null;
+      renderCommunityPosts();
+    } else {
+      communityLoadPinnedPost();
+    }
+  }).catch(function(err) {
+    communityPinning = false;
+    renderCommunityPosts();
+    alert("Gagal " + (pinned ? "melepas sematan" : "menyematkan") + " diskusi: " + firestoreErrorMessage(err));
+  });
+}
+
+/* ===== Share novel to community ===== */
+
+function communityUpdateShareCounter() {
+  var textEl = document.getElementById("communityShareText");
+  var counter = document.getElementById("communityShareCounter");
+  if (!textEl || !counter) return;
+  counter.textContent = textEl.value.length + " / " + COMMUNITY_SHARE_MAX_LENGTH;
+}
+
+function openCommunityShareModal(bookId) {
+  var id = bookId || (typeof curBook !== "undefined" && curBook ? curBook.docId : "");
+  if (!id) {
+    alert("Silakan buka salah satu novel terlebih dahulu.");
+    return;
+  }
+  var book = communityFindBook(id);
+  if (!book && typeof curBook !== "undefined" && curBook && curBook.docId === id) book = curBook;
+  if (!book) {
+    alert("Data novel belum termuat. Coba lagi sebentar.");
+    return;
+  }
+  if (typeof currentUser === "undefined" || !currentUser) {
+    communityPendingShareBookId = id;
+    openCommunityLoginModal();
+    return;
+  }
+
+  communityShareBookId = id;
+  var preview = document.getElementById("communityShareBookPreview");
+  if (preview) {
+    preview.innerHTML = "";
+    preview.appendChild(communityBuildSharedBookCard(book, { showOpen: false }));
+  }
+  var catEl = document.getElementById("communityShareCategory");
+  if (catEl) catEl.value = "Diskusi Buku";
+  var textEl = document.getElementById("communityShareText");
+  if (textEl) {
+    textEl.value = 'Ayo diskusikan "' + (book.title || "novel ini") + '"'
+      + (book.author ? " karya " + book.author : "") + " di sini!";
+  }
+  communityUpdateShareCounter();
+
+  var modal = document.getElementById("communityShareModal");
+  if (typeof openModal === "function") openModal("communityShareModal");
+  else if (modal) modal.classList.remove("hidden");
+}
+
+function communitySubmitShare(event) {
+  if (event && typeof event.preventDefault === "function") event.preventDefault();
+  if (typeof currentUser === "undefined" || !currentUser) {
+    openCommunityLoginModal();
+    return;
+  }
+  if (communitySubmittingShare) return;
+  var bookId = communityShareBookId;
+  var book = communityFindBook(bookId);
+  if (!bookId || !book) {
+    alert("Novel yang akan dibagikan tidak ditemukan.");
+    return;
+  }
+  var contentEl = document.getElementById("communityShareText");
+  var catEl = document.getElementById("communityShareCategory");
+  var submitBtn = document.getElementById("communityShareSubmitBtn");
+  var content = contentEl ? contentEl.value.trim() : "";
+  var category = catEl ? catEl.value : COMMUNITY_CATEGORIES[0];
+  if (COMMUNITY_CATEGORIES.indexOf(category) === -1) {
+    alert("Pilih kategori diskusi yang tersedia.");
+    return;
+  }
+  if (!content) {
+    content = 'Ayo diskusikan "' + (book.title || "novel ini") + '"'
+      + (book.author ? " karya " + book.author : "") + " di sini!";
+  }
+  if (content.length > COMMUNITY_SHARE_MAX_LENGTH) {
+    alert("Isi diskusi maksimal " + COMMUNITY_SHARE_MAX_LENGTH + " karakter.");
+    return;
+  }
+
+  communitySubmittingShare = true;
+  if (submitBtn) {
+    submitBtn.disabled = true;
+    submitBtn.textContent = "Mengirim...";
+  }
+
+  var user = currentUser;
+  var ref = db.collection("communityPosts").doc();
+  var payload = {
+    postId: ref.id,
+    authorUid: user.uid,
+    authorName: userDisplayName(user),
+    authorPhoto: user.photoURL || "",
+    category: category,
+    content: content,
+    sharedBookId: bookId,
+    createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+    updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+    status: "active"
+  };
+
+  ref.set(payload).then(function() {
+    communitySubmittingShare = false;
+    if (submitBtn) {
+      submitBtn.disabled = false;
+      submitBtn.textContent = "Kirim ke Komunitas";
+    }
+    if (typeof closeModal === "function") closeModal("communityShareModal");
+    else {
+      var modal = document.getElementById("communityShareModal");
+      if (modal) modal.classList.add("hidden");
+    }
+    communityShareBookId = "";
+    if (typeof showView === "function") showView("community");
+    communityLoadPinnedPost();
+    communityLoadPosts(true);
+  }).catch(function(err) {
+    communitySubmittingShare = false;
+    if (submitBtn) {
+      submitBtn.disabled = false;
+      submitBtn.textContent = "Kirim ke Komunitas";
+    }
+    alert("Gagal membagikan novel ke komunitas: " + firestoreErrorMessage(err));
+  });
+}
+
 /* ===== View hooks ===== */
 
 function refreshCommunityAuthorBadges() {
@@ -1283,6 +1716,7 @@ function onCommunityViewShown(view) {
   }
   renderCommunityNewsBoard();
   refreshCommunityAuthUI();
+  communityLoadPinnedPost();
   if (!communityPostsLoaded && !communityLoading) {
     communityLoadPosts(true);
   } else {
@@ -1306,6 +1740,12 @@ function communityInit() {
     });
   }
   communityUpdatePostCounter();
+  var shareText = document.getElementById("communityShareText");
+  if (shareText && !shareText.dataset.communityBound) {
+    shareText.dataset.communityBound = "1";
+    shareText.addEventListener("input", communityUpdateShareCounter);
+  }
+  communityUpdateShareCounter();
   refreshCommunityAuthUI();
   renderCommunityNewsBoard();
 }
