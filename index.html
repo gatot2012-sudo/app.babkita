@@ -1993,7 +1993,7 @@
         </div>
       </div>
       <div class="nav-actions">
-        <button class="btn btn-amber" onclick="openModal('writeModal')">+ Menulis</button>
+        <button class="btn btn-amber" id="writeNavBtn" onclick="openModal('writeModal')">+ Menulis</button>
         <button class="btn btn-dark" id="authBtn" onclick="openModal('authModal')">Daftar / Masuk</button>
       </div>
     </div>
@@ -2019,6 +2019,14 @@
             <img src="banner5.jpg.jpg" alt="Banner 5 BabKita" />
           </div>
         </div>
+      </div>
+      <div id="homeShareBar" class="share-bar" style="justify-content:center;margin:0 0 16px;" aria-label="Bagikan beranda BabKita"></div>
+      <div id="homeEmbedSection" class="bk-embed-section hidden">
+        <div class="bk-embed-head">
+          <h2>Media &amp; Sosial</h2>
+          <span>Konten pilihan BabKita</span>
+        </div>
+        <div id="homeEmbedList" class="bk-embed-grid"></div>
       </div>
     <div class="section-title" id="shelfTitle">Buku Terbaru</div>
       <div id="statusMsg" style="font-size:12px;color:#b45309;margin-bottom:12px;"></div>
@@ -2171,6 +2179,7 @@
       <button type="button" class="btn btn-outline" onclick="showView('home')">Jelajahi Novel</button>
     </div>
   </div>
+  <div id="eperpusPageShareBar" class="share-bar" style="margin:0 0 14px;" aria-label="Bagikan halaman E-Perpus"></div>
   <div class="section-title">Koleksi Ebook Saya</div>
   <div id="eperpusMyStatus" class="store-status"></div>
   <div id="eperpusMyGrid" class="store-grid" style="margin-bottom:20px;"></div>
@@ -2368,6 +2377,7 @@
       <div class="store-hero-badge"><span>▣</span> E-Perpus Terpisah</div>
     </div>
   </div>
+  <div id="storePageShareBar" class="share-bar" style="margin:0 0 14px;" aria-label="Bagikan halaman Toko Buku"></div>
   <div class="store-toolbar">
     <div class="store-rack-title">Rak Buku</div>
     <div id="storeFilterBar" class="store-filter-bar">
@@ -2495,7 +2505,7 @@
           <span class="adm-menu-icon"><svg class="adm-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#ic-users"></use></svg></span>
           <span class="adm-menu-body">
             <span class="adm-menu-title">Pengguna &amp; Penulis</span>
-            <span class="adm-menu-desc">Daftar penulis dari data novel (baca-saja)</span>
+            <span class="adm-menu-desc">Daftar pengguna dan penulis dari aktivitas akun</span>
           </span>
           <span class="adm-menu-arrow">›</span>
         </button>
@@ -2536,29 +2546,29 @@
           <span class="adm-menu-arrow">›</span>
         </button>
 
-        <button type="button" class="adm-menu-card is-soon" data-admin-view="adminMedia" onclick="showView('adminMedia')">
+        <button type="button" class="adm-menu-card" data-admin-view="adminMedia" onclick="showView('adminMedia')">
           <span class="adm-menu-icon"><svg class="adm-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#ic-video"></use></svg></span>
           <span class="adm-menu-body">
-            <span class="adm-menu-title">Media &amp; Embed <span class="adm-badge-soon">Segera Hadir</span></span>
-            <span class="adm-menu-desc">Belum tersedia</span>
+            <span class="adm-menu-title">Media &amp; Embed</span>
+            <span class="adm-menu-desc">URL berbagi dan embed media sosial</span>
           </span>
           <span class="adm-menu-arrow">›</span>
         </button>
 
-        <button type="button" class="adm-menu-card is-soon" data-admin-view="adminPromotions" onclick="showView('adminPromotions')">
+        <button type="button" class="adm-menu-card" data-admin-view="adminPromotions" onclick="showView('adminPromotions')">
           <span class="adm-menu-icon"><svg class="adm-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#ic-megaphone"></use></svg></span>
           <span class="adm-menu-body">
-            <span class="adm-menu-title">Promosi &amp; Banner <span class="adm-badge-soon">Segera Hadir</span></span>
-            <span class="adm-menu-desc">Belum tersedia</span>
+            <span class="adm-menu-title">Promosi &amp; Banner</span>
+            <span class="adm-menu-desc">Atur banner promosi di beranda</span>
           </span>
           <span class="adm-menu-arrow">›</span>
         </button>
 
-        <button type="button" class="adm-menu-card is-soon" data-admin-view="adminSettings" onclick="showView('adminSettings')">
+        <button type="button" class="adm-menu-card" data-admin-view="adminSettings" onclick="showView('adminSettings')">
           <span class="adm-menu-icon"><svg class="adm-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#ic-settings"></use></svg></span>
           <span class="adm-menu-body">
-            <span class="adm-menu-title">Pengaturan Aplikasi <span class="adm-badge-soon">Segera Hadir</span></span>
-            <span class="adm-menu-desc">Belum tersedia</span>
+            <span class="adm-menu-title">Pengaturan Aplikasi</span>
+            <span class="adm-menu-desc">Identitas, kontak, fitur, dan pemeliharaan</span>
           </span>
           <span class="adm-menu-arrow">›</span>
         </button>
@@ -2661,13 +2671,18 @@
       <div class="adm-page-head">
         <div>
           <h2 class="adm-page-title">Pengguna &amp; Penulis</h2>
-          <p class="adm-page-desc">Data penulis dihitung dari koleksi books. Halaman ini baca-saja dan tidak mengubah akun atau izin pengguna.</p>
+          <p class="adm-page-desc">Daftar penulis, pembaca, pembeli, dan admin yang terdeteksi dari data aplikasi. Halaman ini baca-saja dan tidak mengubah akun atau izin pengguna.</p>
         </div>
-        <button type="button" class="btn btn-outline" onclick="showView('admin')">← Dashboard</button>
+        <div class="adm-actions">
+          <button type="button" class="btn btn-outline" onclick="renderAdminUsers()">Muat Ulang</button>
+          <button type="button" class="btn btn-outline" onclick="showView('admin')">← Dashboard</button>
+        </div>
       </div>
       <div class="adm-note">
-        <strong>Mode baca-saja.</strong> Total pengguna terdaftar belum tersedia karena belum ada sumber data akun yang dapat dibaca dengan aman. Tabel di bawah hanya merangkum penulis yang memiliki novel.
+        <strong>Mode baca-saja.</strong> Data digabungkan dari novel (<strong>books</strong>), akses ebook (<strong>ebookAccess</strong>), pesanan toko (<strong>storeOrders</strong>), postingan komunitas (<strong>communityPosts</strong>), dan akun admin yang sedang login. Daftar akun Google lengkap tidak dapat dibaca dari browser tanpa akses server.
       </div>
+      <div id="adminUsersSummary" class="adm-info-grid" style="margin-bottom:14px;"></div>
+      <div id="adminUsersStatus" style="font-size:12px;color:#64748b;margin-bottom:10px;"></div>
       <div id="adminUsersList"></div>
     </div>
   </div>
@@ -2840,49 +2855,216 @@
   </div>
 </section>
 
-<!-- ===================== ADMIN: MEDIA & EMBED (BELUM TERSEDIA) ===================== -->
+<!-- ===================== ADMIN: MEDIA & EMBED ===================== -->
 <section id="adminMediaView" class="hidden adm-section">
   <div class="adm-shell">
     <div data-admin-chrome></div>
     <div class="adm-content">
-      <div class="adm-empty">
-        <div class="adm-empty-icon"><svg class="adm-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#ic-video"></use></svg></div>
-        <h3>Media &amp; Embed</h3>
-        <span class="adm-badge-soon">Belum Tersedia — Segera Hadir</span>
-        <p>Pengelolaan pustaka media dan konten embed belum tersedia. Saat ini gambar banner dan cover masih dikelola langsung di dalam proyek.</p>
-        <button type="button" class="btn btn-outline" onclick="showView('admin')">← Kembali ke Dashboard</button>
+      <div class="adm-page-head">
+        <div>
+          <h2 class="adm-page-title">Media &amp; Embed</h2>
+          <p class="adm-page-desc">Atur URL halaman yang dibagikan ke media sosial dan pasang konten embed (YouTube, media sosial) yang tampil di beranda.</p>
+        </div>
+        <div class="adm-actions">
+          <button type="button" class="btn btn-outline" onclick="loadAdminMediaSettings()">Muat Ulang</button>
+          <button type="button" class="btn btn-outline" onclick="showView('admin')">← Dashboard</button>
+        </div>
       </div>
+
+      <div class="adm-console-card">
+        <h3>URL Berbagi Halaman</h3>
+        <p class="adm-console-help">URL ini dipakai tombol bagikan di beranda, Toko Buku, dan E-Perpus agar tautan yang dibagikan ke media sosial mengarah ke halaman yang tepat. <strong>Kosongkan field untuk memakai URL otomatis sesuai alamat situs yang sedang dibuka</strong> (disarankan saat pratinjau lokal). Jangan isi dengan alamat produksi saat menguji pratinjau lokal.</p>
+        <div class="adm-form-row">
+          <div class="form-group">
+            <label for="mediaHomeShareUrl">URL Beranda</label>
+            <input type="text" id="mediaHomeShareUrl" class="adm-input" placeholder="https://app.babkita.com/" />
+          </div>
+          <div class="form-group">
+            <label for="mediaStoreShareUrl">URL Toko Buku</label>
+            <input type="text" id="mediaStoreShareUrl" class="adm-input" placeholder="https://app.babkita.com/?view=store" />
+          </div>
+          <div class="form-group">
+            <label for="mediaEperpusShareUrl">URL E-Perpus</label>
+            <input type="text" id="mediaEperpusShareUrl" class="adm-input" placeholder="https://app.babkita.com/?view=ebook" />
+          </div>
+        </div>
+        <div class="adm-console-actions">
+          <button type="button" class="btn btn-amber" onclick="saveMediaShareUrls()">Simpan URL Berbagi</button>
+          <button type="button" class="btn btn-outline" onclick="resetMediaShareUrls()">Pakai URL Otomatis</button>
+        </div>
+        <div id="adminMediaSharePreviews" class="adm-share-cards"></div>
+      </div>
+
+      <div class="adm-console-card" id="adminMediaEmbedFormBox">
+        <h3>Embed YouTube / Media Sosial</h3>
+        <p class="adm-console-help">Tempel URL YouTube, URL media sosial, atau kode embed &lt;iframe&gt;. Embed aktif akan tampil di bagian Media &amp; Embed pada beranda.</p>
+        <div class="adm-form-row">
+          <div class="form-group">
+            <label for="mediaEmbedTitle">Judul Embed</label>
+            <input type="text" id="mediaEmbedTitle" class="adm-input" placeholder="Contoh: Trailer Buku BabKita" />
+          </div>
+          <div class="form-group" style="max-width:200px;">
+            <label for="mediaEmbedType">Jenis</label>
+            <select id="mediaEmbedType" class="adm-select">
+              <option value="youtube">YouTube</option>
+              <option value="instagram">Instagram</option>
+              <option value="facebook">Facebook</option>
+              <option value="tiktok">TikTok</option>
+              <option value="x">X / Twitter</option>
+              <option value="other">Lainnya</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group" style="margin-top:10px;">
+          <label for="mediaEmbedValue">URL atau Kode Embed</label>
+          <input type="text" id="mediaEmbedValue" class="adm-input" placeholder="https://www.youtube.com/watch?v=... atau <iframe ...></iframe>" />
+        </div>
+        <label class="adm-check" style="margin-top:10px;max-width:320px;">
+          <input type="checkbox" id="mediaEmbedEnabled" checked />
+          <span>Tampilkan embed ini di beranda</span>
+        </label>
+        <div class="adm-console-actions">
+          <button type="button" class="btn btn-amber" id="mediaEmbedSaveBtn" onclick="saveMediaEmbedFromForm()">+ Tambah Embed</button>
+          <button type="button" class="btn btn-outline" onclick="resetMediaEmbedForm()">Batal / Form Baru</button>
+        </div>
+      </div>
+
+      <div id="mediaSettingsStatus" style="font-size:12px;color:#64748b;margin-bottom:10px;"></div>
+      <div id="adminMediaEmbedList"></div>
     </div>
   </div>
 </section>
 
-<!-- ===================== ADMIN: PROMOSI & BANNER (BELUM TERSEDIA) ===================== -->
+<!-- ===================== ADMIN: PROMOSI & BANNER ===================== -->
 <section id="adminPromotionsView" class="hidden adm-section">
   <div class="adm-shell">
     <div data-admin-chrome></div>
     <div class="adm-content">
-      <div class="adm-empty">
-        <div class="adm-empty-icon"><svg class="adm-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#ic-megaphone"></use></svg></div>
-        <h3>Promosi &amp; Banner</h3>
-        <span class="adm-badge-soon">Belum Tersedia — Segera Hadir</span>
-        <p>Pengelolaan promosi dan banner beranda belum tersedia. Banner beranda saat ini berupa gambar statis (banner1–banner5) di folder proyek.</p>
-        <button type="button" class="btn btn-outline" onclick="showView('admin')">← Kembali ke Dashboard</button>
+      <div class="adm-page-head">
+        <div>
+          <h2 class="adm-page-title">Promosi &amp; Banner</h2>
+          <p class="adm-page-desc">Pasang banner promosi di beranda, atur urutan tampil, dan aktifkan/nonaktifkan banner kapan saja.</p>
+        </div>
+        <div class="adm-actions">
+          <button type="button" class="btn btn-outline" onclick="loadAdminPromotionSettings()">Muat Ulang</button>
+          <button type="button" class="btn btn-outline" onclick="showView('admin')">← Dashboard</button>
+        </div>
       </div>
+
+      <div class="adm-console-card" id="adminBannerFormBox">
+        <h3>Tambah / Ubah Banner</h3>
+        <p class="adm-console-help">Gunakan URL gambar https:// atau path aset lokal (mis. banner1.jpg.jpg). Tautan boleh berupa https://, path /..., atau target internal seperti view:store / view:ebook. Jika belum ada banner kustom, beranda memakai 5 banner statis bawaan.</p>
+        <div class="adm-form-row">
+          <div class="form-group">
+            <label for="bannerTitle">Judul Banner</label>
+            <input type="text" id="bannerTitle" class="adm-input" placeholder="Contoh: Promo Buku Cetak" />
+          </div>
+          <div class="form-group">
+            <label for="bannerImageUrl">URL Gambar Banner</label>
+            <input type="text" id="bannerImageUrl" class="adm-input" placeholder="https://.../banner.jpg atau banner1.jpg.jpg" />
+          </div>
+          <div class="form-group">
+            <label for="bannerLinkUrl">Tautan Banner (opsional)</label>
+            <input type="text" id="bannerLinkUrl" class="adm-input" placeholder="https://... atau view:store" />
+          </div>
+        </div>
+        <label class="adm-check" style="margin-top:10px;max-width:320px;">
+          <input type="checkbox" id="bannerEnabled" checked />
+          <span>Tampilkan banner ini di beranda</span>
+        </label>
+        <div class="adm-console-actions">
+          <button type="button" class="btn btn-amber" id="bannerSaveBtn" onclick="saveBannerFromForm()">+ Tambah Banner</button>
+          <button type="button" class="btn btn-outline" onclick="resetBannerForm()">Batal / Form Baru</button>
+        </div>
+      </div>
+
+      <div id="bannerSettingsStatus" style="font-size:12px;color:#64748b;margin-bottom:10px;"></div>
+      <div id="adminBannerList"></div>
     </div>
   </div>
 </section>
 
-<!-- ===================== ADMIN: PENGATURAN APLIKASI (BELUM TERSEDIA) ===================== -->
+<!-- ===================== ADMIN: PENGATURAN APLIKASI ===================== -->
 <section id="adminSettingsView" class="hidden adm-section">
   <div class="adm-shell">
     <div data-admin-chrome></div>
     <div class="adm-content">
-      <div class="adm-empty">
-        <div class="adm-empty-icon"><svg class="adm-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#ic-settings"></use></svg></div>
-        <h3>Pengaturan Aplikasi</h3>
-        <span class="adm-badge-soon">Belum Tersedia — Segera Hadir</span>
-        <p>Pengaturan aplikasi (identitas situs, kontak, dan konfigurasi lain) belum tersedia. Saat ini konfigurasi masih statis di dalam kode aplikasi.</p>
-        <button type="button" class="btn btn-outline" onclick="showView('admin')">← Kembali ke Dashboard</button>
+      <div class="adm-page-head">
+        <div>
+          <h2 class="adm-page-title">Pengaturan Aplikasi</h2>
+          <p class="adm-page-desc">Atur identitas situs, kontak, dan modul yang tersedia untuk pembaca maupun pengelola.</p>
+        </div>
+        <div class="adm-actions">
+          <button type="button" class="btn btn-outline" onclick="loadAdminAppSettings()">Muat Ulang</button>
+          <button type="button" class="btn btn-outline" onclick="showView('admin')">← Dashboard</button>
+        </div>
+      </div>
+
+      <div class="adm-console-card">
+        <h3>Identitas Situs</h3>
+        <div class="adm-form-row">
+          <div class="form-group">
+            <label for="appSettingSiteName">Nama Aplikasi</label>
+            <input type="text" id="appSettingSiteName" class="adm-input" maxlength="80" placeholder="BabKita" />
+          </div>
+          <div class="form-group">
+            <label for="appSettingTagline">Tagline</label>
+            <input type="text" id="appSettingTagline" class="adm-input" maxlength="120" placeholder="Satu Bab, Sejuta Cerita" />
+          </div>
+        </div>
+        <div class="form-group" style="margin-top:10px;">
+          <label for="appSettingDescription">Deskripsi Situs (meta description)</label>
+          <input type="text" id="appSettingDescription" class="adm-input" maxlength="320" placeholder="Platform baca, tulis, dan beli buku..." />
+        </div>
+      </div>
+
+      <div class="adm-console-card">
+        <h3>Kontak</h3>
+        <div class="adm-form-row">
+          <div class="form-group">
+            <label for="appSettingContactEmail">Email Kontak</label>
+            <input type="email" id="appSettingContactEmail" class="adm-input" maxlength="120" placeholder="admin@babkita.com" />
+          </div>
+          <div class="form-group">
+            <label for="appSettingContactWhatsapp">Nomor WhatsApp (format 62xxxxxxxxxx)</label>
+            <input type="text" id="appSettingContactWhatsapp" class="adm-input" maxlength="30" placeholder="6281234567890" />
+          </div>
+        </div>
+      </div>
+
+      <div class="adm-console-card">
+        <h3>Modul &amp; Mode Pemeliharaan</h3>
+        <p class="adm-console-help">Nonaktifkan modul untuk menyembunyikan aksesnya dari navigasi pembaca. Mode pemeliharaan menampilkan pemberitahuan di bagian atas semua halaman dan menutup tombol Menulis.</p>
+        <div class="adm-check-grid">
+          <label class="adm-check">
+            <input type="checkbox" id="appSettingEnableWriting" />
+            <span><strong>Menulis / Komunitas Penulis</strong><br />Izinkan tombol + Menulis dibuka pembaca.</span>
+          </label>
+          <label class="adm-check">
+            <input type="checkbox" id="appSettingEnableCommunity" />
+            <span><strong>Komunitas</strong><br />Tampilkan postingan komunitas pembaca.</span>
+          </label>
+          <label class="adm-check">
+            <input type="checkbox" id="appSettingEnableStore" />
+            <span><strong>Toko Buku</strong><br />Tampilkan halaman Toko Buku fisik.</span>
+          </label>
+          <label class="adm-check">
+            <input type="checkbox" id="appSettingEnableEperpus" />
+            <span><strong>E-Perpus</strong><br />Tampilkan halaman ebook digital.</span>
+          </label>
+        </div>
+        <label class="adm-check" style="margin-bottom:10px;max-width:420px;">
+          <input type="checkbox" id="appSettingMaintenanceMode" />
+          <span><strong>Aktifkan Mode Pemeliharaan</strong><br />Pemberitahuan tampil di atas halaman.</span>
+        </label>
+        <div class="form-group">
+          <label for="appSettingMaintenanceMessage">Pesan Pemeliharaan</label>
+          <input type="text" id="appSettingMaintenanceMessage" class="adm-input" maxlength="300" placeholder="BabKita sedang dalam pemeliharaan..." />
+        </div>
+        <div class="adm-console-actions">
+          <button type="button" class="btn btn-amber" onclick="saveAppSettings()">Simpan Pengaturan</button>
+        </div>
+        <div id="appSettingsStatus" style="font-size:12px;color:#64748b;margin-top:10px;"></div>
       </div>
     </div>
   </div>
@@ -3696,6 +3878,7 @@
 <script src="app.js?v=20261226c"></script>
 <script src="account-deletion.js?v=20261226c"></script>
 <script src="ugc-safety.js?v=20261226c"></script>
+<script src="admin-console.js?v=20261231g"></script>
   <script>
 (function () {
   let bannerTimer = null;
